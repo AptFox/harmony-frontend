@@ -218,7 +218,7 @@ export default function TimeOffTable() {
             <TableRow className="h-6">
               <TableHead
                 key="dateTime"
-                className={`h-6 text-primary-foreground font-semibold font-mono`}
+                className={`w-px whitespace-nowrap h-6 text-primary-foreground font-semibold font-mono`}
               >
                 <span>Date/Time</span>
               </TableHead>
@@ -234,13 +234,19 @@ export default function TimeOffTable() {
             {scheduledTimeOff
               .sort((a, b) => timeOffSortFn(a, b))
               .map((timeOff: TimeOff) => (
-                <TableRow key={timeOff.id}>
-                  <TableCell key={`${timeOff.id}-date-time`}>
+                <TableRow
+                  key={timeOff.id}
+                  className="even:*:bg-primary/10 even:*:border-y even:*:border-primary"
+                >
+                  <TableCell
+                    key={`${timeOff.id}-date-time`}
+                    className="whitespace-nowrap"
+                  >
                     {getDateCell(timeOff.startTime, timeOff.endTime)}
                   </TableCell>
                   <TableCell
                     key={`${timeOff.id}-comment`}
-                    className="max-w-[200px] truncate"
+                    className="w-full max-w-0"
                   >
                     <ExpandableComment
                       comment={timeOff.comment}
