@@ -1,10 +1,32 @@
 import { usePlayer } from '@/hooks/usePlayer';
 import DashboardCard from '@/components/dashboard/dashboardCard';
 import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+} from '@/components/ui/table';
 
 export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
   const { player, isLoading } = usePlayer(orgId);
   const cardTitle = player ? `${player.name} Details` : 'Player Details';
+
+  const rows: [string, string | number | undefined][] = [
+    [
+      'Organization',
+      player?.organization.name + ` (${player?.organization.acronym})`,
+    ],
+    ['Skill Group', player?.team ? player.team.skillGroup.name : 'N/A'],
+    ['Franchise', player?.team ? player.team.franchise.name : 'N/A'],
+    ['Player name', player?.name],
+    ['Team role', player?.teamRole ? player.teamRole : 'Player'],
+    ['Salary', player?.salary ?? 'N/A'],
+    ['Slot', player?.slot ?? 'N/A'],
+    ['Scrim points', player?.currentScrimPoints ?? 'N/A'],
+    ['Eligible through', player?.eligibleThrough ?? 'N/A'],
+  ];
 
   return (
     orgId && (
@@ -16,27 +38,22 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
         {isLoading ? (
           <ScheduleTableSkeleton />
         ) : (
-          <div className="grid grid-cols-2 p-4 font-mono text-sm">
-            <span>Organization:</span>
-            <span>
-              {player?.organization.name + ` (${player?.organization.acronym})`}
-            </span>
-            <span>Skill Group:</span>
-            <span>{player?.team ? player.team.skillGroup.name : 'N/A'}</span>
-            <span>Franchise:</span>
-            <span>{player?.team ? player.team.franchise.name : 'N/A'}</span>
-            <span>Player name:</span>
-            <span>{player?.name}</span>
-            <span>Team role:</span>
-            <span>{player?.teamRole ? player.teamRole : 'Player'}</span>
-            <span>Salary:</span>
-            <span>{player?.salary ?? 'N/A'}</span>
-            <span>Slot:</span>
-            <span>{player?.slot ?? 'N/A'}</span>
-            <span>Scrim points:</span>
-            <span>{player?.currentScrimPoints ?? 'N/A'}</span>
-            <span>Eligible through:</span>
-            <span>{player?.eligibleThrough ?? 'N/A'}</span>
+          <div className="p-4">
+            <Table className="font-mono text-sm">
+              <TableBody>
+                {rows.map(([label, value]) => (
+                  <TableRow key={label} className="even:bg-primary/40">
+                    <TableHead
+                      scope="row"
+                      className="h-8 font-mono text-primary-foreground"
+                    >
+                      {label}:
+                    </TableHead>
+                    <TableCell className="py-1.5">{value}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           </div>
         )}
       </DashboardCard>
