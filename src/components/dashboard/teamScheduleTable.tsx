@@ -256,7 +256,7 @@ export default function TeamScheduleTable({
           <ScheduleTableHeader
             currentDayOfWeek={currentDayOfWeek}
             dayOfWeekToDatesMap={dayOfWeekToDatesMap}
-            fullDatesFrom="md"
+            fullDatesFrom="sm"
             showHourColumn
           />
           <TableBody>
