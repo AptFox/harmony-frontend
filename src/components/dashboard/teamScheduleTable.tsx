@@ -2,20 +2,18 @@
 
 import {
   Table,
-  TableHeader,
   TableRow,
-  TableHead,
   TableBody,
   TableCell,
   TableCaption,
 } from '@/components/ui/table';
+import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   createEmptyAvailability,
   createHoursInDayArray,
-  formatDateToCurrentLocale,
   getCurrentTimeZoneId,
   getCurrentUserLocale,
   getCurrentWeekStart,
@@ -257,42 +255,12 @@ export default function TeamScheduleTable({
           <TableCaption className="font-mono">
             Roster: {playerRoster}
           </TableCaption>
-          <TableHeader className="sticky top-0 z-10 bg-secondary shadow-lg/30">
-            <TableRow className="h-6">
-              <TableHead className="w-px whitespace-nowrap px-0 h-6 text-center text-primary-foreground font-semibold font-mono">
-                Hr
-              </TableHead>
-              {sortedDaysOfWeek.map((day) => (
-                <TableHead
-                  key={day}
-                  className={`px-0 h-6 text-center text-primary-foreground font-semibold font-mono`}
-                >
-                  <div
-                    className={`flex-col ${currentDayOfWeek === day ? 'border-y-3 border-primary bg-primary/45' : ''}`}
-                  >
-                    <div>
-                      <span className="text-xs text-muted-foreground font-extralight text-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
-                        {/* Day number only on mobile so narrow columns don't crowd */}
-                        <span className="@md:hidden">
-                          {formatDateToCurrentLocale(
-                            dayOfWeekToDatesMap.get(day),
-                            undefined,
-                            { day: 'numeric' }
-                          )}
-                        </span>
-                        <span className="hidden @md:inline">
-                          {formatDateToCurrentLocale(
-                            dayOfWeekToDatesMap.get(day)
-                          )}
-                        </span>
-                      </span>
-                    </div>
-                    <div>{day}</div>
-                  </div>
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
+          <ScheduleTableHeader
+            currentDayOfWeek={currentDayOfWeek}
+            dayOfWeekToDatesMap={dayOfWeekToDatesMap}
+            fullDatesFrom="md"
+            showHourColumn
+          />
           <TableBody>
             {availabilityMap &&
               Array.from(

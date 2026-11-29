@@ -9,11 +9,17 @@ import { ListFilter } from 'lucide-react';
 import { PlayerSchedule } from '@/types/ScheduleTypes';
 import { Checkbox } from '@/components/ui/checkbox';
 
-export default function PlayerFilterPopover(
-  playerSchedules: PlayerSchedule[] | undefined,
-  filteredPlayers: string[] | undefined,
-  setFilteredPlayers: React.Dispatch<React.SetStateAction<string[] | undefined>>
-) {
+export default function PlayerFilterPopover({
+  playerSchedules,
+  filteredPlayers,
+  setFilteredPlayers,
+}: {
+  playerSchedules: PlayerSchedule[] | undefined;
+  filteredPlayers: string[] | undefined;
+  setFilteredPlayers: React.Dispatch<
+    React.SetStateAction<string[] | undefined>
+  >;
+}) {
   const playersWithEmptySchedule = playerSchedules
     ?.filter(
       (schedule) => schedule.availability.weeklyAvailabilitySlots.length === 0
@@ -25,9 +31,9 @@ export default function PlayerFilterPopover(
     )
     .map((player) => player.playerName);
   const playersDisplayedCount =
-    playersWithSchedules?.length && filteredPlayers?.length
-      ? playersWithSchedules?.length - filteredPlayers?.length
-      : playersWithSchedules?.length || 0;
+    playersWithSchedules?.filter(
+      (playerName) => !filteredPlayers?.includes(playerName)
+    ).length ?? 0;
   return (
     <div className="p-1">
       <Popover>

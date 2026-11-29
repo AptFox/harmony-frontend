@@ -30,21 +30,22 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { getCurrentUserLocale } from '@/lib/availabilityUtils';
-import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
-import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
 export default function TimeOffTable() {
   const { user } = useUser();
   const { availability, deleteTimeOff, isLoading } = useSchedule();
-  const showSkeleton = useMinimumLoading(isLoading);
   const twelveHourClock = user?.twelveHourClock || true;
   const scheduledTimeOff: TimeOff[] | undefined = availability?.timeOffs;
+  const hasTimeOff =
+    scheduledTimeOff !== undefined && scheduledTimeOff.length > 0;
+  const hasNoTimeOff =
+    scheduledTimeOff !== undefined && scheduledTimeOff.length === 0;
   const [deleteMode, setDeleteMode] = useState(false);
   useEffect(() => {
-    if (scheduledTimeOff && scheduledTimeOff.length === 0) {
+    if (hasNoTimeOff) {
       setDeleteMode(false);
     }
-  }, [scheduledTimeOff]);
+  }, [hasNoTimeOff]);
   const getDateCell = (startDateStr: string, endDateStr: string) => {
     const startDate = new Date(startDateStr);
     const endDate = new Date(endDateStr);
@@ -203,10 +204,9 @@ export default function TimeOffTable() {
       dialogContent={dialogContent}
       secondElement={deleteModeButton}
       parentClassName="flex-auto basis-2xl"
-      childrenClassName="h-96"
+      isLoading={isLoading}
     >
-      {showSkeleton && <ScheduleTableSkeleton />}
-      {!showSkeleton && scheduledTimeOff && scheduledTimeOff.length > 0 && (
+      {hasTimeOff && (
         <Table className="relative">
           <TableHeader className="sticky top-0 bg-secondary shadow-lg/30">
             <TableRow className="h-6">
@@ -250,7 +250,7 @@ export default function TimeOffTable() {
           </TableCaption>
         </Table>
       )}
-      {!showSkeleton && scheduledTimeOff?.length === 0 && (
+      {hasNoTimeOff && (
         <Empty className="h-full w-full">
           <EmptyHeader>
             <EmptyTitle className="font-mono text-muted-foreground">

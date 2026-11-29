@@ -3,13 +3,12 @@
 import {
   Table,
   TableCaption,
-  TableHeader,
   TableRow,
-  TableHead,
   TableBody,
   TableCell,
 } from '@/components/ui/table';
 import DashboardCard from '@/components/dashboard/dashboardCard';
+import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
 import { ScheduleTableDialog } from '@/components/dashboard/scheduleTableDialog';
 import { HourOfDay } from '@/types/ScheduleTypes';
 import { useSchedule, useUser } from '@/contexts';
@@ -17,7 +16,7 @@ import { CalendarX2 } from 'lucide-react';
 import React, {
   Dispatch,
   SetStateAction,
-  useEffect,
+  useCallback,
   useRef,
   useState,
 } from 'react';
@@ -30,24 +29,19 @@ import {
 } from '@/components/ui/empty';
 import {
   createHoursInDayArray,
-  formatDateToCurrentLocale,
   getCurrentTimeZoneId,
   getDayCurrentDayOfWeekStr,
   getFormattedTimeZone,
   getAvailability,
-  sortedDaysOfWeek,
   getDayOfWeekToDatesMap,
   getCurrentWeekStart,
 } from '@/lib/availabilityUtils';
-import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
-import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
 const hoursInDay: HourOfDay[] = createHoursInDayArray();
 
 export default function ScheduleTable() {
   const { user } = useUser();
   const { availability, isLoading } = useSchedule();
-  const showSkeleton = useMinimumLoading(isLoading);
   const twelveHourClock =
     user?.twelveHourClock === undefined ? true : user?.twelveHourClock;
   const scheduleSlots = availability?.weeklyAvailabilitySlots;
@@ -62,7 +56,6 @@ export default function ScheduleTable() {
     scheduleSlotsNotInCurrentTimeZone === 0;
   const [firstAvailableSlotCoordinate, setFirstAvailableSlotCoordinate] =
     useState<string | undefined>(undefined);
-  const firstAvailableHourRef = useRef<HTMLTableCellElement>(null);
   const hasFirstAvailableSlotBeenSetRef = useRef(false);
   const setFirstAvailableSlot = (coordinate: string) => {
     if (hasFirstAvailableSlotBeenSetRef.current) return;
@@ -70,15 +63,12 @@ export default function ScheduleTable() {
     setFirstAvailableSlotCoordinate(coordinate);
     hasFirstAvailableSlotBeenSetRef.current = true;
   };
-
-  useEffect(() => {
-    if (!showSkeleton && scheduleSlots && firstAvailableSlotCoordinate) {
-      firstAvailableHourRef.current?.scrollIntoView({
-        behavior: 'auto',
-        block: 'center',
-      });
-    }
-  }, [firstAvailableSlotCoordinate, scheduleSlots, showSkeleton]);
+  const scrollFirstAvailableHourIntoView = useCallback(
+    (cell: HTMLTableCellElement | null) => {
+      cell?.scrollIntoView({ behavior: 'auto', block: 'center' });
+    },
+    []
+  );
   const mondayOfCurrentWeek = getCurrentWeekStart(currentTimeZoneId);
   const dayOfWeekToDatesMap = getDayOfWeekToDatesMap(
     currentTimeZoneId,
@@ -98,14 +88,12 @@ export default function ScheduleTable() {
     ScheduleTableDialog({ hoursInDay, setDialogOpen });
 
   const renderScheduleTable =
-    !showSkeleton &&
     scheduleSlots &&
     scheduleSlots.length > 0 &&
     submittedScheduleMatchesCurrentTimeZone;
   const renderScheduleErrorMessage =
-    !showSkeleton &&
-    ((scheduleSlots && scheduleSlots.length === 0) ||
-      !submittedScheduleMatchesCurrentTimeZone);
+    (scheduleSlots && scheduleSlots.length === 0) ||
+    !submittedScheduleMatchesCurrentTimeZone;
   const scheduleErrorTitle = submittedScheduleMatchesCurrentTimeZone
     ? 'No Schedule set'
     : `Submitted schedule does not match current time zone (${formattedTimeZone})`;
@@ -119,9 +107,9 @@ export default function ScheduleTable() {
       buttonContent="Update"
       dialogContent={dialogContent}
       parentClassName="flex-auto basis-xs"
-      childrenClassName="@container h-96"
+      childrenClassName="@container"
+      isLoading={isLoading}
     >
-      {showSkeleton && <ScheduleTableSkeleton />}
       {renderScheduleTable && (
         <Table className="relative">
           {formattedTimeZone && (
@@ -129,39 +117,11 @@ export default function ScheduleTable() {
               TO = Time Off, TZ: {formattedTimeZone}
             </TableCaption>
           )}
-          <TableHeader className="sticky top-0 z-10 bg-secondary shadow-lg/30">
-            <TableRow className="h-6">
-              {sortedDaysOfWeek.map((day) => (
-                <TableHead
-                  key={day}
-                  className={`px-0 h-6 text-center text-primary-foreground font-semibold font-mono`}
-                >
-                  <div
-                    className={`flex-col ${currentDayOfWeek === day ? 'border-y-3 border-primary bg-primary/45' : ''}`}
-                  >
-                    <div>
-                      <span className="text-xs text-muted-foreground font-extralight text-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
-                        {/* Day number only on mobile so narrow columns don't crowd */}
-                        <span className="@sm:hidden">
-                          {formatDateToCurrentLocale(
-                            dayOfWeekToDatesMap.get(day),
-                            undefined,
-                            { day: 'numeric' }
-                          )}
-                        </span>
-                        <span className="hidden @sm:inline">
-                          {formatDateToCurrentLocale(
-                            dayOfWeekToDatesMap.get(day)
-                          )}
-                        </span>
-                      </span>
-                    </div>
-                    <div>{day}</div>
-                  </div>
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
+          <ScheduleTableHeader
+            currentDayOfWeek={currentDayOfWeek}
+            dayOfWeekToDatesMap={dayOfWeekToDatesMap}
+            fullDatesFrom="sm"
+          />
           <TableBody>
             {availabilityMap &&
               Array.from(availabilityMap.entries()).map(
@@ -179,7 +139,7 @@ export default function ScheduleTable() {
                             key={slotCoordinate}
                             ref={
                               slotCoordinate === firstAvailableSlotCoordinate
-                                ? firstAvailableHourRef
+                                ? scrollFirstAvailableHourIntoView
                                 : undefined
                             }
                             className={`text-center p-0.5 ${hourStatus.isAvailable ? 'bg-primary/50' : `border-b-1 ${isToday ? 'bg-primary/10' : 'bg-none'}`} ${isToday ? 'border-x border-primary' : ''}`}

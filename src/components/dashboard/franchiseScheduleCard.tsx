@@ -10,7 +10,7 @@ import { useTeams } from '@/hooks/useTeams';
 import { getCurrentTimeZoneId, getTimeZones } from '@/lib/availabilityUtils';
 import { TimeZone } from '@/types/ScheduleTypes';
 import TimeZoneSelect from '@/components/dashboard/timeZoneSelect';
-import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
+import CardSkeleton from '@/components/dashboard/cardSkeleton';
 import PlayerFilterPopover from '@/components/dashboard/playerFilterPopover';
 import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
@@ -76,22 +76,24 @@ export default function FranchiseScheduleCard({
       />
     );
   };
+  const playerFilterPopover = () => {
+    return (
+      <PlayerFilterPopover
+        playerSchedules={playerSchedules}
+        filteredPlayers={filteredPlayers}
+        setFilteredPlayers={setFilteredPlayers}
+      />
+    );
+  };
 
   return (
     orgId &&
     (showSkeleton || franchiseTeamsOmittingCurrentPlayerTeam) && (
       <DashboardCard
         title={cardTitle}
-        firstElement={() =>
-          PlayerFilterPopover(
-            playerSchedules,
-            filteredPlayers,
-            setFilteredPlayers
-          )
-        }
+        firstElement={playerFilterPopover}
         secondElement={timeZoneSelect}
-        parentClassName="flex-auto max-w-135"
-        childrenClassName="h-96"
+        parentClassName="flex-auto"
       >
         <Tabs
           className="flex flex-col flex-auto w-full"
@@ -114,7 +116,7 @@ export default function FranchiseScheduleCard({
             value={selectedTeam?.id || 'default'}
           >
             {showSkeleton ? (
-              <ScheduleTableSkeleton />
+              <CardSkeleton />
             ) : (
               <TeamScheduleTable
                 team={selectedTeam}

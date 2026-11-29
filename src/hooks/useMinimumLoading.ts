@@ -16,8 +16,9 @@ export function useMinimumLoading(
 
   useEffect(() => {
     if (isLoading) {
-      if (loadingStartRef.current === null)
+      if (loadingStartRef.current === null) {
         loadingStartRef.current = Date.now();
+      }
       setIsHolding(true);
       return;
     }
