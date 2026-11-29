@@ -41,7 +41,6 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { CalendarX2 } from 'lucide-react';
-import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
 import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
 
@@ -68,7 +67,7 @@ export default function TeamScheduleTable({
     hasFirstAvailableSlotBeenSetRef.current = true;
   };
   const mondayOfCurrentWeek = getCurrentWeekStart(selectedTimeZoneId);
-  const { teamSchedule, isLoading } = useTeamSchedule(team?.id);
+  const { teamSchedule } = useTeamSchedule(team?.id);
   const playerSchedules = teamSchedule?.playerSchedules;
   const [dayOfWeekToDatesMap, setDayOfWeekToDatesMap] = useState(
     getDayOfWeekToDatesMap(selectedTimeZoneId, mondayOfCurrentWeek)
@@ -250,9 +249,7 @@ export default function TeamScheduleTable({
     );
   };
 
-  return isLoading ? (
-    <ScheduleTableSkeleton />
-  ) : (
+  return (
     <div className="@container flex flex-auto max-h-96">
       {!renderSchedule && emptyErrorMessage()}
       {renderSchedule && playerSchedules && playerSchedules?.length > 0 && (

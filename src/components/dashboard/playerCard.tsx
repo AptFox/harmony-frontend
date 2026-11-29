@@ -2,9 +2,11 @@ import { usePlayer } from '@/hooks/usePlayer';
 import DashboardCard from '@/components/dashboard/dashboardCard';
 import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
+import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
 export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
   const { player, isLoading } = usePlayer(orgId);
+  const showSkeleton = useMinimumLoading(isLoading);
   const cardTitle = player ? `${player.name} Details` : 'Player Details';
 
   const rows: [string, string | number | undefined][] = [
@@ -27,13 +29,13 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
       <DashboardCard
         title={cardTitle}
         parentClassName="flex-auto max-w-[543px]"
-        childrenClassName="flex-1 max-h-96 min-h-54"
+        childrenClassName="h-96"
       >
-        {isLoading ? (
-          <ScheduleTableSkeleton />
+        {showSkeleton ? (
+          <ScheduleTableSkeleton rows={rows.length} />
         ) : (
           <div className="flex-1 py-0.5 px-1 [&>div]:h-full">
-            <Table className="h-full font-mono text-sm rounded-md">
+            <Table className="h-full font-mono text-sm">
               <TableBody>
                 {rows.map(([label, value]) => (
                   <TableRow

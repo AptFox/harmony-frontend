@@ -5,6 +5,7 @@ import TimeZoneSelect from '@/components/dashboard/timeZoneSelect';
 import PlayerFilterPopover from '@/components/dashboard/playerFilterPopover';
 import { usePlayer } from '@/hooks/usePlayer';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
+import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 import { getCurrentTimeZoneId, getTimeZones } from '@/lib/availabilityUtils';
 import { TimeZone } from '@/types/ScheduleTypes';
 import { OrgProps } from '@/types/OrganizationTypes';
@@ -12,8 +13,13 @@ import { useState } from 'react';
 
 export default function TeamScheduleCard(props: OrgProps) {
   const { orgId, orgTimeZoneId } = props;
-  const { player } = usePlayer(orgId);
-  const { teamSchedule, isLoading } = useTeamSchedule(player?.team?.id);
+  const { player, isLoading: isLoadingPlayer } = usePlayer(orgId);
+  const { teamSchedule, isLoading: isLoadingTeamSchedule } = useTeamSchedule(
+    player?.team?.id
+  );
+  const showSkeleton = useMinimumLoading(
+    isLoadingPlayer || isLoadingTeamSchedule
+  );
   const cardTitle = player?.team?.name ? `${player?.team?.name}` : 'My Team';
   const [selectedTimeZoneId, setSelectedTimeZoneId] = useState(
     getCurrentTimeZoneId()
@@ -36,7 +42,7 @@ export default function TeamScheduleCard(props: OrgProps) {
 
   return (
     orgId &&
-    player?.team && (
+    (showSkeleton || player?.team) && (
       <DashboardCard
         title={cardTitle}
         firstElement={() =>
@@ -48,9 +54,9 @@ export default function TeamScheduleCard(props: OrgProps) {
         }
         secondElement={timeZoneSelect}
         parentClassName="flex-auto max-w-135"
-        childrenClassName="min-h-48"
+        childrenClassName="h-96"
       >
-        {isLoading ? (
+        {showSkeleton ? (
           <ScheduleTableSkeleton />
         ) : (
           <TeamScheduleTable

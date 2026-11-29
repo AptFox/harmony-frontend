@@ -39,12 +39,15 @@ import {
   getDayOfWeekToDatesMap,
   getCurrentWeekStart,
 } from '@/lib/availabilityUtils';
+import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
+import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
 const hoursInDay: HourOfDay[] = createHoursInDayArray();
 
 export default function ScheduleTable() {
   const { user } = useUser();
-  const { availability } = useSchedule();
+  const { availability, isLoading } = useSchedule();
+  const showSkeleton = useMinimumLoading(isLoading);
   const twelveHourClock =
     user?.twelveHourClock === undefined ? true : user?.twelveHourClock;
   const scheduleSlots = availability?.weeklyAvailabilitySlots;
@@ -69,13 +72,13 @@ export default function ScheduleTable() {
   };
 
   useEffect(() => {
-    if (scheduleSlots && firstAvailableSlotCoordinate) {
+    if (!showSkeleton && scheduleSlots && firstAvailableSlotCoordinate) {
       firstAvailableHourRef.current?.scrollIntoView({
         behavior: 'auto',
         block: 'center',
       });
     }
-  }, [firstAvailableSlotCoordinate, scheduleSlots]);
+  }, [firstAvailableSlotCoordinate, scheduleSlots, showSkeleton]);
   const mondayOfCurrentWeek = getCurrentWeekStart(currentTimeZoneId);
   const dayOfWeekToDatesMap = getDayOfWeekToDatesMap(
     currentTimeZoneId,
@@ -95,12 +98,14 @@ export default function ScheduleTable() {
     ScheduleTableDialog({ hoursInDay, setDialogOpen });
 
   const renderScheduleTable =
+    !showSkeleton &&
     scheduleSlots &&
     scheduleSlots.length > 0 &&
     submittedScheduleMatchesCurrentTimeZone;
   const renderScheduleErrorMessage =
-    (scheduleSlots && scheduleSlots.length === 0) ||
-    !submittedScheduleMatchesCurrentTimeZone;
+    !showSkeleton &&
+    ((scheduleSlots && scheduleSlots.length === 0) ||
+      !submittedScheduleMatchesCurrentTimeZone);
   const scheduleErrorTitle = submittedScheduleMatchesCurrentTimeZone
     ? 'No Schedule set'
     : `Submitted schedule does not match current time zone (${formattedTimeZone})`;
@@ -114,8 +119,9 @@ export default function ScheduleTable() {
       buttonContent="Update"
       dialogContent={dialogContent}
       parentClassName="flex-auto basis-xs"
-      childrenClassName="@container max-h-96 min-h-48"
+      childrenClassName="@container h-96"
     >
+      {showSkeleton && <ScheduleTableSkeleton />}
       {renderScheduleTable && (
         <Table className="relative">
           {formattedTimeZone && (

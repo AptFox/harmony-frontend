@@ -31,10 +31,12 @@ import {
 } from '@/components/ui/popover';
 import { getCurrentUserLocale } from '@/lib/availabilityUtils';
 import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
+import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
 export default function TimeOffTable() {
   const { user } = useUser();
   const { availability, deleteTimeOff, isLoading } = useSchedule();
+  const showSkeleton = useMinimumLoading(isLoading);
   const twelveHourClock = user?.twelveHourClock || true;
   const scheduledTimeOff: TimeOff[] | undefined = availability?.timeOffs;
   const [deleteMode, setDeleteMode] = useState(false);
@@ -201,10 +203,10 @@ export default function TimeOffTable() {
       dialogContent={dialogContent}
       secondElement={deleteModeButton}
       parentClassName="flex-auto basis-2xl"
-      childrenClassName="max-h-96 min-h-48"
+      childrenClassName="h-96"
     >
-      {isLoading && <ScheduleTableSkeleton />}
-      {!isLoading && scheduledTimeOff && scheduledTimeOff.length > 0 && (
+      {showSkeleton && <ScheduleTableSkeleton />}
+      {!showSkeleton && scheduledTimeOff && scheduledTimeOff.length > 0 && (
         <Table className="relative">
           <TableHeader className="sticky top-0 bg-secondary shadow-lg/30">
             <TableRow className="h-6">
@@ -248,16 +250,15 @@ export default function TimeOffTable() {
           </TableCaption>
         </Table>
       )}
-      {!scheduledTimeOff ||
-        (scheduledTimeOff.length === 0 && (
-          <Empty className="h-full w-full">
-            <EmptyHeader>
-              <EmptyTitle className="font-mono text-muted-foreground">
-                No time off scheduled
-              </EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        ))}
+      {!showSkeleton && scheduledTimeOff?.length === 0 && (
+        <Empty className="h-full w-full">
+          <EmptyHeader>
+            <EmptyTitle className="font-mono text-muted-foreground">
+              No time off scheduled
+            </EmptyTitle>
+          </EmptyHeader>
+        </Empty>
+      )}
     </DashboardCard>
   );
 }
