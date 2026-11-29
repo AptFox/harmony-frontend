@@ -36,6 +36,7 @@ import {
   getDayOfWeekToDatesMap,
   getCurrentWeekStart,
 } from '@/lib/availabilityUtils';
+import { scrollCellToCenterOfTable } from '@/lib/utils';
 
 const hoursInDay: HourOfDay[] = createHoursInDayArray();
 
@@ -65,7 +66,7 @@ export default function ScheduleTable() {
   };
   const scrollFirstAvailableHourIntoView = useCallback(
     (cell: HTMLTableCellElement | null) => {
-      cell?.scrollIntoView({ behavior: 'auto', block: 'center' });
+      scrollCellToCenterOfTable(cell);
     },
     []
   );

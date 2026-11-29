@@ -10,8 +10,14 @@ import {
 import DashboardCard from '@/components/dashboard/dashboardCard';
 import { TimeOff } from '@/types/ScheduleTypes';
 import { useSchedule, useUser } from '@/contexts';
-import { Maximize2, X, Pencil, PencilOff } from 'lucide-react';
-import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { CalendarX2, Maximize2, X, Pencil, PencilOff } from 'lucide-react';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -253,9 +259,13 @@ export default function TimeOffTable() {
       {hasNoTimeOff && (
         <Empty className="h-full w-full">
           <EmptyHeader>
-            <EmptyTitle className="font-mono text-muted-foreground">
-              No time off scheduled
-            </EmptyTitle>
+            <EmptyMedia variant="icon">
+              <CalendarX2 />
+            </EmptyMedia>
+            <EmptyTitle>No time off scheduled</EmptyTitle>
+            <EmptyDescription>
+              Time off you add will show as TO on your schedule.
+            </EmptyDescription>
           </EmptyHeader>
         </Empty>
       )}

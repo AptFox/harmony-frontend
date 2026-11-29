@@ -41,6 +41,7 @@ import {
 import { CalendarX2 } from 'lucide-react';
 import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
+import { scrollCellToCenterOfTable } from '@/lib/utils';
 
 export default function TeamScheduleTable({
   team,
@@ -77,10 +78,7 @@ export default function TeamScheduleTable({
       );
     }
     if (playerSchedules && firstAvailableSlotCoordinate) {
-      firstAvailableHourRef.current?.scrollIntoView({
-        behavior: 'auto',
-        block: 'center',
-      });
+      scrollCellToCenterOfTable(firstAvailableHourRef.current);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstAvailableSlotCoordinate, playerSchedules, selectedTimeZoneId]);

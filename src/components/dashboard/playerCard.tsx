@@ -49,7 +49,7 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
               {playerDetails.map(({ label, value }) => (
                 <TableRow
                   key={label}
-                  className="hover:bg-transparent even:*:bg-primary/50"
+                  className="hover:bg-transparent even:*:bg-primary/10"
                 >
                   <TableCell className="whitespace-nowrap">{label}:</TableCell>
                   <TableCell>{value}</TableCell>
