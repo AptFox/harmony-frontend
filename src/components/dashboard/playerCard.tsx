@@ -27,23 +27,21 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
       <DashboardCard
         title={cardTitle}
         parentClassName="flex-auto max-w-[543px]"
-        childrenClassName="max-h-96 min-h-54"
+        childrenClassName="flex-1 max-h-96 min-h-54"
       >
         {isLoading ? (
           <ScheduleTableSkeleton />
         ) : (
-          <div className="p-4">
-            {/* border-separate lets cells have rounded corners and gaps between rows,
-                matching the ScheduleTableRowSkeleton look */}
-            <Table className="font-mono text-sm rounded-md">
+          <div className="flex-1 py-0.5 px-1 [&>div]:h-full">
+            <Table className="h-full font-mono text-sm rounded-md">
               <TableBody>
                 {rows.map(([label, value]) => (
                   <TableRow
                     key={label}
-                    className="border-0 hover:bg-transparent *:bg-primary/10 even:*:bg-primary/40 *:border *:border-primary/65"
+                    className="hover:bg-transparent even:*:bg-primary/50"
                   >
-                    <TableCell className="py-1.5">{label}:</TableCell>
-                    <TableCell className="py-1.5">{value}</TableCell>
+                    <TableCell>{label}:</TableCell>
+                    <TableCell>{value}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
