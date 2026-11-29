@@ -262,8 +262,8 @@ export default function TeamScheduleTable({
           </TableCaption>
           <TableHeader className="sticky top-0 z-10 bg-secondary shadow-lg/30">
             <TableRow className="h-6">
-              <TableHead className="px-0 h-6 text-center text-primary-foreground font-semibold font-mono">
-                Hour
+              <TableHead className="w-px whitespace-nowrap px-0 h-6 text-center text-primary-foreground font-semibold font-mono">
+                Hr
               </TableHead>
               {sortedDaysOfWeek.map((day) => (
                 <TableHead
@@ -307,7 +307,7 @@ export default function TeamScheduleTable({
                       : hourOfDay.absHourStr;
                     return (
                       <TableRow key={hourOfDay.absHourStr} className="border-0">
-                        <TableCell className="text-xs text-center text-primary-foreground font-semibold font-mono border-b-1 bg-none">
+                        <TableCell className="whitespace-nowrap text-xs text-center text-primary-foreground font-semibold font-mono border-b-1 bg-none">
                           {hourOfDayStr}
                         </TableCell>
                         {Array.from(
