@@ -1,13 +1,7 @@
 import { usePlayer } from '@/hooks/usePlayer';
 import DashboardCard from '@/components/dashboard/dashboardCard';
 import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 
 export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
   const { player, isLoading } = usePlayer(orgId);
@@ -39,16 +33,16 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
           <ScheduleTableSkeleton />
         ) : (
           <div className="p-4">
-            <Table className="font-mono text-sm">
+            {/* border-separate lets cells have rounded corners and gaps between rows,
+                matching the ScheduleTableRowSkeleton look */}
+            <Table className="font-mono text-sm rounded-md">
               <TableBody>
                 {rows.map(([label, value]) => (
-                  <TableRow key={label} className="even:bg-primary/40">
-                    <TableHead
-                      scope="row"
-                      className="h-8 font-mono text-primary-foreground"
-                    >
-                      {label}:
-                    </TableHead>
+                  <TableRow
+                    key={label}
+                    className="border-0 hover:bg-transparent *:bg-primary/10 even:*:bg-primary/40 *:border *:border-primary/65"
+                  >
+                    <TableCell className="py-1.5">{label}:</TableCell>
                     <TableCell className="py-1.5">{value}</TableCell>
                   </TableRow>
                 ))}
