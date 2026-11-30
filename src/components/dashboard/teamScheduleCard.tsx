@@ -1,5 +1,4 @@
 import DashboardCard from '@/components/dashboard/dashboardCard';
-import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
 import TeamScheduleTable from '@/components/dashboard/teamScheduleTable';
 import TimeZoneSelect from '@/components/dashboard/timeZoneSelect';
 import PlayerFilterPopover from '@/components/dashboard/playerFilterPopover';
@@ -12,8 +11,11 @@ import { useState } from 'react';
 
 export default function TeamScheduleCard(props: OrgProps) {
   const { orgId, orgTimeZoneId } = props;
-  const { player } = usePlayer(orgId);
-  const { teamSchedule, isLoading } = useTeamSchedule(player?.team?.id);
+  const { player, isLoading: isLoadingPlayer } = usePlayer(orgId);
+  const { teamSchedule, isLoading: isLoadingTeamSchedule } = useTeamSchedule(
+    player?.team?.id
+  );
+  const isLoading = isLoadingPlayer || isLoadingTeamSchedule;
   const cardTitle = player?.team?.name ? `${player?.team?.name}` : 'My Team';
   const [selectedTimeZoneId, setSelectedTimeZoneId] = useState(
     getCurrentTimeZoneId()
@@ -33,32 +35,31 @@ export default function TeamScheduleCard(props: OrgProps) {
       />
     );
   };
+  const playerFilterPopover = () => {
+    return (
+      <PlayerFilterPopover
+        playerSchedules={playerSchedules}
+        filteredPlayers={filteredPlayers}
+        setFilteredPlayers={setFilteredPlayers}
+      />
+    );
+  };
 
   return (
     orgId &&
-    player?.team && (
+    (isLoading || player?.team) && (
       <DashboardCard
         title={cardTitle}
-        firstElement={() =>
-          PlayerFilterPopover(
-            playerSchedules,
-            filteredPlayers,
-            setFilteredPlayers
-          )
-        }
+        firstElement={playerFilterPopover}
         secondElement={timeZoneSelect}
-        parentClassName="flex-auto max-w-135"
-        childrenClassName="min-h-48"
+        parentClassName="flex-auto"
+        isLoading={isLoading}
       >
-        {isLoading ? (
-          <ScheduleTableSkeleton />
-        ) : (
-          <TeamScheduleTable
-            team={player?.team}
-            selectedTimeZoneId={selectedTimeZoneId}
-            filteredPlayers={filteredPlayers}
-          />
-        )}
+        <TeamScheduleTable
+          team={player?.team}
+          selectedTimeZoneId={selectedTimeZoneId}
+          filteredPlayers={filteredPlayers}
+        />
       </DashboardCard>
     )
   );

@@ -1,48 +1,128 @@
 import {
   Table,
   TableHeader,
-  TableCaption,
   TableRow,
   TableHead,
   TableBody,
   TableCell,
 } from '@/components/ui/table';
 import DashboardCard from '@/components/dashboard/dashboardCard';
+import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import { TimeOff } from '@/types/ScheduleTypes';
 import { useSchedule, useUser } from '@/contexts';
-import { Maximize2, X, Pencil, PencilOff } from 'lucide-react';
-import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import {
+  CalendarX2,
+  Maximize2,
+  MessageSquareDashed,
+  Minimize2,
+  X,
+  Pencil,
+  PencilOff,
+} from 'lucide-react';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dispatch,
-  JSX,
-  SetStateAction,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { TimeOffTableDialog } from '@/components/dashboard/timeOffTableDialog';
-import {
-  Popover,
-  PopoverArrow,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import { getCurrentUserLocale } from '@/lib/availabilityUtils';
-import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
+
+/** Comment text that truncates to one line and expands in place to show the full comment. */
+function ExpandableComment({
+  comment,
+  deleteMode,
+  onDelete,
+}: {
+  comment: string | undefined;
+  deleteMode: boolean;
+  onDelete: () => void;
+}) {
+  const [isOverflowing, setIsOverflowing] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const textRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = textRef.current;
+    if (element) {
+      setIsOverflowing(element.scrollWidth > element.clientWidth);
+    }
+  }, [comment]);
+
+  const textLayoutClassName = isExpanded
+    ? 'whitespace-normal break-words'
+    : 'truncate';
+  const emptyCommentLayoutClassName = comment
+    ? ''
+    : 'flex-1 flex items-center justify-center gap-2';
+  const containerHeightClassName = isExpanded ? 'min-h-10' : 'h-10';
+  const showExpandButton =
+    !deleteMode && comment && (isOverflowing || isExpanded);
+
+  return (
+    <div
+      className={`flex items-center justify-between gap-2 ${containerHeightClassName}`}
+    >
+      <div
+        ref={textRef}
+        className={`text-xs font-mono min-w-0 ${textLayoutClassName} ${emptyCommentLayoutClassName}`}
+      >
+        {comment ? (
+          <span className="text-primary-foreground font-semibold">
+            {comment}
+          </span>
+        ) : (
+          <>
+            <span className="text-muted-foreground font-extralight">
+              Empty comment
+            </span>
+            <MessageSquareDashed
+              className="size-7 text-muted-foreground"
+              strokeWidth={1.5}
+            />
+          </>
+        )}
+      </div>
+      <div className="flex-shrink-0 p-2">
+        {showExpandButton && (
+          <Button
+            size="icon"
+            variant="outline"
+            className="text-primary-foreground"
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
+            {isExpanded ? <Minimize2 /> : <Maximize2 />}
+          </Button>
+        )}
+        {deleteMode && (
+          <Button size="icon" onClick={onDelete}>
+            <X className="bg-primary" />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function TimeOffTable() {
   const { user } = useUser();
   const { availability, deleteTimeOff, isLoading } = useSchedule();
   const twelveHourClock = user?.twelveHourClock || true;
   const scheduledTimeOff: TimeOff[] | undefined = availability?.timeOffs;
+  const hasTimeOff =
+    scheduledTimeOff !== undefined && scheduledTimeOff.length > 0;
+  const hasNoTimeOff =
+    scheduledTimeOff !== undefined && scheduledTimeOff.length === 0;
   const [deleteMode, setDeleteMode] = useState(false);
   useEffect(() => {
-    if (scheduledTimeOff && scheduledTimeOff.length === 0) {
+    if (hasNoTimeOff) {
       setDeleteMode(false);
     }
-  }, [scheduledTimeOff]);
+  }, [hasNoTimeOff]);
   const getDateCell = (startDateStr: string, endDateStr: string) => {
     const startDate = new Date(startDateStr);
     const endDate = new Date(endDateStr);
@@ -131,69 +211,6 @@ export default function TimeOffTable() {
     return timeA - timeB;
   };
 
-  const timeOffCommentPopOver = (comment: string): JSX.Element => {
-    return (
-      <Popover>
-        <PopoverTrigger asChild className="text-primary-foreground">
-          <Button size="icon" variant="outline">
-            <Maximize2 />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent
-          className="bg-secondary border-foreground border-4"
-          align="center"
-        >
-          <PopoverArrow className="fill-foreground" />
-          <p className="flex text-wrap max-w-md text-sm font-mono">{comment}</p>
-        </PopoverContent>
-      </Popover>
-    );
-  };
-
-  const ExpandableComment = ({
-    comment,
-    deleteMode,
-    timeOff,
-  }: {
-    comment: string | undefined;
-    deleteMode: boolean;
-    timeOff: TimeOff;
-  }) => {
-    const [isOverflowing, setIsOverflowing] = useState(false);
-    const textRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-      const element = textRef.current;
-      if (element) {
-        // Check if the content is wider than the container
-        setIsOverflowing(element.scrollWidth > element.clientWidth);
-      }
-    }, [comment]); // Re-run if the comment text changes
-
-    return (
-      <div className="flex items-center justify-between gap-2 h-10">
-        <div ref={textRef} className="text-xs font-mono truncate min-w-0">
-          <span
-            className={`${comment ? 'text-primary-foreground font-semibold' : 'text-muted-foreground font-extralight'}`}
-          >
-            {comment || 'Empty Comment'}
-          </span>
-        </div>
-        <div className="flex-shrink-0 p-2">
-          {!deleteMode &&
-            comment &&
-            isOverflowing &&
-            timeOffCommentPopOver(comment)}
-          {deleteMode && (
-            <Button size="icon" onClick={() => deleteTimeOff(timeOff)}>
-              <X className="bg-primary" />
-            </Button>
-          )}
-        </div>
-      </div>
-    );
-  };
-
   return (
     <DashboardCard
       title="Time Off (TO)"
@@ -201,22 +218,21 @@ export default function TimeOffTable() {
       dialogContent={dialogContent}
       secondElement={deleteModeButton}
       parentClassName="flex-auto basis-2xl"
-      childrenClassName="max-h-96 min-h-48"
+      isLoading={isLoading}
     >
-      {isLoading && <ScheduleTableSkeleton />}
-      {!isLoading && scheduledTimeOff && scheduledTimeOff.length > 0 && (
+      {hasTimeOff && (
         <Table className="relative">
           <TableHeader className="sticky top-0 bg-secondary shadow-lg/30">
             <TableRow className="h-6">
               <TableHead
                 key="dateTime"
-                className={`h-6 text-primary-foreground font-semibold font-mono`}
+                className={`w-px whitespace-nowrap h-6 text-primary-foreground font-semibold font-mono`}
               >
                 <span>Date/Time</span>
               </TableHead>
               <TableHead
                 key="comment"
-                className={`h-6 text-primary-foreground font-semibold font-mono`}
+                className={`h-6 text-center text-primary-foreground font-semibold font-mono`}
               >
                 <span>Comment</span>
               </TableHead>
@@ -226,38 +242,45 @@ export default function TimeOffTable() {
             {scheduledTimeOff
               .sort((a, b) => timeOffSortFn(a, b))
               .map((timeOff: TimeOff) => (
-                <TableRow key={timeOff.id}>
-                  <TableCell key={`${timeOff.id}-date-time`}>
+                <TableRow
+                  key={timeOff.id}
+                  className="even:*:bg-primary/10 even:*:border-y even:*:border-primary/50"
+                >
+                  <TableCell
+                    key={`${timeOff.id}-date-time`}
+                    className="whitespace-nowrap"
+                  >
                     {getDateCell(timeOff.startTime, timeOff.endTime)}
                   </TableCell>
                   <TableCell
                     key={`${timeOff.id}-comment`}
-                    className="max-w-[200px] truncate"
+                    className="w-full max-w-0"
                   >
                     <ExpandableComment
                       comment={timeOff.comment}
                       deleteMode={deleteMode}
-                      timeOff={timeOff}
+                      onDelete={() => deleteTimeOff(timeOff)}
                     />
                   </TableCell>
                 </TableRow>
               ))}
           </TableBody>
-          <TableCaption className="font-mono">
-            Date format: MM/DD/YY
-          </TableCaption>
+          <FloatingTableCaption>Date format: MM/DD/YY</FloatingTableCaption>
         </Table>
       )}
-      {!scheduledTimeOff ||
-        (scheduledTimeOff.length === 0 && (
-          <Empty className="h-full w-full">
-            <EmptyHeader>
-              <EmptyTitle className="font-mono text-muted-foreground">
-                No time off scheduled
-              </EmptyTitle>
-            </EmptyHeader>
-          </Empty>
-        ))}
+      {hasNoTimeOff && (
+        <Empty className="h-full w-full">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <CalendarX2 />
+            </EmptyMedia>
+            <EmptyTitle>No time off scheduled</EmptyTitle>
+            <EmptyDescription>
+              Time off you add will show as TO on your schedule.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
     </DashboardCard>
   );
 }

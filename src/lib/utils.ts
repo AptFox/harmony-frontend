@@ -18,6 +18,20 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/**
+ * Scrolls the table's own scroll container so `cell` is vertically centered,
+ * without scrolling the window (unlike `scrollIntoView`).
+ */
+export function scrollCellToCenterOfTable(cell: HTMLTableCellElement | null) {
+  const scrollContainer = cell?.closest('table')?.parentElement;
+  if (!cell || !scrollContainer) return;
+  const cellRect = cell.getBoundingClientRect();
+  const containerRect = scrollContainer.getBoundingClientRect();
+  const cellOffsetFromContainerTop = cellRect.top - containerRect.top;
+  const centeringOffset = (containerRect.height - cellRect.height) / 2;
+  scrollContainer.scrollTop += cellOffsetFromContainerTop - centeringOffset;
+}
+
 export function isAxiosError(error: unknown): error is AxiosError {
   return error instanceof AxiosError;
 }
