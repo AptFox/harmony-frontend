@@ -1,13 +1,8 @@
 'use client';
 
-import {
-  Table,
-  TableCaption,
-  TableRow,
-  TableBody,
-  TableCell,
-} from '@/components/ui/table';
+import { Table, TableRow, TableBody, TableCell } from '@/components/ui/table';
 import DashboardCard from '@/components/dashboard/dashboardCard';
+import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
 import { ScheduleTableDialog } from '@/components/dashboard/scheduleTableDialog';
 import { HourOfDay } from '@/types/ScheduleTypes';
@@ -114,9 +109,9 @@ export default function ScheduleTable() {
       {renderScheduleTable && (
         <Table className="relative">
           {formattedTimeZone && (
-            <TableCaption className="font-mono">
+            <FloatingTableCaption>
               TO = Time Off, TZ: {formattedTimeZone}
-            </TableCaption>
+            </FloatingTableCaption>
           )}
           <ScheduleTableHeader
             currentDayOfWeek={currentDayOfWeek}
@@ -143,7 +138,7 @@ export default function ScheduleTable() {
                                 ? scrollFirstAvailableHourIntoView
                                 : undefined
                             }
-                            className={`text-center p-0.5 ${hourStatus.isAvailable ? 'bg-primary/50' : `border-b-1 ${isToday ? 'bg-primary/10' : 'bg-none'}`} ${isToday ? 'border-x border-primary' : ''}`}
+                            className={`text-center p-0.5 ${hourStatus.isAvailable ? 'bg-primary/40' : `border-b-1 ${isToday ? 'bg-primary/10' : 'bg-none'}`} ${isToday ? 'border-x border-primary' : ''}`}
                           >
                             <span className="relative">
                               {!hourStatus.isTimeOff &&

@@ -1,13 +1,13 @@
 import {
   Table,
   TableHeader,
-  TableCaption,
   TableRow,
   TableHead,
   TableBody,
   TableCell,
 } from '@/components/ui/table';
 import DashboardCard from '@/components/dashboard/dashboardCard';
+import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import { TimeOff } from '@/types/ScheduleTypes';
 import { useSchedule, useUser } from '@/contexts';
 import {
@@ -265,9 +265,7 @@ export default function TimeOffTable() {
                 </TableRow>
               ))}
           </TableBody>
-          <TableCaption className="font-mono">
-            Date format: MM/DD/YY
-          </TableCaption>
+          <FloatingTableCaption>Date format: MM/DD/YY</FloatingTableCaption>
         </Table>
       )}
       {hasNoTimeOff && (

@@ -1,13 +1,8 @@
 'use client';
 
-import {
-  Table,
-  TableRow,
-  TableBody,
-  TableCell,
-  TableCaption,
-} from '@/components/ui/table';
+import { Table, TableRow, TableBody, TableCell } from '@/components/ui/table';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
+import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
 import React, { useEffect, useRef, useState } from 'react';
@@ -250,9 +245,7 @@ export default function TeamScheduleTable({
       {!renderSchedule && emptyErrorMessage()}
       {renderSchedule && playerSchedules && playerSchedules?.length > 0 && (
         <Table>
-          <TableCaption className="font-mono">
-            Roster: {playerRoster}
-          </TableCaption>
+          <FloatingTableCaption>Roster: {playerRoster}</FloatingTableCaption>
           <ScheduleTableHeader
             currentDayOfWeek={currentDayOfWeek}
             dayOfWeekToDatesMap={dayOfWeekToDatesMap}
