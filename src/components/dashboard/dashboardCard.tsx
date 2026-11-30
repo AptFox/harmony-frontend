@@ -6,7 +6,13 @@ import { cn } from '@/lib/utils';
 import { type ClassValue } from 'clsx';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { Dispatch, ReactNode, SetStateAction, useState } from 'react';
+import CardSkeleton from '@/components/dashboard/cardSkeleton';
+import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
+/**
+ * Card shell for the dashboard. While `isLoading` is true it shows a
+ * skeleton (for at least the minimum loading time) in place of `children`.
+ */
 export default function DashboardCard({
   title,
   buttonContent,
@@ -15,6 +21,8 @@ export default function DashboardCard({
   secondElement,
   parentClassName,
   childrenClassName,
+  isLoading = false,
+  skeletonRows,
   children,
 }: {
   title: string;
@@ -26,9 +34,12 @@ export default function DashboardCard({
   secondElement?: () => ReactNode;
   parentClassName?: ClassValue;
   childrenClassName?: ClassValue;
+  isLoading?: boolean;
+  skeletonRows?: number;
   children: ReactNode;
 }) {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const showSkeleton = useMinimumLoading(isLoading);
   return (
     <div
       className={cn(
@@ -58,7 +69,9 @@ export default function DashboardCard({
         </div>
       </div>
       <Separator />
-      <div className={cn('relative flex ', childrenClassName)}>{children}</div>
+      <div className={cn('relative flex h-96', childrenClassName)}>
+        {showSkeleton ? <CardSkeleton rows={skeletonRows} /> : children}
+      </div>
     </div>
   );
 }

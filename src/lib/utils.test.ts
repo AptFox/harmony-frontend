@@ -15,6 +15,7 @@ import {
   logWarn,
   logError,
   sendErrorToSentry,
+  scrollCellToCenterOfTable,
 } from './utils';
 import {
   ApiRateLimitError,
@@ -41,6 +42,55 @@ describe('utils', () => {
     it('merges class names correctly', () => {
       expect(cn('foo', 'bar')).toBe('foo bar');
       expect(cn('foo', false && 'bar', undefined, 'baz')).toBe('foo baz');
+    });
+  });
+
+  describe('scrollCellToCenterOfTable', () => {
+    const stubRect = (element: Element, top: number, height: number) => {
+      jest
+        .spyOn(element, 'getBoundingClientRect')
+        .mockReturnValue({ top, height } as DOMRect);
+    };
+
+    const buildTable = () => {
+      const scrollContainer = document.createElement('div');
+      const table = document.createElement('table');
+      const row = table.insertRow();
+      const cell = row.insertCell();
+      scrollContainer.appendChild(table);
+      return { scrollContainer, cell };
+    };
+
+    it('scrolls the container so the cell is vertically centered', () => {
+      const { scrollContainer, cell } = buildTable();
+      scrollContainer.scrollTop = 50;
+      stubRect(scrollContainer, 100, 400);
+      stubRect(cell, 700, 20);
+
+      scrollCellToCenterOfTable(cell);
+
+      expect(scrollContainer.scrollTop).toBe(50 + 600 - 190);
+    });
+
+    it('does not scroll the window', () => {
+      const { scrollContainer, cell } = buildTable();
+      const scrollIntoView = jest.fn();
+      cell.scrollIntoView = scrollIntoView;
+      stubRect(scrollContainer, 0, 400);
+      stubRect(cell, 500, 20);
+
+      scrollCellToCenterOfTable(cell);
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it('does nothing for a null cell', () => {
+      expect(() => scrollCellToCenterOfTable(null)).not.toThrow();
+    });
+
+    it('does nothing for a cell outside a table', () => {
+      const cell = document.createElement('td');
+      expect(() => scrollCellToCenterOfTable(cell)).not.toThrow();
     });
   });
 

@@ -1,21 +1,14 @@
 'use client';
 
-import {
-  Table,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-  TableCaption,
-} from '@/components/ui/table';
+import { Table, TableRow, TableBody, TableCell } from '@/components/ui/table';
+import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
+import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   createEmptyAvailability,
   createHoursInDayArray,
-  formatDateToCurrentLocale,
   getCurrentTimeZoneId,
   getCurrentUserLocale,
   getCurrentWeekStart,
@@ -41,9 +34,9 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { CalendarX2 } from 'lucide-react';
-import ScheduleTableSkeleton from '@/components/dashboard/scheduleTableSkeleton';
 import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
+import { scrollCellToCenterOfTable } from '@/lib/utils';
 
 export default function TeamScheduleTable({
   team,
@@ -68,7 +61,7 @@ export default function TeamScheduleTable({
     hasFirstAvailableSlotBeenSetRef.current = true;
   };
   const mondayOfCurrentWeek = getCurrentWeekStart(selectedTimeZoneId);
-  const { teamSchedule, isLoading } = useTeamSchedule(team?.id);
+  const { teamSchedule } = useTeamSchedule(team?.id);
   const playerSchedules = teamSchedule?.playerSchedules;
   const [dayOfWeekToDatesMap, setDayOfWeekToDatesMap] = useState(
     getDayOfWeekToDatesMap(selectedTimeZoneId, mondayOfCurrentWeek)
@@ -80,10 +73,7 @@ export default function TeamScheduleTable({
       );
     }
     if (playerSchedules && firstAvailableSlotCoordinate) {
-      firstAvailableHourRef.current?.scrollIntoView({
-        behavior: 'auto',
-        block: 'center',
-      });
+      scrollCellToCenterOfTable(firstAvailableHourRef.current);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstAvailableSlotCoordinate, playerSchedules, selectedTimeZoneId]);
@@ -250,52 +240,18 @@ export default function TeamScheduleTable({
     );
   };
 
-  return isLoading ? (
-    <ScheduleTableSkeleton />
-  ) : (
+  return (
     <div className="@container flex flex-auto max-h-96">
       {!renderSchedule && emptyErrorMessage()}
       {renderSchedule && playerSchedules && playerSchedules?.length > 0 && (
         <Table>
-          <TableCaption className="font-mono">
-            Roster: {playerRoster}
-          </TableCaption>
-          <TableHeader className="sticky top-0 z-10 bg-secondary shadow-lg/30">
-            <TableRow className="h-6">
-              <TableHead className="px-0 h-6 text-center text-primary-foreground font-semibold font-mono">
-                Hour
-              </TableHead>
-              {sortedDaysOfWeek.map((day) => (
-                <TableHead
-                  key={day}
-                  className={`px-0 h-6 text-center text-primary-foreground font-semibold font-mono`}
-                >
-                  <div
-                    className={`flex-col ${currentDayOfWeek === day ? 'border-y-3 border-primary bg-primary/45' : ''}`}
-                  >
-                    <div>
-                      <span className="text-xs text-muted-foreground font-extralight text-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
-                        {/* Day number only on mobile so narrow columns don't crowd */}
-                        <span className="@md:hidden">
-                          {formatDateToCurrentLocale(
-                            dayOfWeekToDatesMap.get(day),
-                            undefined,
-                            { day: 'numeric' }
-                          )}
-                        </span>
-                        <span className="hidden @md:inline">
-                          {formatDateToCurrentLocale(
-                            dayOfWeekToDatesMap.get(day)
-                          )}
-                        </span>
-                      </span>
-                    </div>
-                    <div>{day}</div>
-                  </div>
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
+          <FloatingTableCaption>Roster: {playerRoster}</FloatingTableCaption>
+          <ScheduleTableHeader
+            currentDayOfWeek={currentDayOfWeek}
+            dayOfWeekToDatesMap={dayOfWeekToDatesMap}
+            fullDatesFrom="sm"
+            showHourColumn
+          />
           <TableBody>
             {availabilityMap &&
               Array.from(
@@ -307,7 +263,7 @@ export default function TeamScheduleTable({
                       : hourOfDay.absHourStr;
                     return (
                       <TableRow key={hourOfDay.absHourStr} className="border-0">
-                        <TableCell className="text-xs text-center text-primary-foreground font-semibold font-mono border-b-1 bg-none">
+                        <TableCell className="whitespace-nowrap text-xs text-center text-primary-foreground font-semibold font-mono border-b-1 bg-none">
                           {hourOfDayStr}
                         </TableCell>
                         {Array.from(
