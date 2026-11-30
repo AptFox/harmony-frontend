@@ -78,11 +78,11 @@ export function TimeOffTableDialog({
     });
   }, [availability]);
   const [selectedStartTime, setSelectedStartTime] =
-    useState<number>(DEFAULT_START_HOUR);
+    useState<number>(START_OF_DAY_HOUR);
   const [selectedEndTime, setSelectedEndTime] =
-    useState<number>(DEFAULT_END_HOUR);
+    useState<number>(END_OF_DAY_HOUR);
   const [isSendingToApi, setIsSendingToApi] = useState<boolean>(false);
-  const [isAllDay, setIsAllDay] = useState<boolean>(false);
+  const [isAllDay, setIsAllDay] = useState<boolean>(true);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [comment, setComment] = useState<string>('');
   const [isCommentOpen, setIsCommentOpen] = useState<boolean>(false);
@@ -98,9 +98,9 @@ export function TimeOffTableDialog({
   };
 
   const clearInputFields = () => {
-    changeHourRange(DEFAULT_START_HOUR, DEFAULT_END_HOUR);
+    changeHourRange(START_OF_DAY_HOUR, END_OF_DAY_HOUR);
     setSelectedDate(undefined);
-    setIsAllDay(false);
+    setIsAllDay(true);
     setComment('');
     setIsCommentOpen(false);
   };
@@ -250,14 +250,16 @@ export function TimeOffTableDialog({
         )}
         <div className="flex flex-col gap-3">
           <div className="flex flex-col items-center gap-3 w-full">
-            <HourRangePicker
-              hoursInDay={hoursInDay}
-              startHour={selectedStartTime}
-              endHour={selectedEndTime}
-              onChange={changeHourRange}
-              formatHour={getFormattedHour}
-              disabled={isLoadingAvailability || isAllDay}
-            />
+            {!isAllDay && (
+              <HourRangePicker
+                hoursInDay={hoursInDay}
+                startHour={selectedStartTime}
+                endHour={selectedEndTime}
+                onChange={changeHourRange}
+                formatHour={getFormattedHour}
+                disabled={isLoadingAvailability}
+              />
+            )}
             <div className="flex w-full flex-row items-center gap-2">
               <PresetButton
                 pressed={isCommentOpen}

@@ -56,9 +56,9 @@ function ExpandableComment({
   const textLayoutClassName = isExpanded
     ? 'whitespace-normal break-words'
     : 'truncate';
-  const emptyCommentLayoutClassName = comment
-    ? ''
-    : 'flex-1 flex items-center justify-center gap-2';
+  const commentLayoutClassName = comment
+    ? 'text-center'
+    : 'flex items-center justify-center gap-2';
   const containerHeightClassName = isExpanded ? 'min-h-10' : 'h-10';
   const showExpandButton =
     !deleteMode && comment && (isOverflowing || isExpanded);
@@ -69,7 +69,7 @@ function ExpandableComment({
     >
       <div
         ref={textRef}
-        className={`text-xs font-mono min-w-0 ${textLayoutClassName} ${emptyCommentLayoutClassName}`}
+        className={`flex-1 text-xs font-mono min-w-0 ${textLayoutClassName} ${commentLayoutClassName}`}
       >
         {comment ? (
           <span className="text-primary-foreground font-semibold">
@@ -221,7 +221,7 @@ export default function TimeOffTable() {
       isLoading={isLoading}
     >
       {hasTimeOff && (
-        <Table className="relative">
+        <Table className="relative h-full">
           <TableHeader className="sticky top-0 bg-secondary shadow-lg/30">
             <TableRow className="h-6">
               <TableHead
@@ -264,6 +264,10 @@ export default function TimeOffTable() {
                   </TableCell>
                 </TableRow>
               ))}
+            <TableRow
+              aria-hidden
+              className="h-full border-0 hover:bg-transparent"
+            />
           </TableBody>
           <FloatingTableCaption>Date format: MM/DD/YY</FloatingTableCaption>
         </Table>

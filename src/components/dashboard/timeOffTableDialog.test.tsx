@@ -103,6 +103,16 @@ function getAllDayButton() {
   return screen.getByRole('button', { name: 'All day' });
 }
 
+/** Unchecks All day, which starts checked, so the hour wheels show. */
+function turnOffAllDay() {
+  fireEvent.click(getAllDayButton());
+}
+
+/** Returns the named hour wheel, or null when it is hidden. */
+function queryHourWheel(wheelName: 'From' | 'Until') {
+  return screen.queryByRole('listbox', { name: wheelName });
+}
+
 /** Returns the button that shows and hides the comment box. */
 function getCommentButton() {
   return screen.getByRole('button', { name: 'Comment' });
@@ -135,12 +145,12 @@ afterEach(() => {
 
 describe('TimeOffTableDialog', () => {
   describe('initial state', () => {
-    it('defaults the hours to 6p - 10p with All day unchecked', () => {
+    it('defaults to All day with the hour wheels hidden', () => {
       setupDialog();
 
-      expect(getSelectedHourLabel('From')).toBe('6p');
-      expect(getSelectedHourLabel('Until')).toBe('10p');
-      expect(getAllDayButton()).toHaveAttribute('aria-pressed', 'false');
+      expect(getAllDayButton()).toHaveAttribute('aria-pressed', 'true');
+      expect(queryHourWheel('From')).not.toBeInTheDocument();
+      expect(queryHourWheel('Until')).not.toBeInTheDocument();
     });
 
     it('disables Save until a date is picked', () => {
@@ -153,6 +163,7 @@ describe('TimeOffTableDialog', () => {
 
     it('shows hours in 24 hour format when the user prefers it', () => {
       setupDialog({ twelveHourClock: false });
+      turnOffAllDay();
       expect(getSelectedHourLabel('From')).toBe('18h');
       expect(getSelectedHourLabel('Until')).toBe('22h');
     });
@@ -208,17 +219,13 @@ describe('TimeOffTableDialog', () => {
   });
 
   describe('while loading', () => {
-    it('hides the calendar and disables the hours, All day and Save', () => {
+    it('hides the calendar and disables All day and Save', () => {
       setupDialog({ isLoading: true });
 
       expect(getAllDayButton()).toBeDisabled();
       expect(
         screen.queryByRole('button', { name: PICKED_DAY_LABEL })
       ).not.toBeInTheDocument();
-      expect(screen.getByRole('listbox', { name: 'From' })).toHaveAttribute(
-        'aria-disabled',
-        'true'
-      );
       expect(getSaveButton()).toBeDisabled();
     });
   });
@@ -226,6 +233,7 @@ describe('TimeOffTableDialog', () => {
   describe('hours', () => {
     it('pushes Until forward when From moves past it', () => {
       setupDialog();
+      turnOffAllDay();
       pressKey('From', 'End');
 
       expect(getSelectedHourLabel('From')).toBe('11p');
@@ -234,43 +242,24 @@ describe('TimeOffTableDialog', () => {
   });
 
   describe('All day', () => {
-    it('sets the hours to 12a - 12a and locks the wheels', () => {
+    it('shows the hour wheels at 6p - 10p when unchecked', () => {
       setupDialog();
-      fireEvent.click(getAllDayButton());
-
-      expect(getAllDayButton()).toHaveAttribute('aria-pressed', 'true');
-      expect(getSelectedHourLabel('From')).toBe('12a');
-      expect(getSelectedHourLabel('Until')).toBe('12a');
-      expect(screen.getByRole('listbox', { name: 'From' })).toHaveAttribute(
-        'aria-disabled',
-        'true'
-      );
-      expect(screen.getByRole('listbox', { name: 'Until' })).toHaveAttribute(
-        'aria-disabled',
-        'true'
-      );
-    });
-
-    it('ignores wheel input while checked', () => {
-      setupDialog();
-      fireEvent.click(getAllDayButton());
-      pressKey('From', 'ArrowDown');
-
-      expect(getSelectedHourLabel('From')).toBe('12a');
-    });
-
-    it('restores 6p - 10p and unlocks the wheels when unchecked', () => {
-      setupDialog();
-      fireEvent.click(getAllDayButton());
-      fireEvent.click(getAllDayButton());
+      turnOffAllDay();
 
       expect(getAllDayButton()).toHaveAttribute('aria-pressed', 'false');
       expect(getSelectedHourLabel('From')).toBe('6p');
       expect(getSelectedHourLabel('Until')).toBe('10p');
-      expect(screen.getByRole('listbox', { name: 'From' })).toHaveAttribute(
-        'aria-disabled',
-        'false'
-      );
+      expect(queryHourWheel('From')).toHaveAttribute('aria-disabled', 'false');
+    });
+
+    it('hides the hour wheels again when re-checked', () => {
+      setupDialog();
+      turnOffAllDay();
+      fireEvent.click(getAllDayButton());
+
+      expect(getAllDayButton()).toHaveAttribute('aria-pressed', 'true');
+      expect(queryHourWheel('From')).not.toBeInTheDocument();
+      expect(queryHourWheel('Until')).not.toBeInTheDocument();
     });
   });
 
@@ -319,6 +308,7 @@ describe('TimeOffTableDialog', () => {
     it('sends the picked date with the selected hours and comment, then closes', async () => {
       const { addTimeOff, setDialogOpen } = setupDialog();
       pickDate();
+      turnOffAllDay();
       fireEvent.click(getCommentButton());
       typeComment('Travelling');
       fireEvent.click(getSaveButton());
@@ -371,10 +361,9 @@ describe('TimeOffTableDialog', () => {
       );
     });
 
-    it('sends an all day request from midnight to the last millisecond of the day', async () => {
+    it('sends an all day request from midnight to the last millisecond of the day by default', async () => {
       const { addTimeOff } = setupDialog();
       pickDate();
-      fireEvent.click(getAllDayButton());
       fireEvent.click(getSaveButton());
 
       await waitFor(() => expect(addTimeOff).toHaveBeenCalled());
@@ -389,6 +378,7 @@ describe('TimeOffTableDialog', () => {
     it('sends end of day as the last millisecond when Until is 12a', async () => {
       const { addTimeOff } = setupDialog();
       pickDate();
+      turnOffAllDay();
       pressKey('Until', 'End');
       fireEvent.click(getSaveButton());
 
@@ -415,6 +405,7 @@ describe('TimeOffTableDialog', () => {
         ],
       });
       pickDate();
+      turnOffAllDay();
       fireEvent.click(getSaveButton());
 
       expect(toast.error).toHaveBeenCalledWith(
@@ -454,14 +445,15 @@ describe('TimeOffTableDialog', () => {
     it('resets the date, hours, All day and comment', () => {
       setupDialog();
       pickDate();
-      fireEvent.click(getAllDayButton());
+      turnOffAllDay();
+      pressKey('From', 'ArrowDown');
       fireEvent.click(getCommentButton());
       typeComment('Travelling');
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
       expect(getSaveButton()).toBeDisabled();
-      expect(getAllDayButton()).toHaveAttribute('aria-pressed', 'false');
-      expect(getSelectedHourLabel('From')).toBe('6p');
+      expect(getAllDayButton()).toHaveAttribute('aria-pressed', 'true');
+      expect(queryHourWheel('From')).not.toBeInTheDocument();
       expect(queryCommentBox()).not.toBeInTheDocument();
       expect(getCommentButton()).toHaveAttribute('aria-pressed', 'false');
 

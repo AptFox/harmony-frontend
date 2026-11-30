@@ -9,6 +9,11 @@ export type ScheduleSlot = {
   timeZoneId: string;
 };
 
+export type ScheduleSlotTimes = Pick<
+  ScheduleSlot,
+  'dayOfWeek' | 'startTime' | 'endTime' | 'timeZoneId'
+>;
+
 export type ParsedScheduleSlot = {
   dayOfWeek: string;
   startTimeInTargetTz: Temporal.ZonedDateTime;

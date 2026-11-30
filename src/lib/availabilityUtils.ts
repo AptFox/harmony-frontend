@@ -2,7 +2,7 @@ import {
   AvailabilityMap,
   HourOfDay,
   PlayerHourStatus,
-  ScheduleSlot,
+  ScheduleSlotTimes,
   ParsedScheduleSlot,
   TimeOff,
   TimeZone,
@@ -197,7 +197,7 @@ export function createEmptyAvailability(
 export function getAvailability(
   timeZoneId: string,
   hoursInDay: HourOfDay[],
-  scheduleSlots: ScheduleSlot[] | undefined,
+  scheduleSlots: ScheduleSlotTimes[] | undefined,
   timeOffSlots: TimeOff[] | undefined,
   submittedScheduleMatchesCurrentTimeZone: boolean,
   dayOfWeekToDatesMap: DayOfWeekToDatesMap,

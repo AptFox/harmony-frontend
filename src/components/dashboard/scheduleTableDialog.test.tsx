@@ -9,8 +9,11 @@ import { toast } from 'sonner';
 import { Dialog } from '@/components/ui/dialog';
 import { ScheduleTableDialog } from './scheduleTableDialog';
 import { useSchedule, useUser } from '@/contexts';
-import { createHoursInDayArray } from '@/lib/availabilityUtils';
-import { ScheduleSlot } from '@/types/ScheduleTypes';
+import {
+  createHoursInDayArray,
+  sortedDaysOfWeek,
+} from '@/lib/availabilityUtils';
+import { ScheduleSlot, ScheduleSlotRequest } from '@/types/ScheduleTypes';
 
 jest.mock('@/contexts', () => ({
   useUser: jest.fn(),
@@ -89,6 +92,25 @@ function clickButton(name: string | RegExp) {
   fireEvent.click(screen.getByRole('button', { name }));
 }
 
+/** Returns the preview grid cell for a day ('Mon') and hour (0-24). */
+function getPreviewCell(day: string, hour: number): HTMLElement {
+  const rows = within(screen.getByRole('table')).getAllByRole('row');
+  const hourRow = rows[hour + 1];
+  return within(hourRow).getAllByRole('cell')[sortedDaysOfWeek.indexOf(day)];
+}
+
+/** Asserts whether the preview grid shows the day and hour as available. */
+function expectPreviewAvailability(
+  day: string,
+  hour: number,
+  isAvailable: boolean
+) {
+  expect(getPreviewCell(day, hour)).toHaveAttribute(
+    'data-available',
+    String(isAvailable)
+  );
+}
+
 /** Selects the given days and presses Add. */
 function addSlotForDays(dayNames: string[]) {
   dayNames.forEach((dayName) => clickButton(dayName));
@@ -147,7 +169,23 @@ describe('ScheduleTableDialog', () => {
         twelveHourClock: false,
       });
       expect(getSelectedHourLabel('From')).toBe('18h');
-      expect(screen.getByText('18h - 22h')).toBeInTheDocument();
+      expect(getPreviewCell('Mon', 18)).toHaveTextContent('18h');
+    });
+
+    it('previews the existing schedule', () => {
+      setupDialog({ existingSlots: [mondayEveningSlot] });
+      expectPreviewAvailability('Mon', 17, false);
+      expectPreviewAvailability('Mon', 18, true);
+      expectPreviewAvailability('Mon', 22, true);
+      expectPreviewAvailability('Mon', 23, false);
+      expectPreviewAvailability('Tue', 18, false);
+    });
+
+    it('disables Clear schedule when there is no schedule', () => {
+      setupDialog();
+      expect(
+        screen.getByRole('button', { name: /clear schedule/i })
+      ).toBeDisabled();
     });
   });
 
@@ -163,6 +201,9 @@ describe('ScheduleTableDialog', () => {
       );
       expect(screen.getByRole('button', { name: /add/i })).toBeDisabled();
       expect(screen.getByRole('button', { name: /save/i })).toBeDisabled();
+      expect(
+        screen.getByRole('button', { name: /clear schedule/i })
+      ).toBeDisabled();
     });
   });
 
@@ -171,12 +212,9 @@ describe('ScheduleTableDialog', () => {
       setupDialog();
       addSlotForDays(['Monday', 'Wednesday']);
 
-      expect(
-        screen.getByRole('button', { name: 'Remove Mon 6p - 10p' })
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole('button', { name: 'Remove Wed 6p - 10p' })
-      ).toBeInTheDocument();
+      expectPreviewAvailability('Mon', 18, true);
+      expectPreviewAvailability('Wed', 18, true);
+      expectPreviewAvailability('Tue', 18, false);
       expect(screen.getByRole('button', { name: /save/i })).toBeEnabled();
     });
 
@@ -185,9 +223,20 @@ describe('ScheduleTableDialog', () => {
       clickButton('Every day');
       clickButton(/add/i);
 
-      expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(
-        7
+      sortedDaysOfWeek.forEach((day) =>
+        expectPreviewAvailability(day, 18, true)
       );
+    });
+
+    it('previews a full day from midnight to end of day', () => {
+      setupDialog();
+      pressKey('From', 'Home');
+      pressKey('Until', 'End');
+      addSlotForDays(['Monday']);
+
+      expectPreviewAvailability('Mon', 0, true);
+      expectPreviewAvailability('Mon', 23, true);
+      expectPreviewAvailability('Tue', 0, false);
     });
 
     it('clears the selected days but keeps the hours after adding', () => {
@@ -212,14 +261,17 @@ describe('ScheduleTableDialog', () => {
       expect(getSelectedHourLabel('Until')).toBe('12a');
     });
 
-    it('lists slots Monday first regardless of the order they were added', () => {
-      setupDialog();
+    it('orders slots Monday first regardless of the order they were added', async () => {
+      const { overwriteSchedule } = setupDialog();
       addSlotForDays(['Sunday']);
       addSlotForDays(['Monday']);
+      clickButton(/save/i);
 
-      const removeButtons = screen.getAllByRole('button', { name: /^Remove / });
-      expect(removeButtons[0]).toHaveAccessibleName('Remove Mon 6p - 10p');
-      expect(removeButtons[1]).toHaveAccessibleName('Remove Sun 6p - 10p');
+      await waitFor(() => expect(overwriteSchedule).toHaveBeenCalled());
+      expect(overwriteSchedule).toHaveBeenCalledWith([
+        expect.objectContaining({ dayOfWeek: 'Mon' }),
+        expect.objectContaining({ dayOfWeek: 'Sun' }),
+      ]);
     });
   });
 
@@ -231,21 +283,18 @@ describe('ScheduleTableDialog', () => {
       expect(toast.error).toHaveBeenCalledWith(
         'Duplicate(s) detected. Mon, (6p - 10p) already in schedule.'
       );
-      expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(
-        1
-      );
       expect(screen.getByRole('button', { name: /save/i })).toBeDisabled();
     });
 
-    it('rejects a slot that was just added in this dialog', () => {
-      setupDialog();
+    it('rejects a slot that was just added in this dialog', async () => {
+      const { overwriteSchedule } = setupDialog();
       addSlotForDays(['Monday']);
       addSlotForDays(['Monday']);
+      clickButton(/save/i);
 
       expect(toast.error).toHaveBeenCalledTimes(1);
-      expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(
-        1
-      );
+      await waitFor(() => expect(overwriteSchedule).toHaveBeenCalled());
+      expect(overwriteSchedule.mock.calls[0][0]).toHaveLength(1);
     });
 
     it('adds the new days and only rejects the duplicate ones', () => {
@@ -253,12 +302,8 @@ describe('ScheduleTableDialog', () => {
       addSlotForDays(['Monday', 'Tuesday']);
 
       expect(toast.error).toHaveBeenCalledTimes(1);
-      expect(
-        screen.getByRole('button', { name: 'Remove Tue 6p - 10p' })
-      ).toBeInTheDocument();
-      expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(
-        2
-      );
+      expectPreviewAvailability('Tue', 18, true);
+      expect(screen.getByRole('button', { name: /save/i })).toBeEnabled();
     });
 
     it('allows the same day with different hours', () => {
@@ -267,26 +312,30 @@ describe('ScheduleTableDialog', () => {
       addSlotForDays(['Monday']);
 
       expect(toast.error).not.toHaveBeenCalled();
-      expect(
-        screen.getByRole('button', { name: 'Remove Mon 7p - 10p' })
-      ).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /save/i })).toBeEnabled();
     });
   });
 
-  describe('removing slots', () => {
-    it('disables Save again when a newly added slot is removed', () => {
+  describe('clearing the schedule', () => {
+    it('disables Save again when only newly added slots are cleared', () => {
       setupDialog();
       addSlotForDays(['Monday']);
-      clickButton('Remove Mon 6p - 10p');
+      clickButton(/clear schedule/i);
 
       expect(screen.getByRole('button', { name: /save/i })).toBeDisabled();
       expect(screen.getByText('No Schedule set')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /clear schedule/i })
+      ).toBeDisabled();
     });
 
-    it('enables Save when an existing slot is removed', () => {
+    it('enables Save when an existing schedule is cleared', () => {
       setupDialog({ existingSlots: [mondayEveningSlot] });
-      clickButton('Remove Mon 6p - 10p');
+      clickButton(/clear schedule/i);
+
       expect(screen.getByRole('button', { name: /save/i })).toBeEnabled();
+      expect(screen.getByText('No Schedule set')).toBeInTheDocument();
+      expectPreviewAvailability('Mon', 18, false);
     });
   });
 
@@ -307,6 +356,19 @@ describe('ScheduleTableDialog', () => {
       ]);
     });
 
+    it('sends a slot for every day of the Weekdays preset', async () => {
+      const { overwriteSchedule } = setupDialog();
+      clickButton('Weekdays');
+      clickButton(/add/i);
+      clickButton(/save/i);
+
+      await waitFor(() => expect(overwriteSchedule).toHaveBeenCalled());
+      const sentDays = overwriteSchedule.mock.calls[0][0].map(
+        (slot: ScheduleSlotRequest) => slot.dayOfWeek
+      );
+      expect(sentDays).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri']);
+    });
+
     it('sends midnight starts and end of day as 00:00:00 and 23:59:59', async () => {
       const { overwriteSchedule } = setupDialog();
       pressKey('From', 'Home');
@@ -320,14 +382,15 @@ describe('ScheduleTableDialog', () => {
       ]);
     });
 
-    it('deletes the schedule when every slot was removed', async () => {
-      const { overwriteSchedule, deleteSchedule } = setupDialog({
+    it('deletes the schedule and closes the dialog when it was cleared', async () => {
+      const { overwriteSchedule, deleteSchedule, setDialogOpen } = setupDialog({
         existingSlots: [mondayEveningSlot],
       });
-      clickButton('Remove Mon 6p - 10p');
+      clickButton(/clear schedule/i);
       clickButton(/save/i);
 
-      await waitFor(() => expect(deleteSchedule).toHaveBeenCalled());
+      await waitFor(() => expect(setDialogOpen).toHaveBeenCalledWith(false));
+      expect(deleteSchedule).toHaveBeenCalled();
       expect(overwriteSchedule).not.toHaveBeenCalled();
     });
 
@@ -344,16 +407,26 @@ describe('ScheduleTableDialog', () => {
       expect(setDialogOpen).not.toHaveBeenCalled();
     });
 
-    it('shows a generic error and keeps the dialog open when saving throws', async () => {
+    it('shows a generic error and closes the dialog when saving throws', async () => {
       const { overwriteSchedule, setDialogOpen } = setupDialog();
       overwriteSchedule.mockRejectedValue(new Error('network'));
       addSlotForDays(['Monday']);
       clickButton(/save/i);
 
-      await waitFor(() =>
-        expect(toast.error).toHaveBeenCalledWith('Schedule update failed')
-      );
-      expect(setDialogOpen).not.toHaveBeenCalled();
+      await waitFor(() => expect(setDialogOpen).toHaveBeenCalledWith(false));
+      expect(toast.error).toHaveBeenCalledWith('Schedule update failed');
+    });
+
+    it('shows a generic error and closes the dialog when deleting throws', async () => {
+      const { deleteSchedule, setDialogOpen } = setupDialog({
+        existingSlots: [mondayEveningSlot],
+      });
+      deleteSchedule.mockRejectedValue(new Error('network'));
+      clickButton(/clear schedule/i);
+      clickButton(/save/i);
+
+      await waitFor(() => expect(setDialogOpen).toHaveBeenCalledWith(false));
+      expect(toast.error).toHaveBeenCalledWith('Schedule update failed');
     });
   });
 

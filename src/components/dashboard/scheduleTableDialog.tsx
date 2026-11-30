@@ -9,13 +9,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { PlusIcon, X, ClockAlert, CalendarRange, Clock } from 'lucide-react';
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemGroup,
-} from '@/components/ui/item';
+import { PlusIcon, ClockAlert, Trash2 } from 'lucide-react';
+import { Table } from '@/components/ui/table';
 import React, {
   Dispatch,
   SetStateAction,
@@ -24,21 +19,23 @@ import React, {
   useState,
 } from 'react';
 import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { useSchedule, useUser } from '@/contexts';
-import { DAY_ORDER, getSelectedHourOfDay } from '@/lib/availabilityUtils';
+import {
+  DAY_ORDER,
+  getAvailability,
+  getCurrentWeekStart,
+  getDayCurrentDayOfWeekStr,
+  getDayOfWeekToDatesMap,
+  getSelectedHourOfDay,
+} from '@/lib/availabilityUtils';
 import DayOfWeekToggleGroup from '@/components/dashboard/dayOfWeekToggleGroup';
 import HourRangePicker from '@/components/dashboard/hourRangePicker';
-
+import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
+import ScheduleTableBody from '@/components/dashboard/scheduleTableBody';
+import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
+import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
 const DEFAULT_START_HOUR = 18;
 const DEFAULT_END_HOUR = 22;
 
@@ -86,6 +83,34 @@ export function ScheduleTableDialog({
   const [isSendingToApi, setIsSendingToApi] = useState<boolean>(false);
   const [scheduleModified, setScheduleModified] = useState<boolean>(false);
   const addButtonDisabled = selectedDays.length < 1;
+
+  const currentDayOfWeek = getDayCurrentDayOfWeekStr(currentTimeZone);
+  const dayOfWeekToDatesMap = useMemo(
+    () =>
+      getDayOfWeekToDatesMap(
+        currentTimeZone,
+        getCurrentWeekStart(currentTimeZone)
+      ),
+    [currentTimeZone]
+  );
+  const schedulePreview = useMemo(() => {
+    let firstAvailableSlotCoordinate: string | undefined;
+    const rememberFirstAvailableSlot = (coordinate: string) => {
+      if (firstAvailableSlotCoordinate === undefined) {
+        firstAvailableSlotCoordinate = coordinate;
+      }
+    };
+    const availabilityMap = getAvailability(
+      currentTimeZone,
+      hoursInDay,
+      updatedScheduleSlots,
+      undefined,
+      true,
+      dayOfWeekToDatesMap,
+      rememberFirstAvailableSlot
+    );
+    return { availabilityMap, firstAvailableSlotCoordinate };
+  }, [currentTimeZone, hoursInDay, updatedScheduleSlots, dayOfWeekToDatesMap]);
 
   useEffect(() => {
     setUpdatedScheduleSlots(oldScheduleSlots);
@@ -193,50 +218,29 @@ export function ScheduleTableDialog({
       return;
     }
     setIsSendingToApi(true);
+    let validationErrors: string[] | void = undefined;
     try {
       if (updatedScheduleSlots.length === 0) {
         await deleteSchedule();
       } else {
-        const response = await overwriteSchedule(updatedScheduleSlots);
-        if (response) {
-          toast.error(response.toString());
-        } else {
-          setDialogOpen(false);
-        }
+        validationErrors = await overwriteSchedule(updatedScheduleSlots);
       }
     } catch {
       toast.error('Schedule update failed');
     }
     setIsSendingToApi(false);
+
+    if (validationErrors) {
+      toast.error(validationErrors.toString());
+      return;
+    }
+    setDialogOpen(false);
   };
 
-  const removeSlot = (slot: ScheduleSlotRequest) => {
-    const newSlots = updatedScheduleSlots.filter((s) => s.id !== slot.id);
-    setUpdatedScheduleSlots(newSlots);
-    const scheduleSlotsModified = !scheduleSlotsAreEqual(
-      oldScheduleSlots,
-      newSlots
-    );
-    setScheduleModified(scheduleSlotsModified);
+  const clearSchedule = () => {
+    setUpdatedScheduleSlots([]);
+    setScheduleModified(oldScheduleSlots.length > 0);
   };
-
-  function getFormattedTimeSlot(slot: ScheduleSlotRequest): string {
-    const { startTime, endTime } = slot;
-    const startHour = startTime.split(':').map(Number)[0];
-    const endHour =
-      endTime === '23:59:59' ? 24 : endTime.split(':').map(Number)[0];
-    const startHourOfDay = hoursInDay.find((hour) => hour.hour === startHour);
-    const endHourOfDay = hoursInDay.find((hour) => hour.hour === endHour);
-
-    const startHourStr = !twelveHourClock
-      ? startHourOfDay?.absHourStr
-      : startHourOfDay?.twelveHourStr;
-    const endHourStr = !twelveHourClock
-      ? endHourOfDay?.absHourStr
-      : endHourOfDay?.twelveHourStr;
-
-    return `${startHourStr} - ${endHourStr}`;
-  }
 
   function getFormattedHour(hour: HourOfDay): string {
     if (!twelveHourClock) {
@@ -250,71 +254,46 @@ export function ScheduleTableDialog({
       <DialogHeader>
         <DialogTitle>Update schedule</DialogTitle>
       </DialogHeader>
-      {!isLoadingAvailability && (
-        <ScrollArea
-          type="auto"
-          className="relative flex min-h-[120px] w-full flex-1 flex-row border-y-2 sm:h-[250px] sm:flex-none"
-        >
-          {/* Gradient Overlay for the top edge */}
-          {updatedScheduleSlots.length > 4 && (
-            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-b from-background/30 to-background/0 z-10 pointer-events-none" />
-          )}
-
-          {/* Gradient Overlay for the bottom edge */}
-          {updatedScheduleSlots.length > 4 && (
-            <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-t from-background/30 to-background/0 z-10 pointer-events-none" />
-          )}
-          {updatedScheduleSlots.length === 0 && (
-            <Empty className="h-full w-full">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <ClockAlert />
-                </EmptyMedia>
-                <EmptyTitle>No Schedule set</EmptyTitle>
-                <EmptyDescription>
-                  You will appear as unavailable.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          )}
-          {updatedScheduleSlots.length > 0 && (
-            <ItemGroup className="min-h-full gap-1 p-4">
-              {updatedScheduleSlots?.map((slot) => (
-                <Item
-                  key={slot.id}
-                  variant="outline"
-                  size="sm"
-                  className="border-2 px-4 py-2 min-w-fit "
-                >
-                  <ItemContent className="flex flex-row justify-center items-center">
-                    <div className="flex flex-row gap-4 p-2">
-                      <div className="flex flex-row gap-1.5 justify-center items-center">
-                        <CalendarRange className="size-5 fill-primary stroke-secondary" />
-                        <p className="font-semibold font-mono">{`${slot.dayOfWeek}`}</p>
-                      </div>
-                      <div className="flex flex-row gap-1.5 justify-center items-center">
-                        <Clock className="size-5 fill-primary stroke-secondary" />
-                        <p className="font-mono text-xs">
-                          {getFormattedTimeSlot(slot)}
-                        </p>
-                      </div>
-                    </div>
-                  </ItemContent>
-                  <ItemActions>
-                    <Button
-                      size="sm"
-                      aria-label={`Remove ${slot.dayOfWeek} ${getFormattedTimeSlot(slot)}`}
-                      onClick={() => removeSlot(slot)}
-                    >
-                      <X className="bg-primary" />
-                    </Button>
-                  </ItemActions>
-                </Item>
-              ))}
-            </ItemGroup>
-          )}
-        </ScrollArea>
-      )}
+      <div className="@container relative flex min-h-[120px] w-full flex-1 border-y-2 sm:h-[320px] sm:flex-none">
+        <Table>
+          <FloatingTableCaption>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearSchedule}
+              disabled={
+                isSendingToApi ||
+                isLoadingAvailability ||
+                updatedScheduleSlots.length === 0
+              }
+            >
+              <Trash2 />
+              Clear schedule
+            </Button>
+          </FloatingTableCaption>
+          <ScheduleTableHeader
+            currentDayOfWeek={currentDayOfWeek}
+            dayOfWeekToDatesMap={dayOfWeekToDatesMap}
+            fullDatesFrom="md"
+            showDates={false}
+          />
+          <ScheduleTableBody
+            availabilityMap={schedulePreview.availabilityMap}
+            currentDayOfWeek={currentDayOfWeek}
+            twelveHourClock={twelveHourClock}
+            firstAvailableSlotCoordinate={
+              schedulePreview.firstAvailableSlotCoordinate
+            }
+          />
+        </Table>
+        {!isLoadingAvailability && updatedScheduleSlots.length === 0 && (
+          <ScheduleEmptyOverlay
+            icon={<ClockAlert />}
+            title="No Schedule set"
+            description="You will appear as unavailable."
+          />
+        )}
+      </div>
       <div className="flex flex-col gap-4 w-full">
         <DayOfWeekToggleGroup
           value={selectedDays}

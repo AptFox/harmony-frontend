@@ -23,11 +23,13 @@ export default function ScheduleTableHeader({
   dayOfWeekToDatesMap,
   fullDatesFrom,
   showHourColumn = false,
+  showDates = true,
 }: {
   currentDayOfWeek: string;
   dayOfWeekToDatesMap: DayOfWeekToDatesMap;
   fullDatesFrom: keyof typeof dateVisibilityClasses;
   showHourColumn?: boolean;
+  showDates?: boolean;
 }) {
   const { dayNumberOnly, fullDate } = dateVisibilityClasses[fullDatesFrom];
 
@@ -46,20 +48,22 @@ export default function ScheduleTableHeader({
             <div
               className={`flex-col ${currentDayOfWeek === day ? 'border-y-3 border-primary bg-primary/45' : ''}`}
             >
-              <div>
-                <span className="text-xs text-muted-foreground font-extralight text-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
-                  <span className={dayNumberOnly}>
-                    {formatDateToCurrentLocale(
-                      dayOfWeekToDatesMap.get(day),
-                      undefined,
-                      { day: 'numeric' }
-                    )}
+              {showDates && (
+                <div>
+                  <span className="text-xs text-muted-foreground font-extralight text-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
+                    <span className={dayNumberOnly}>
+                      {formatDateToCurrentLocale(
+                        dayOfWeekToDatesMap.get(day),
+                        undefined,
+                        { day: 'numeric' }
+                      )}
+                    </span>
+                    <span className={fullDate}>
+                      {formatDateToCurrentLocale(dayOfWeekToDatesMap.get(day))}
+                    </span>
                   </span>
-                  <span className={fullDate}>
-                    {formatDateToCurrentLocale(dayOfWeekToDatesMap.get(day))}
-                  </span>
-                </span>
-              </div>
+                </div>
+              )}
               <div>{day}</div>
             </div>
           </TableHead>
