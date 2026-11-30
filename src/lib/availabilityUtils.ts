@@ -127,6 +127,15 @@ export function getPossibleEndTimes(
   return hoursInDay.filter((hour) => hour.hour > compareValue);
 }
 
+/** Keeps the end hour when it is still after the new start hour, otherwise moves it to one hour after the start. */
+export function getEndHourForStart(
+  startHour: number,
+  currentEndHour: number
+): number {
+  if (currentEndHour > startHour) return currentEndHour;
+  return startHour + 1;
+}
+
 export function getPossibleStartTimes(hoursInDay: HourOfDay[]): HourOfDay[] {
   return hoursInDay.filter((hod) => hod.hour !== 24);
 }
