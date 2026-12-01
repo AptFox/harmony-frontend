@@ -3,6 +3,7 @@
 import { Table, TableRow, TableBody, TableCell } from '@/components/ui/table';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
 import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
+import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
 import React, { useEffect, useRef, useState } from 'react';
@@ -26,13 +27,6 @@ import {
 } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
 import { Team } from '@/types/OrganizationTypes';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty';
 import { CalendarX2 } from 'lucide-react';
 import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
@@ -213,98 +207,86 @@ export default function TeamScheduleTable({
   );
   const noSchedulesSubmittedForTeam =
     !noPlayersOnTeam && scheduleSlots?.length == 0;
-  const renderSchedule = !noPlayersOnTeam && !noSchedulesSubmittedForTeam;
   const playerRoster = playerSchedules
     ?.map((sched) => sched.playerName)
     .join(', ');
-
-  const emptyErrorMessage = () => {
-    const title = noSchedulesSubmittedForTeam
-      ? 'No schedules found'
-      : 'No players found';
-    const desc = noSchedulesSubmittedForTeam
-      ? `No availability found for players: ${playerRoster}`
-      : 'This usually means that there are no players on this team.';
-    return (
-      (noPlayersOnTeam || noSchedulesSubmittedForTeam) && (
-        <Empty className="h-full w-full">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CalendarX2 />
-            </EmptyMedia>
-            <EmptyTitle>{title}</EmptyTitle>
-            <EmptyDescription>{desc}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      )
-    );
-  };
+  const emptyErrorTitle = noSchedulesSubmittedForTeam
+    ? 'No schedules found'
+    : 'No players found';
+  const emptyErrorDesc = noSchedulesSubmittedForTeam
+    ? `No availability found for players: ${playerRoster}`
+    : 'This usually means that there are no players on this team.';
 
   return (
-    <div className="@container flex flex-auto max-h-96">
-      {!renderSchedule && emptyErrorMessage()}
-      {renderSchedule && playerSchedules && playerSchedules?.length > 0 && (
-        <Table>
+    <div className="@container relative flex flex-auto max-h-96">
+      <Table>
+        {playerRoster && (
           <FloatingTableCaption>Roster: {playerRoster}</FloatingTableCaption>
-          <ScheduleTableHeader
-            currentDayOfWeek={currentDayOfWeek}
-            dayOfWeekToDatesMap={dayOfWeekToDatesMap}
-            fullDatesFrom="sm"
-            showHourColumn
-          />
-          <TableBody>
-            {availabilityMap &&
-              Array.from(
-                availabilityMap
-                  .entries()
-                  .map(([hourOfDay, mapOfPlayerHourStatus]) => {
-                    const hourOfDayStr = twelveHourClock
-                      ? hourOfDay.twelveHourStr
-                      : hourOfDay.absHourStr;
-                    return (
-                      <TableRow key={hourOfDay.absHourStr} className="border-0">
-                        <TableCell className="whitespace-nowrap text-xs text-center text-primary-foreground font-semibold font-mono border-b-1 bg-none">
-                          {hourOfDayStr}
-                        </TableCell>
-                        {Array.from(
-                          mapOfPlayerHourStatus
-                            .entries()
-                            .map(([day, playerHourStatus]) => {
-                              const slotCoordinate = `${day}-${hourOfDay.absHourStr}`;
-                              const isToday = day === currentDayOfWeek;
-                              return (
-                                <TableCell
-                                  key={slotCoordinate}
-                                  ref={
-                                    slotCoordinate ===
-                                    firstAvailableSlotCoordinate
-                                      ? firstAvailableHourRef
-                                      : undefined
-                                  }
-                                  className={`text-center p-0.5 ${playerHourStatus.isAvailable ? `${getAvailabilityShade(playerHourStatus.availablePlayers.size)} lg:hover:ring-2 lg:hover:ring-inset lg:hover:ring-primary-foreground transition-all` : `border-b-1 ${isToday ? 'bg-primary/10' : 'bg-none'}`} ${isToday ? 'border-x border-primary' : ''}`}
-                                >
-                                  {playerHourStatus.availablePlayers.size >
-                                  0 ? (
-                                    teamScheduleSlotPopOver({
-                                      playerHourStatus,
-                                      hourOfDayStr,
-                                      day,
-                                    })
-                                  ) : (
-                                    <span className="text-muted-foreground font-extralight">
-                                      {playerHourStatus.availablePlayers.size}
-                                    </span>
-                                  )}
-                                </TableCell>
-                              );
-                            })
-                        )}
-                      </TableRow>
-                    );
-                  })
-              )}
-          </TableBody>
-        </Table>
+        )}
+        <ScheduleTableHeader
+          currentDayOfWeek={currentDayOfWeek}
+          dayOfWeekToDatesMap={dayOfWeekToDatesMap}
+          fullDatesFrom="sm"
+          showHourColumn
+        />
+        <TableBody>
+          {availabilityMap &&
+            Array.from(
+              availabilityMap
+                .entries()
+                .map(([hourOfDay, mapOfPlayerHourStatus]) => {
+                  const hourOfDayStr = twelveHourClock
+                    ? hourOfDay.twelveHourStr
+                    : hourOfDay.absHourStr;
+                  return (
+                    <TableRow key={hourOfDay.absHourStr} className="border-0">
+                      <TableCell className="whitespace-nowrap text-xs text-center text-primary-foreground font-semibold font-mono border-b-1 bg-none">
+                        {hourOfDayStr}
+                      </TableCell>
+                      {Array.from(
+                        mapOfPlayerHourStatus
+                          .entries()
+                          .map(([day, playerHourStatus]) => {
+                            const slotCoordinate = `${day}-${hourOfDay.absHourStr}`;
+                            const isToday = day === currentDayOfWeek;
+                            return (
+                              <TableCell
+                                key={slotCoordinate}
+                                ref={
+                                  slotCoordinate ===
+                                  firstAvailableSlotCoordinate
+                                    ? firstAvailableHourRef
+                                    : undefined
+                                }
+                                className={`text-center p-0.5 ${playerHourStatus.isAvailable ? `${getAvailabilityShade(playerHourStatus.availablePlayers.size)} lg:hover:ring-2 lg:hover:ring-inset lg:hover:ring-primary-foreground transition-all` : isToday ? 'bg-primary/10' : 'border-b-1 bg-none'} ${isToday ? 'border-x border-primary' : ''}`}
+                              >
+                                {playerHourStatus.availablePlayers.size > 0 ? (
+                                  teamScheduleSlotPopOver({
+                                    playerHourStatus,
+                                    hourOfDayStr,
+                                    day,
+                                  })
+                                ) : (
+                                  <span className="text-muted-foreground font-extralight">
+                                    {playerHourStatus.availablePlayers.size}
+                                  </span>
+                                )}
+                              </TableCell>
+                            );
+                          })
+                      )}
+                    </TableRow>
+                  );
+                })
+            )}
+        </TableBody>
+      </Table>
+      {(noPlayersOnTeam || noSchedulesSubmittedForTeam) && (
+        <ScheduleEmptyOverlay
+          icon={<CalendarX2 />}
+          title={emptyErrorTitle}
+          description={emptyErrorDesc}
+        />
       )}
     </div>
   );

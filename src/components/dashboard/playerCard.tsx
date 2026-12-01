@@ -12,27 +12,27 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
   const cardTitle = player ? `${player.name} Details` : 'Player Details';
 
   const playerDetails: PlayerDetail[] = [
+    { label: 'Eligible through', value: player?.eligibleThrough ?? 'N/A' },
+    { label: 'Scrim points', value: player?.currentScrimPoints ?? 'N/A' },
+    { label: 'Salary', value: player?.salary ?? 'N/A' },
+    { label: 'Player name', value: player?.name },
+    { label: 'Slot', value: player?.slot ?? 'N/A' },
     {
-      label: 'Organization',
-      value: player?.organization.name + ` (${player?.organization.acronym})`,
+      label: 'Team role',
+      value: player?.teamRole ? player.teamRole : 'Player',
+    },
+    {
+      label: 'Franchise',
+      value: player?.team ? player.team.franchise.name : 'N/A',
     },
     {
       label: 'Skill Group',
       value: player?.team ? player.team.skillGroup.name : 'N/A',
     },
     {
-      label: 'Franchise',
-      value: player?.team ? player.team.franchise.name : 'N/A',
+      label: 'Organization',
+      value: player?.organization.name + ` (${player?.organization.acronym})`,
     },
-    { label: 'Player name', value: player?.name },
-    {
-      label: 'Team role',
-      value: player?.teamRole ? player.teamRole : 'Player',
-    },
-    { label: 'Salary', value: player?.salary ?? 'N/A' },
-    { label: 'Slot', value: player?.slot ?? 'N/A' },
-    { label: 'Scrim points', value: player?.currentScrimPoints ?? 'N/A' },
-    { label: 'Eligible through', value: player?.eligibleThrough ?? 'N/A' },
   ];
 
   return (

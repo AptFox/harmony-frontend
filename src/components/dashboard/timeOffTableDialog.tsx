@@ -8,38 +8,34 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-} from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Minus } from 'lucide-react';
 import React, {
   Dispatch,
   ReactNode,
   SetStateAction,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
+import { MessageSquareDashed } from 'lucide-react';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { useSchedule, useUser } from '@/contexts';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { CheckedState } from '@radix-ui/react-checkbox';
 import { Calendar } from '@/components/ui/calendar';
 import { Textarea } from '@/components/ui/textarea';
 import { Matcher } from 'react-day-picker';
 import {
   createHoursInDayArray,
   getCurrentUserLocale,
-  getPossibleEndTimes,
-  getPossibleStartTimes,
 } from '@/lib/availabilityUtils';
+import HourRangePicker from '@/components/dashboard/hourRangePicker';
+import PresetButton from '@/components/dashboard/presetButton';
+
+const DEFAULT_START_HOUR = 18;
+const DEFAULT_END_HOUR = 22;
+const START_OF_DAY_HOUR = 0;
+const END_OF_DAY_HOUR = 24;
 
 function addDaysToDate(initialDate: Date, daysToAdd: number): Date {
   const newDate = new Date(initialDate);
@@ -56,6 +52,7 @@ export function TimeOffTableDialog({
   setDialogOpen: Dispatch<SetStateAction<boolean>>;
 }) {
   const currentDate = new Date();
+  const tomorrow = addDaysToDate(currentDate, 1);
   const ninetyDaysFromToday = addDaysToDate(currentDate, 90);
   const currentTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const { user } = useUser();
@@ -64,7 +61,7 @@ export function TimeOffTableDialog({
     addTimeOff,
     isLoading: isLoadingAvailability,
   } = useSchedule();
-  const twelveHourClock = user?.twelveHourClock || true;
+  const twelveHourClock = user?.twelveHourClock ?? true;
   const oldTimeOffRequests: TimeOffRequest[] = useMemo(() => {
     const timeOff = availability?.timeOffs ?? [];
     return timeOff.map((timeOff) => {
@@ -80,25 +77,37 @@ export function TimeOffTableDialog({
       };
     });
   }, [availability]);
-  const [selectedStartTime, setSelectedStartTime] = useState<
-    string | undefined
-  >('');
-  const [selectedEndTime, setSelectedEndTime] = useState<string | undefined>(
-    ''
-  );
+  const [selectedStartTime, setSelectedStartTime] =
+    useState<number>(START_OF_DAY_HOUR);
+  const [selectedEndTime, setSelectedEndTime] =
+    useState<number>(END_OF_DAY_HOUR);
   const [isSendingToApi, setIsSendingToApi] = useState<boolean>(false);
-  const [allDayChecked, setAllDayChecked] = useState<boolean | 'indeterminate'>(
-    false
-  );
+  const [isAllDay, setIsAllDay] = useState<boolean>(true);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const [comment, setComment] = useState<string | undefined>(undefined);
+  const [comment, setComment] = useState<string>('');
+  const [isCommentOpen, setIsCommentOpen] = useState<boolean>(false);
+  const commentRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (isCommentOpen) commentRef.current?.focus();
+  }, [isCommentOpen]);
+
+  const changeHourRange = (startHour: number, endHour: number) => {
+    setSelectedStartTime(startHour);
+    setSelectedEndTime(endHour);
+  };
 
   const clearInputFields = () => {
-    setSelectedStartTime('');
-    setSelectedEndTime('');
+    changeHourRange(START_OF_DAY_HOUR, END_OF_DAY_HOUR);
     setSelectedDate(undefined);
-    setAllDayChecked(false);
-    setComment(undefined);
+    setIsAllDay(true);
+    setComment('');
+    setIsCommentOpen(false);
+  };
+
+  const toggleComment = () => {
+    if (isCommentOpen) setComment('');
+    setIsCommentOpen(!isCommentOpen);
   };
 
   function timeOffAlreadyScheduled(
@@ -111,14 +120,7 @@ export function TimeOffTableDialog({
     return !!preExistingRequest;
   }
 
-  const isDefined = (value: unknown): value is Date | string => {
-    if (typeof value === 'string') return true;
-    if (value instanceof Date) return true;
-    return false;
-  };
-
-  const getSelectedTime = (selectedTime: string, initialDate: Date): string => {
-    const selectedHour = Number.parseInt(selectedTime);
+  const getSelectedTime = (selectedHour: number, initialDate: Date): string => {
     const newDate = new Date(initialDate);
     if (selectedHour === 24) {
       newDate.setHours(23, 59, 59, 999);
@@ -129,11 +131,7 @@ export function TimeOffTableDialog({
   };
 
   const save = async () => {
-    if (
-      !isDefined(selectedStartTime) ||
-      !isDefined(selectedEndTime) ||
-      !isDefined(selectedDate)
-    ) {
+    if (selectedDate === undefined) {
       toast.error('You are missing required fields.');
       return;
     }
@@ -147,7 +145,7 @@ export function TimeOffTableDialog({
     const newRequest: TimeOffRequest = {
       ...fields,
       id: id,
-      comment,
+      comment: comment === '' ? undefined : comment,
     };
     if (timeOffAlreadyScheduled(newRequest, oldTimeOffRequests)) {
       toast.error('Duplicate time off found. Skipping...');
@@ -177,15 +175,13 @@ export function TimeOffTableDialog({
     return hour.twelveHourStr;
   }
 
-  const checkAllDay = (checked: CheckedState) => {
-    if (checked === true) {
-      setSelectedStartTime('0');
-      setSelectedEndTime('24');
+  const toggleAllDay = () => {
+    if (isAllDay) {
+      changeHourRange(DEFAULT_START_HOUR, DEFAULT_END_HOUR);
     } else {
-      setSelectedStartTime('');
-      setSelectedEndTime('');
+      changeHourRange(START_OF_DAY_HOUR, END_OF_DAY_HOUR);
     }
-    setAllDayChecked(checked);
+    setIsAllDay(!isAllDay);
   };
 
   const formatDateToCurrentLocale = (
@@ -217,20 +213,16 @@ export function TimeOffTableDialog({
   };
 
   const saveButtonDisabled = () => {
-    return (
-      selectedDate === undefined ||
-      selectedStartTime === '' ||
-      selectedEndTime === ''
-    );
+    return selectedDate === undefined;
   };
 
   const disabledDaysMatcher: Matcher[] = [
-    { before: currentDate },
+    { before: tomorrow },
     { after: ninetyDaysFromToday },
   ];
 
   return (
-    <DialogContent className="lg:max-h-fit lg:w-fit bg-secondary">
+    <DialogContent className="max-h-[100dvh] overflow-y-auto lg:max-h-fit lg:w-fit bg-secondary">
       <DialogHeader>
         <DialogTitle>Add Time Off (TO)</DialogTitle>
       </DialogHeader>
@@ -242,9 +234,7 @@ export function TimeOffTableDialog({
               disabled={disabledDaysMatcher}
               mode="single" // TODO: consider switching this to a range
               selected={selectedDate}
-              startMonth={
-                new Date(currentDate.getFullYear(), currentDate.getMonth())
-              }
+              startMonth={new Date(tomorrow.getFullYear(), tomorrow.getMonth())}
               endMonth={
                 new Date(
                   ninetyDaysFromToday.getFullYear(),
@@ -259,82 +249,45 @@ export function TimeOffTableDialog({
           </div>
         )}
         <div className="flex flex-col gap-3">
-          <div className="flex flex-row gap-3 w-full justify-evenly">
-            <div className="flex flex-col gap-3">
-              <div className="flex justify-center gap">
-                <Select
-                  disabled={isLoadingAvailability || allDayChecked === true}
-                  value={selectedStartTime}
-                  onValueChange={(value) => setSelectedStartTime(value)}
-                >
-                  <SelectTrigger className="max-w-fit">
-                    <SelectValue placeholder="From" />
-                  </SelectTrigger>
-                  <SelectContent
-                    position="item-aligned"
-                    className="max-h-[325px] overflow-y-auto"
-                  >
-                    <SelectGroup>
-                      {getPossibleStartTimes(hoursInDay).map((hour, i) => (
-                        <SelectItem key={i} value={hour.hour.toString()}>
-                          {getFormattedHour(hour)}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-                <span className="mx-1 flex flex-col h-full justify-center">
-                  <Minus />
-                </span>
-                <Select
-                  disabled={
-                    isLoadingAvailability ||
-                    selectedStartTime === '' ||
-                    allDayChecked === true
-                  }
-                  value={selectedEndTime}
-                  onValueChange={(value) => setSelectedEndTime(value)}
-                >
-                  <SelectTrigger className="max-w-fit">
-                    <SelectValue placeholder="Until" />
-                  </SelectTrigger>
-                  <SelectContent
-                    position="item-aligned"
-                    className="max-h-[325px] max-w-fit overflow-y-auto"
-                  >
-                    <SelectGroup>
-                      {getPossibleEndTimes(selectedStartTime, hoursInDay).map(
-                        (hour, i) => (
-                          <SelectItem key={i} value={hour.hour.toString()}>
-                            {getFormattedHour(hour)}
-                          </SelectItem>
-                        )
-                      )}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="flex flex-col h-full w-fit justify-center">
-              <div className="flex flex-row items-start justify-center">
-                <Checkbox
-                  checked={allDayChecked}
-                  onCheckedChange={checkAllDay}
-                  id="toggle"
-                  className="h-8 w-8 border-secondary-foreground"
-                />
-              </div>
-              <Label htmlFor="toggle" className="text-xs">
-                All day?
-              </Label>
+          <div className="flex flex-col items-center gap-3 w-full">
+            {!isAllDay && (
+              <HourRangePicker
+                hoursInDay={hoursInDay}
+                startHour={selectedStartTime}
+                endHour={selectedEndTime}
+                onChange={changeHourRange}
+                formatHour={getFormattedHour}
+                disabled={isLoadingAvailability}
+              />
+            )}
+            <div className="flex w-full flex-row items-center gap-2">
+              <PresetButton
+                pressed={isCommentOpen}
+                ariaLabel="Comment"
+                onClick={toggleComment}
+                className="h-10 flex-1"
+              >
+                <MessageSquareDashed />
+              </PresetButton>
+              <PresetButton
+                pressed={isAllDay}
+                disabled={isLoadingAvailability}
+                onClick={toggleAllDay}
+                className="h-10 flex-1 text-sm"
+              >
+                All day
+              </PresetButton>
             </div>
           </div>
-          <Textarea
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            placeholder="What's this time off for?"
-            id="comment"
-          />
+          {isCommentOpen && (
+            <Textarea
+              ref={commentRef}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="What's this time off for?"
+              id="comment"
+            />
+          )}
         </div>
       </div>
       <DialogFooter className="flex flex-row justify-end gap-4 lg:gap-2">

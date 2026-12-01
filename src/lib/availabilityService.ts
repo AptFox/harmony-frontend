@@ -3,7 +3,7 @@ import { Temporal } from '@js-temporal/polyfill';
 import {
   DayOfWeekToDatesMap,
   ParsedScheduleSlot,
-  ScheduleSlot,
+  ScheduleSlotTimes,
 } from '@/types/ScheduleTypes';
 
 // returns a string representing the day of the week
@@ -45,7 +45,7 @@ function convertTimeToTargetTimeZone(
 }
 
 export const convertScheduleSlotToTimeZone = (
-  scheduleSlot: ScheduleSlot,
+  scheduleSlot: ScheduleSlotTimes,
   targetDate: Temporal.ZonedDateTime,
   targetTimeZoneId: string
 ) => {
@@ -69,7 +69,7 @@ export const convertScheduleSlotToTimeZone = (
 };
 
 export function parseScheduleSlot(
-  slot: ScheduleSlot,
+  slot: ScheduleSlotTimes,
   targetDate: Temporal.ZonedDateTime,
   targetTimeZoneId: string
 ): ParsedScheduleSlot {
@@ -89,7 +89,7 @@ export function parseScheduleSlot(
 }
 
 export function parseScheduleSlots(
-  slots: ScheduleSlot[],
+  slots: ScheduleSlotTimes[],
   dayOfWeekToDatesMap: DayOfWeekToDatesMap,
   targetTimeZoneId: string
 ): ParsedScheduleSlot[] {

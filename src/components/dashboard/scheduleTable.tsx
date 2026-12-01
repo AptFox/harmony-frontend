@@ -1,27 +1,16 @@
 'use client';
 
-import { Table, TableRow, TableBody, TableCell } from '@/components/ui/table';
+import { Table } from '@/components/ui/table';
 import DashboardCard from '@/components/dashboard/dashboardCard';
 import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
+import ScheduleTableBody from '@/components/dashboard/scheduleTableBody';
+import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
 import { ScheduleTableDialog } from '@/components/dashboard/scheduleTableDialog';
 import { HourOfDay } from '@/types/ScheduleTypes';
 import { useSchedule, useUser } from '@/contexts';
 import { CalendarX2 } from 'lucide-react';
-import React, {
-  Dispatch,
-  SetStateAction,
-  useCallback,
-  useRef,
-  useState,
-} from 'react';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty';
+import React, { Dispatch, SetStateAction, useRef, useState } from 'react';
 import {
   createHoursInDayArray,
   getCurrentTimeZoneId,
@@ -31,7 +20,6 @@ import {
   getDayOfWeekToDatesMap,
   getCurrentWeekStart,
 } from '@/lib/availabilityUtils';
-import { scrollCellToCenterOfTable } from '@/lib/utils';
 
 const hoursInDay: HourOfDay[] = createHoursInDayArray();
 
@@ -59,12 +47,6 @@ export default function ScheduleTable() {
     setFirstAvailableSlotCoordinate(coordinate);
     hasFirstAvailableSlotBeenSetRef.current = true;
   };
-  const scrollFirstAvailableHourIntoView = useCallback(
-    (cell: HTMLTableCellElement | null) => {
-      scrollCellToCenterOfTable(cell);
-    },
-    []
-  );
   const mondayOfCurrentWeek = getCurrentWeekStart(currentTimeZoneId);
   const dayOfWeekToDatesMap = getDayOfWeekToDatesMap(
     currentTimeZoneId,
@@ -83,10 +65,6 @@ export default function ScheduleTable() {
   const dialogContent = (setDialogOpen: Dispatch<SetStateAction<boolean>>) =>
     ScheduleTableDialog({ hoursInDay, setDialogOpen });
 
-  const renderScheduleTable =
-    scheduleSlots &&
-    scheduleSlots.length > 0 &&
-    submittedScheduleMatchesCurrentTimeZone;
   const renderScheduleErrorMessage =
     (scheduleSlots && scheduleSlots.length === 0) ||
     !submittedScheduleMatchesCurrentTimeZone;
@@ -106,77 +84,30 @@ export default function ScheduleTable() {
       childrenClassName="@container"
       isLoading={isLoading}
     >
-      {renderScheduleTable && (
-        <Table className="relative">
-          {formattedTimeZone && (
-            <FloatingTableCaption>
-              TO = Time Off, TZ: {formattedTimeZone}
-            </FloatingTableCaption>
-          )}
-          <ScheduleTableHeader
-            currentDayOfWeek={currentDayOfWeek}
-            dayOfWeekToDatesMap={dayOfWeekToDatesMap}
-            fullDatesFrom="sm"
-          />
-          <TableBody>
-            {availabilityMap &&
-              Array.from(availabilityMap.entries()).map(
-                ([hourOfDay, mapOfHourStatus]) => (
-                  <TableRow key={hourOfDay.absHourStr} className="border-0">
-                    {Array.from(mapOfHourStatus.entries()).map(
-                      ([day, hourStatus]) => {
-                        const slotCoordinate = `${day}-${hourOfDay.absHourStr}`;
-                        const hourStr = twelveHourClock
-                          ? hourOfDay.twelveHourStr
-                          : hourOfDay.absHourStr;
-                        const isToday = day === currentDayOfWeek;
-                        return (
-                          <TableCell
-                            key={slotCoordinate}
-                            ref={
-                              slotCoordinate === firstAvailableSlotCoordinate
-                                ? scrollFirstAvailableHourIntoView
-                                : undefined
-                            }
-                            className={`text-center p-0.5 ${hourStatus.isAvailable ? 'bg-primary/40' : `border-b-1 ${isToday ? 'bg-primary/10' : 'bg-none'}`} ${isToday ? 'border-x border-primary' : ''}`}
-                          >
-                            <span className="relative">
-                              {!hourStatus.isTimeOff &&
-                                (hourStatus.isAvailable ? (
-                                  <span className="text-sm font-mono text-white font-bold text-shadow-[0_3px_3px_rgba(0,0,0,0.9)]">
-                                    {hourStr}
-                                  </span>
-                                ) : (
-                                  <span className="text-sm font-mono text-muted-foreground font-extralight">
-                                    {hourStr}
-                                  </span>
-                                ))}
-                              {hourStatus.isTimeOff && (
-                                <span className="text-sm font-mono text-muted-foreground font-extralight">
-                                  TO
-                                </span>
-                              )}
-                            </span>
-                          </TableCell>
-                        );
-                      }
-                    )}
-                  </TableRow>
-                )
-              )}
-          </TableBody>
-        </Table>
-      )}
+      <Table className="relative">
+        {formattedTimeZone && (
+          <FloatingTableCaption>
+            TO = Time Off, TZ: {formattedTimeZone}
+          </FloatingTableCaption>
+        )}
+        <ScheduleTableHeader
+          currentDayOfWeek={currentDayOfWeek}
+          dayOfWeekToDatesMap={dayOfWeekToDatesMap}
+          fullDatesFrom="sm"
+        />
+        <ScheduleTableBody
+          availabilityMap={availabilityMap}
+          currentDayOfWeek={currentDayOfWeek}
+          twelveHourClock={twelveHourClock}
+          firstAvailableSlotCoordinate={firstAvailableSlotCoordinate}
+        />
+      </Table>
       {renderScheduleErrorMessage && (
-        <Empty className="h-full w-full">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <CalendarX2 />
-            </EmptyMedia>
-            <EmptyTitle>{scheduleErrorTitle}</EmptyTitle>
-            <EmptyDescription>{scheduleErrorDesc}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <ScheduleEmptyOverlay
+          icon={<CalendarX2 />}
+          title={scheduleErrorTitle}
+          description={scheduleErrorDesc}
+        />
       )}
     </DashboardCard>
   );
