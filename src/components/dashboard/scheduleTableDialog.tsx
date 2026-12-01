@@ -4,35 +4,13 @@ import { HourOfDay, ScheduleSlotRequest } from '@/types/ScheduleTypes';
 import {
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-} from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import {
-  ChevronDown,
-  PlusIcon,
-  X,
-  Minus,
-  ClockAlert,
-  CalendarRange,
-  Clock,
-} from 'lucide-react';
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemGroup,
-} from '@/components/ui/item';
+import { PlusIcon, ClockAlert, Trash2 } from 'lucide-react';
+import { Table } from '@/components/ui/table';
 import React, {
   Dispatch,
   SetStateAction,
@@ -41,34 +19,25 @@ import React, {
   useState,
 } from 'react';
 import { Separator } from '@/components/ui/separator';
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { useSchedule, useUser } from '@/contexts';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
-import { CheckedState } from '@radix-ui/react-checkbox';
 import {
   DAY_ORDER,
-  getPossibleEndTimes,
-  getPossibleStartTimes,
+  getAvailability,
+  getCurrentWeekStart,
+  getDayCurrentDayOfWeekStr,
+  getDayOfWeekToDatesMap,
   getSelectedHourOfDay,
-  sortedDaysOfWeek,
 } from '@/lib/availabilityUtils';
+import DayOfWeekToggleGroup from '@/components/dashboard/dayOfWeekToggleGroup';
+import HourRangePicker from '@/components/dashboard/hourRangePicker';
+import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
+import ScheduleTableBody from '@/components/dashboard/scheduleTableBody';
+import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
+import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
+const DEFAULT_START_HOUR = 18;
+const DEFAULT_END_HOUR = 22;
 
 export function ScheduleTableDialog({
   hoursInDay,
@@ -103,66 +72,78 @@ export function ScheduleTableDialog({
       };
     });
   }, [currentTimeZone, availability]);
-  const [daysSelectorOpen, setDaysSelectorOpen] = useState(false);
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
   const [updatedScheduleSlots, setUpdatedScheduleSlots] = useState<
     ScheduleSlotRequest[]
   >([]);
-  const [selectedStartTime, setSelectedStartTime] = useState<
-    string | undefined
-  >('');
-  const [selectedEndTime, setSelectedEndTime] = useState<string | undefined>(
-    ''
-  );
+  const [selectedStartTime, setSelectedStartTime] =
+    useState<number>(DEFAULT_START_HOUR);
+  const [selectedEndTime, setSelectedEndTime] =
+    useState<number>(DEFAULT_END_HOUR);
   const [isSendingToApi, setIsSendingToApi] = useState<boolean>(false);
   const [scheduleModified, setScheduleModified] = useState<boolean>(false);
-  const [everyDayChecked, setEveryDayChecked] = useState<
-    boolean | 'indeterminate'
-  >(false);
-  const addButtonDisabled =
-    selectedDays.length < 1 ||
-    selectedStartTime === '' ||
-    selectedEndTime === '';
+  const addButtonDisabled = selectedDays.length < 1;
+
+  const currentDayOfWeek = getDayCurrentDayOfWeekStr(currentTimeZone);
+  const dayOfWeekToDatesMap = useMemo(
+    () =>
+      getDayOfWeekToDatesMap(
+        currentTimeZone,
+        getCurrentWeekStart(currentTimeZone)
+      ),
+    [currentTimeZone]
+  );
+  const schedulePreview = useMemo(() => {
+    let firstAvailableSlotCoordinate: string | undefined;
+    const rememberFirstAvailableSlot = (coordinate: string) => {
+      if (firstAvailableSlotCoordinate === undefined) {
+        firstAvailableSlotCoordinate = coordinate;
+      }
+    };
+    const availabilityMap = getAvailability(
+      currentTimeZone,
+      hoursInDay,
+      updatedScheduleSlots,
+      undefined,
+      true,
+      dayOfWeekToDatesMap,
+      rememberFirstAvailableSlot
+    );
+    return { availabilityMap, firstAvailableSlotCoordinate };
+  }, [currentTimeZone, hoursInDay, updatedScheduleSlots, dayOfWeekToDatesMap]);
 
   useEffect(() => {
     setUpdatedScheduleSlots(oldScheduleSlots);
   }, [oldScheduleSlots, setUpdatedScheduleSlots]);
 
-  const toggleSelection = (day: string) => {
-    setSelectedDays((currentDays) => {
-      if (currentDays.includes(day)) {
-        return currentDays.filter((d) => d !== day);
-      } else {
-        return [...currentDays, day];
-      }
-    });
+  const changeHourRange = (startHour: number, endHour: number) => {
+    setSelectedStartTime(startHour);
+    setSelectedEndTime(endHour);
   };
 
   const clearInputFields = () => {
     setSelectedDays([]);
-    setSelectedStartTime('');
-    setSelectedEndTime('');
-    setEveryDayChecked(false);
   };
 
   const resetDialog = () => {
     clearInputFields();
+    setSelectedStartTime(DEFAULT_START_HOUR);
+    setSelectedEndTime(DEFAULT_END_HOUR);
     setScheduleModified(false);
     setUpdatedScheduleSlots(oldScheduleSlots);
   };
 
-  const generateSelectedTimeString = (selectedTime: string): string => {
-    if (selectedTime === '24') {
+  const generateSelectedTimeString = (selectedHour: number): string => {
+    if (selectedHour === 24) {
       return `23:59:59`;
     }
 
-    const hourOfDay = getSelectedHourOfDay(selectedTime, hoursInDay);
-    const hourStr = hourOfDay.absHourStr.slice(0, 2);
+    const hourStr = selectedHour.toString().padStart(2, '0');
     return `${hourStr}:00:00`;
   };
 
   const addScheduleSlot = () => {
-    if (selectedDays.length === 0 || !selectedStartTime || !selectedEndTime) {
+    if (selectedDays.length === 0) {
       toast.error('You are missing required fields');
       return;
     }
@@ -185,14 +166,16 @@ export function ScheduleTableDialog({
         });
         setScheduleModified(true);
       } else {
-        const startHour = getSelectedHourOfDay(selectedStartTime, hoursInDay);
-        const endHour = getSelectedHourOfDay(selectedEndTime, hoursInDay);
-        const startHourStr = twelveHourClock
-          ? startHour.twelveHourStr
-          : startHour.absHourStr;
-        const endHourStr = twelveHourClock
-          ? endHour.twelveHourStr
-          : endHour.absHourStr;
+        const startHour = getSelectedHourOfDay(
+          selectedStartTime.toString(),
+          hoursInDay
+        );
+        const endHour = getSelectedHourOfDay(
+          selectedEndTime.toString(),
+          hoursInDay
+        );
+        const startHourStr = getFormattedHour(startHour);
+        const endHourStr = getFormattedHour(endHour);
         toast.error(
           `Duplicate(s) detected. ${dayOfWeek}, (${startHourStr} - ${endHourStr}) already in schedule.`
         );
@@ -235,50 +218,29 @@ export function ScheduleTableDialog({
       return;
     }
     setIsSendingToApi(true);
+    let validationErrors: string[] | void = undefined;
     try {
       if (updatedScheduleSlots.length === 0) {
         await deleteSchedule();
       } else {
-        const response = await overwriteSchedule(updatedScheduleSlots);
-        if (response) {
-          toast.error(response.toString());
-        } else {
-          setDialogOpen(false);
-        }
+        validationErrors = await overwriteSchedule(updatedScheduleSlots);
       }
     } catch {
       toast.error('Schedule update failed');
     }
     setIsSendingToApi(false);
+
+    if (validationErrors) {
+      toast.error(validationErrors.toString());
+      return;
+    }
+    setDialogOpen(false);
   };
 
-  const removeSlot = (slot: ScheduleSlotRequest) => {
-    const newSlots = updatedScheduleSlots.filter((s) => s.id !== slot.id);
-    setUpdatedScheduleSlots(newSlots);
-    const scheduleSlotsModified = !scheduleSlotsAreEqual(
-      oldScheduleSlots,
-      newSlots
-    );
-    setScheduleModified(scheduleSlotsModified);
+  const clearSchedule = () => {
+    setUpdatedScheduleSlots([]);
+    setScheduleModified(oldScheduleSlots.length > 0);
   };
-
-  function getFormattedTimeSlot(slot: ScheduleSlotRequest): string {
-    const { startTime, endTime } = slot;
-    const startHour = startTime.split(':').map(Number)[0];
-    const endHour =
-      endTime === '23:59:59' ? 24 : endTime.split(':').map(Number)[0];
-    const startHourOfDay = hoursInDay.find((hour) => hour.hour === startHour);
-    const endHourOfDay = hoursInDay.find((hour) => hour.hour === endHour);
-
-    const startHourStr = !twelveHourClock
-      ? startHourOfDay?.absHourStr
-      : startHourOfDay?.twelveHourStr;
-    const endHourStr = !twelveHourClock
-      ? endHourOfDay?.absHourStr
-      : endHourOfDay?.twelveHourStr;
-
-    return `${startHourStr} - ${endHourStr}`;
-  }
 
   function getFormattedHour(hour: HourOfDay): string {
     if (!twelveHourClock) {
@@ -287,206 +249,68 @@ export function ScheduleTableDialog({
     return hour.twelveHourStr;
   }
 
-  const checkEveryDay = (checked: CheckedState) => {
-    if (checked === true) {
-      setSelectedDays(sortedDaysOfWeek);
-    } else {
-      setSelectedDays([]);
-    }
-    setEveryDayChecked(checked);
-  };
-
-  const getSelectedDaysString = (): string => {
-    if (selectedDays.length > 0) {
-      if (selectedDays.length === 7) return 'Every day';
-      return selectedDays
-        .sort((a, b) => DAY_ORDER[a] - DAY_ORDER[b])
-        .toString();
-    }
-    return 'Select days';
-  };
-
   return (
-    <DialogContent className="max-w-sm bg-secondary items-center">
+    <DialogContent className="flex h-[100dvh] max-h-[100dvh] max-w-sm flex-col overflow-y-auto bg-secondary sm:grid sm:h-auto sm:max-w-md">
       <DialogHeader>
         <DialogTitle>Update schedule</DialogTitle>
-        <DialogDescription>
-          Updating your schedule overwrites your previous schedule.
-        </DialogDescription>
       </DialogHeader>
-      {!isLoadingAvailability && (
-        <ScrollArea
-          type="auto"
-          className="flex flex-row border-y-2 h-[250px] relative"
-        >
-          {/* Gradient Overlay for the top edge */}
-          {updatedScheduleSlots.length > 4 && (
-            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-b from-background/30 to-background/0 z-10 pointer-events-none" />
-          )}
-
-          {/* Gradient Overlay for the bottom edge */}
-          {updatedScheduleSlots.length > 4 && (
-            <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-t from-background/30 to-background/0 z-10 pointer-events-none" />
-          )}
-          {updatedScheduleSlots.length === 0 && (
-            <Empty className="h-full w-full">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <ClockAlert />
-                </EmptyMedia>
-                <EmptyTitle>No Schedule set</EmptyTitle>
-                <EmptyDescription>
-                  You will appear as unavailable.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          )}
-          {updatedScheduleSlots.length > 0 && (
-            <ItemGroup className="min-h-full gap-1 p-4">
-              {updatedScheduleSlots?.map((slot) => (
-                <Item
-                  key={slot.id}
-                  variant="outline"
-                  size="sm"
-                  className="border-2 px-4 py-2 min-w-fit "
-                >
-                  <ItemContent className="flex flex-row justify-center items-center">
-                    <div className="flex flex-row gap-4 p-2">
-                      <div className="flex flex-row gap-1.5 justify-center items-center">
-                        <CalendarRange className="size-5 fill-primary stroke-secondary" />
-                        <p className="font-semibold font-mono">{`${slot.dayOfWeek}`}</p>
-                      </div>
-                      <div className="flex flex-row gap-1.5 justify-center items-center">
-                        <Clock className="size-5 fill-primary stroke-secondary" />
-                        <p className="font-mono text-xs">
-                          {getFormattedTimeSlot(slot)}
-                        </p>
-                      </div>
-                    </div>
-                  </ItemContent>
-                  <ItemActions>
-                    <Button size="sm" onClick={() => removeSlot(slot)}>
-                      <X className="bg-primary" />
-                    </Button>
-                  </ItemActions>
-                </Item>
-              ))}
-            </ItemGroup>
-          )}
-        </ScrollArea>
-      )}
-      <div className="flex flex-row justify-center items-center gap-2">
-        <div className="grid grid-cols-1 gap-2 p-2">
-          <div className="grid grid-cols-1 gap-1 justify-center">
-            <div className="flex flex-row w-full justify-center">
-              <DropdownMenu
-                modal={true}
-                open={daysSelectorOpen}
-                onOpenChange={setDaysSelectorOpen}
-              >
-                <DropdownMenuTrigger
-                  asChild
-                  className="min-w-45 lg:max-w-fit sm:max-w-[150px]"
-                >
-                  <Button
-                    variant="outline"
-                    role="combobox"
-                    className="justify-between px-3"
-                  >
-                    <span
-                      className={`lg:max-w-full sm:max-w-[150px] ${selectedDays.length > 0 ? 'text-primary-foreground' : 'text-muted-foreground'} text-sm truncate`}
-                    >
-                      {getSelectedDaysString()}
-                    </span>
-                    <ChevronDown className="h-4 w-4 opacity-50" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="start"
-                  className="lg:max-w-full sm:max-w-[150px]"
-                >
-                  <DropdownMenuGroup>
-                    {sortedDaysOfWeek.map((day) => (
-                      <DropdownMenuCheckboxItem
-                        className="focus:bg-primary"
-                        key={day}
-                        checked={selectedDays.includes(day)}
-                        onCheckedChange={() => toggleSelection(day)}
-                        onSelect={(e) => e.preventDefault()}
-                      >
-                        {day}
-                      </DropdownMenuCheckboxItem>
-                    ))}
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-            <div className="flex flex-row justify-items-center">
-              <Select
-                disabled={isLoadingAvailability}
-                value={selectedStartTime}
-                onValueChange={(value) => setSelectedStartTime(value)}
-              >
-                <SelectTrigger className="max-w-fit">
-                  <SelectValue placeholder="From" />
-                </SelectTrigger>
-                <SelectContent
-                  position="item-aligned"
-                  className="max-h-[325px] overflow-y-auto"
-                >
-                  <SelectGroup>
-                    {getPossibleStartTimes(hoursInDay).map((hour, i) => (
-                      <SelectItem key={i} value={hour.hour.toString()}>
-                        {getFormattedHour(hour)}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-              <div className="mx-1 flex flex-col h-full justify-center">
-                <Minus />
-              </div>
-              <Select
-                disabled={isLoadingAvailability || selectedStartTime === ''}
-                value={selectedEndTime}
-                onValueChange={(value) => setSelectedEndTime(value)}
-              >
-                <SelectTrigger className="max-w-fit">
-                  <SelectValue placeholder="Until" />
-                </SelectTrigger>
-                <SelectContent
-                  position="item-aligned"
-                  className="max-h-[325px] max-w-fit overflow-y-auto"
-                >
-                  <SelectGroup>
-                    {getPossibleEndTimes(selectedStartTime, hoursInDay).map(
-                      (hour, i) => (
-                        <SelectItem key={i} value={hour.hour.toString()}>
-                          {getFormattedHour(hour)}
-                        </SelectItem>
-                      )
-                    )}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-2 w-fit justify-items-center p-2">
-          <div className="grid grid-cols-1 gap-2 w-fit justify-items-center">
-            <div className="flex flex-row items-start justify-center">
-              <Checkbox
-                checked={everyDayChecked}
-                onCheckedChange={checkEveryDay}
-                id="toggle"
-                className="h-8 w-8 border-secondary-foreground"
-              />
-            </div>
-            <Label htmlFor="toggle" className="text-xs text-muted-foreground">
-              Every day?
-            </Label>
-          </div>
+      <div className="@container relative flex min-h-[120px] w-full flex-1 border-y-2 sm:h-[320px] sm:flex-none">
+        <Table>
+          <FloatingTableCaption>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearSchedule}
+              disabled={
+                isSendingToApi ||
+                isLoadingAvailability ||
+                updatedScheduleSlots.length === 0
+              }
+            >
+              <Trash2 />
+              Clear schedule
+            </Button>
+          </FloatingTableCaption>
+          <ScheduleTableHeader
+            currentDayOfWeek={currentDayOfWeek}
+            dayOfWeekToDatesMap={dayOfWeekToDatesMap}
+            fullDatesFrom="md"
+            showDates={false}
+          />
+          <ScheduleTableBody
+            availabilityMap={schedulePreview.availabilityMap}
+            currentDayOfWeek={currentDayOfWeek}
+            twelveHourClock={twelveHourClock}
+            firstAvailableSlotCoordinate={
+              schedulePreview.firstAvailableSlotCoordinate
+            }
+          />
+        </Table>
+        {!isLoadingAvailability && updatedScheduleSlots.length === 0 && (
+          <ScheduleEmptyOverlay
+            icon={<ClockAlert />}
+            title="No Schedule set"
+            description="You will appear as unavailable."
+          />
+        )}
+      </div>
+      <div className="flex flex-col gap-4 w-full">
+        <DayOfWeekToggleGroup
+          value={selectedDays}
+          onValueChange={setSelectedDays}
+          disabled={isLoadingAvailability}
+        />
+        <div className="flex flex-row items-stretch justify-center gap-6">
+          <HourRangePicker
+            hoursInDay={hoursInDay}
+            startHour={selectedStartTime}
+            endHour={selectedEndTime}
+            onChange={changeHourRange}
+            formatHour={getFormattedHour}
+            disabled={isLoadingAvailability}
+          />
           <Button
+            className="h-auto w-16 flex-col gap-1"
             onClick={addScheduleSlot}
             disabled={isLoadingAvailability || addButtonDisabled}
           >
@@ -496,7 +320,7 @@ export function ScheduleTableDialog({
         </div>
       </div>
       <Separator />
-      <DialogFooter className="flex gap-2">
+      <DialogFooter className="flex flex-row justify-end gap-2">
         <DialogClose asChild>
           <Button
             variant="outline"
