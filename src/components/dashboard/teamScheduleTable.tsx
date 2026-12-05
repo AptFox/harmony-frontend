@@ -220,7 +220,7 @@ export default function TeamScheduleTable({
   return (
     <div className="@container relative flex flex-auto max-h-96">
       <Table>
-        {playerRoster && (
+        {playerRoster && !noSchedulesSubmittedForTeam && (
           <FloatingTableCaption>Roster: {playerRoster}</FloatingTableCaption>
         )}
         <ScheduleTableHeader

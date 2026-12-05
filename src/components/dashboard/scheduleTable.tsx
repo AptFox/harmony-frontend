@@ -65,9 +65,10 @@ export default function ScheduleTable() {
   const dialogContent = (setDialogOpen: Dispatch<SetStateAction<boolean>>) =>
     ScheduleTableDialog({ hoursInDay, setDialogOpen });
 
+  const hasNoSchedule =
+    scheduleSlots !== undefined && scheduleSlots.length === 0;
   const renderScheduleErrorMessage =
-    (scheduleSlots && scheduleSlots.length === 0) ||
-    !submittedScheduleMatchesCurrentTimeZone;
+    hasNoSchedule || !submittedScheduleMatchesCurrentTimeZone;
   const scheduleErrorTitle = submittedScheduleMatchesCurrentTimeZone
     ? 'No Schedule set'
     : `Submitted schedule does not match current time zone (${formattedTimeZone})`;
@@ -85,7 +86,7 @@ export default function ScheduleTable() {
       isLoading={isLoading}
     >
       <Table className="relative">
-        {formattedTimeZone && (
+        {formattedTimeZone && !hasNoSchedule && (
           <FloatingTableCaption>
             TO = Time Off, TZ: {formattedTimeZone}
           </FloatingTableCaption>
