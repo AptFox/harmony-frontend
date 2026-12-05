@@ -3,6 +3,7 @@ import Link from 'next/link';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import HarmonyHeader from '@/components/branding/harmonyHeader';
 import HarmonySubHeader from '@/components/branding/harmonySubHeader';
+import HarmonyTagline from '@/components/branding/harmonyTagline';
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
         <HarmonyMascot />
         <HarmonyHeader />
         <HarmonySubHeader />
+        <HarmonyTagline />
         <div className="mt-4 flex items-center">
           <Link href="/login" className="no-underline">
             <Button variant="default">
