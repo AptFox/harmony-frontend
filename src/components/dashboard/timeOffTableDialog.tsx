@@ -18,7 +18,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { MessageSquareDashed } from 'lucide-react';
+import { Circle, CircleCheckBig, MessageSquareDashed } from 'lucide-react';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { useSchedule, useUser } from '@/contexts';
@@ -275,6 +275,7 @@ export function TimeOffTableDialog({
                 onClick={toggleAllDay}
                 className="h-10 flex-1 text-sm"
               >
+                {isAllDay ? <CircleCheckBig /> : <Circle />}
                 All day
               </PresetButton>
             </div>
