@@ -16,7 +16,8 @@ const headerCellClassName =
 /**
  * Sticky day-of-week header shared by the schedule tables. Narrow containers
  * show only the day number so columns don't crowd; from the `fullDatesFrom`
- * container size up, the full date is shown.
+ * container size up, the full date is shown. Day cells keep a two-line height,
+ * so with `showDates` off the day name is vertically centered.
  */
 export default function ScheduleTableHeader({
   currentDayOfWeek,
@@ -46,7 +47,7 @@ export default function ScheduleTableHeader({
         {sortedDaysOfWeek.map((day) => (
           <TableHead key={day} className={headerCellClassName}>
             <div
-              className={`flex-col ${currentDayOfWeek === day ? 'border-y-3 border-primary bg-primary/45' : ''}`}
+              className={`box-content flex h-10 flex-col justify-center ${currentDayOfWeek === day ? 'border-y-3 border-primary bg-primary/45' : ''}`}
             >
               {showDates && (
                 <div>
