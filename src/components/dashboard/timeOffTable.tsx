@@ -29,6 +29,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { TimeOffTableDialog } from '@/components/dashboard/timeOffTableDialog';
+import { headerRowHeightClassName } from '@/components/dashboard/scheduleTableHeader';
 import { format } from 'date-fns';
 
 /** Formats a time as a compact 12-hour label such as "6p", "6:30p" or "12a" (11:59 PM counts as midnight). */
@@ -83,12 +84,10 @@ function ExpandableComment({
     >
       <div
         ref={textRef}
-        className={`flex-1 text-xs font-mono min-w-0 ${textLayoutClassName} ${commentLayoutClassName}`}
+        className={`flex-1 text-sm font-mono min-w-0 ${textLayoutClassName} ${commentLayoutClassName}`}
       >
         {comment ? (
-          <span className="text-primary-foreground font-semibold">
-            {comment}
-          </span>
+          <span className="text-primary-foreground">{comment}</span>
         ) : (
           <>
             <span className="text-muted-foreground font-extralight">
@@ -159,21 +158,21 @@ export default function TimeOffTable() {
         {multiDay && <Badge>multi-day</Badge>}
         {extraString && (
           <div>
-            <span className={`text-xs text-primary-foreground font-mono`}>
+            <span className={`text-sm text-primary-foreground font-mono`}>
               {extraString}
             </span>
           </div>
         )}
         {topString && (
           <div>
-            <span className={`text-xs text-primary-foreground font-mono`}>
+            <span className={`text-sm text-primary-foreground font-mono`}>
               {topString}
             </span>
           </div>
         )}
         {bottomString && (
           <div>
-            <span className={`text-xs text-primary-foreground font-mono`}>
+            <span className={`text-sm text-primary-foreground font-mono`}>
               {bottomString}
             </span>
           </div>
@@ -217,16 +216,16 @@ export default function TimeOffTable() {
       {hasTimeOff && (
         <Table className="relative h-full border-separate border-spacing-0">
           <TableHeader className="sticky top-0 bg-secondary shadow-lg/30">
-            <TableRow className="h-6">
+            <TableRow className={headerRowHeightClassName}>
               <TableHead
                 key="dateTime"
-                className={`w-px whitespace-nowrap h-6 text-primary-foreground font-semibold font-mono`}
+                className={`w-px whitespace-nowrap text-center text-primary-foreground font-semibold font-mono`}
               >
                 <span>Date</span>
               </TableHead>
               <TableHead
                 key="comment"
-                className={`h-6 text-center text-primary-foreground font-semibold font-mono`}
+                className={`text-center text-primary-foreground font-semibold font-mono`}
               >
                 <span>Note</span>
               </TableHead>
@@ -242,7 +241,7 @@ export default function TimeOffTable() {
                 >
                   <TableCell
                     key={`${timeOff.id}-date-time`}
-                    className="whitespace-nowrap"
+                    className="whitespace-nowrap text-center"
                   >
                     {getDateCell(timeOff.startTime, timeOff.endTime)}
                   </TableCell>

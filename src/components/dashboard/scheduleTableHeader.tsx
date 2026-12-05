@@ -10,6 +10,9 @@ const dateVisibilityClasses = {
   md: { dayNumberOnly: '@md:hidden', fullDate: 'hidden @md:inline' },
 };
 
+/** Height of a schedule header row (a two-line day cell plus today's borders); other table headers reuse it to match. */
+export const headerRowHeightClassName = 'h-[46px]';
+
 const headerCellClassName =
   'px-0 h-6 text-center text-primary-foreground font-semibold font-mono';
 
@@ -36,7 +39,7 @@ export default function ScheduleTableHeader({
 
   return (
     <TableHeader className="sticky top-0 z-10 bg-secondary shadow-lg/30">
-      <TableRow className="h-6">
+      <TableRow className={headerRowHeightClassName}>
         {showHourColumn && (
           <TableHead
             className={`w-px whitespace-nowrap ${headerCellClassName}`}
