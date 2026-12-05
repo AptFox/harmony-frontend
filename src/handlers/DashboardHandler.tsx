@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { useInitialTimeZone } from '@/hooks/useInitialTimeZone';
 import ScheduleTable from '@/components/dashboard/scheduleTable';
 import TimeOffTable from '@/components/dashboard/timeOffTable';
-import { Spinner } from '@/components/ui/spinner';
+import PageLoadingCard from '@/components/branding/pageLoadingCard';
 import PlayerCard from '@/components/dashboard/playerCard';
 import FranchiseScheduleCard from '@/components/dashboard/franchiseScheduleCard';
 import TeamScheduleCard from '@/components/dashboard/teamScheduleCard';
@@ -76,10 +76,7 @@ export default function DashboardHandler() {
       <div className="flex flex-col h-full space-y-2">
         {isLoadingUser && (
           <div className="flex flex-col h-full justify-center">
-            <div className="flex flex-row justify-center bg-secondary rounded-lg p-8 border">
-              <span className="text-xl font-bold">Dashboard loading...</span>
-              <Spinner className="ml-4 size-8 stroke-primary" />
-            </div>
+            <PageLoadingCard message="Dashboard loading..." />
           </div>
         )}
         {isErrorUser && (
