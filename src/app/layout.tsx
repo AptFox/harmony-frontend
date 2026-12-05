@@ -56,7 +56,7 @@ export default function RootLayout({
       <body className={inter.className}>
         <ThemeProvider>
           <div className="min-h-screen w-full bg-background">
-            <main className="mx-auto max-w-350 p-8 sm:px-6 lg:px-8">
+            <main className="mx-auto max-w-350 px-2 py-8 sm:px-6 lg:px-8">
               {children}
             </main>
           </div>
