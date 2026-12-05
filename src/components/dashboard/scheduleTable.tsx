@@ -84,6 +84,7 @@ export default function ScheduleTable() {
       parentClassName="flex-auto basis-xs"
       childrenClassName="@container"
       isLoading={isLoading}
+      expandable
     >
       <Table className="relative">
         {formattedTimeZone && !hasNoSchedule && (

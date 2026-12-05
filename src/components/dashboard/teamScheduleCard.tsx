@@ -54,6 +54,7 @@ export default function TeamScheduleCard(props: OrgProps) {
         secondElement={timeZoneSelect}
         parentClassName="flex-auto"
         isLoading={isLoading}
+        expandable
       >
         <TeamScheduleTable
           team={player?.team}

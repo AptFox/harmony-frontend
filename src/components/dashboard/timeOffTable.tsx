@@ -212,6 +212,7 @@ export default function TimeOffTable() {
       secondElement={deleteModeButton}
       parentClassName="flex-auto basis-2xl"
       isLoading={isLoading}
+      expandable
     >
       {hasTimeOff && (
         <Table className="relative h-full border-separate border-spacing-0">

@@ -94,6 +94,7 @@ export default function FranchiseScheduleCard({
         firstElement={playerFilterPopover}
         secondElement={timeZoneSelect}
         parentClassName="flex-auto"
+        expandable
       >
         <Tabs
           className="flex flex-col flex-auto w-full"

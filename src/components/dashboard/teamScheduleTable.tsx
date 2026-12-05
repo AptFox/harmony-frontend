@@ -218,7 +218,7 @@ export default function TeamScheduleTable({
     : 'This usually means that there are no players on this team.';
 
   return (
-    <div className="@container relative flex flex-auto max-h-96">
+    <div className="@container relative flex flex-auto max-h-full">
       <Table>
         {playerRoster && !noSchedulesSubmittedForTeam && (
           <FloatingTableCaption>Roster: {playerRoster}</FloatingTableCaption>

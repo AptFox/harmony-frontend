@@ -7,11 +7,13 @@ import { type ClassValue } from 'clsx';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { Dispatch, ReactNode, SetStateAction, useState } from 'react';
 import CardSkeleton from '@/components/dashboard/cardSkeleton';
+import ExpandedCardDialog from '@/components/dashboard/expandedCardDialog';
 import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
 /**
  * Card shell for the dashboard. While `isLoading` is true it shows a
  * skeleton (for at least the minimum loading time) in place of `children`.
+ * When `expandable`, touch devices can't scroll its table in place and use an expanded dialog instead.
  */
 export default function DashboardCard({
   title,
@@ -23,6 +25,7 @@ export default function DashboardCard({
   childrenClassName,
   isLoading = false,
   skeletonRows,
+  expandable = false,
   children,
 }: {
   title: string;
@@ -36,10 +39,14 @@ export default function DashboardCard({
   childrenClassName?: ClassValue;
   isLoading?: boolean;
   skeletonRows?: number;
+  expandable?: boolean;
   children: ReactNode;
 }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const showSkeleton = useMinimumLoading(isLoading);
+  const lockTableScrollOnTouch = expandable
+    ? 'pointer-coarse:[&_div:has(>table)]:overflow-hidden'
+    : '';
   return (
     <div
       className={cn(
@@ -69,9 +76,20 @@ export default function DashboardCard({
         </div>
       </div>
       <Separator />
-      <div className={cn('relative flex h-96', childrenClassName)}>
+      <div
+        className={cn(
+          'relative flex h-96',
+          lockTableScrollOnTouch,
+          childrenClassName
+        )}
+      >
         {showSkeleton ? <CardSkeleton rows={skeletonRows} /> : children}
       </div>
+      {expandable && !showSkeleton && (
+        <ExpandedCardDialog title={title} contentClassName={childrenClassName}>
+          {children}
+        </ExpandedCardDialog>
+      )}
     </div>
   );
 }
