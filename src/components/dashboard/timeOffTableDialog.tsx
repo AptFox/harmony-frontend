@@ -284,7 +284,7 @@ export function TimeOffTableDialog({
               ref={commentRef}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="What's this time off for?"
+              placeholder="Note - only you can see"
               id="comment"
             />
           )}
