@@ -1,12 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen, fireEvent } from '@testing-library/react';
 import DashboardHandler from './DashboardHandler';
-import { useAuth, useSchedule, useUser } from '@/contexts';
+import { useAuth, useOrganization, useSchedule, useUser } from '@/contexts';
 import { mocked } from 'jest-mock';
 import { usePlayer } from '@/hooks/usePlayer';
 
 beforeEach(() => {
   jest.clearAllMocks();
+  useOrganizationMock.mockReturnValue({
+    organizations: [],
+    selectedOrg: undefined,
+    selectOrg: jest.fn(),
+  });
 });
 
 jest.mock('@/contexts');
@@ -17,6 +22,7 @@ const useAuthMock = mocked(useAuth, { shallow: true });
 const useUserMock = mocked(useUser, { shallow: true });
 const useScheduleMock = mocked(useSchedule, { shallow: true });
 const usePlayerMock = mocked(usePlayer, { shallow: true });
+const useOrganizationMock = mocked(useOrganization, { shallow: true });
 
 describe('DashboardHandler', () => {
   describe('user is loading', () => {

@@ -1,7 +1,7 @@
 'use client';
-import { useUser, useAuth } from '@/contexts';
+import { useUser, useAuth, useOrganization } from '@/contexts';
 import { toast } from 'sonner';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { isApiRateLimitError, isNoAccessTokenError } from '@/lib/utils';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -14,14 +14,6 @@ import NavDrawer from '@/components/navigation/navDrawer';
 import PlayerCard from '@/components/dashboard/playerCard';
 import FranchiseScheduleCard from '@/components/dashboard/franchiseScheduleCard';
 import TeamScheduleCard from '@/components/dashboard/teamScheduleCard';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 
 export default function DashboardHandler() {
   const {
@@ -30,28 +22,13 @@ export default function DashboardHandler() {
     isLoading: isLoadingUser,
     isError: isErrorUser,
   } = useUser();
-  const [selectedOrgId, setSelectedOrgId] = useState<string | undefined>();
-  const [orgTimeZoneId, setOrgTimeZoneId] = useState<string | undefined>();
+  const { selectedOrg } = useOrganization();
   const { logout } = useAuth();
 
   useInitialTimeZone();
 
-  const selectOrg = (value: string) => {
-    setSelectedOrgId(value);
-    const selectedOrg = user?.organizations.find((org) => org.id === value);
-    setOrgTimeZoneId(selectedOrg?.timeZoneId);
-  };
-
   useEffect(() => {
     if (isLoadingUser) return;
-    if (
-      user?.organizations &&
-      user.organizations.length > 0 &&
-      !selectedOrgId
-    ) {
-      setSelectedOrgId(user.organizations[0].id);
-      setOrgTimeZoneId(user.organizations[0].timeZoneId);
-    }
     if (isNoAccessTokenError(isErrorUser)) return;
     if (isErrorUser) {
       // TODO: centralize error to toasts logic
@@ -63,7 +40,7 @@ export default function DashboardHandler() {
         `${(isErrorUser as Error).name}: ${(isErrorUser as Error).message}`
       );
     }
-  }, [user, isLoadingUser, isErrorUser, selectedOrgId]);
+  }, [isLoadingUser, isErrorUser]);
 
   const logoutButton = (): ReactNode => {
     return (
@@ -118,26 +95,6 @@ export default function DashboardHandler() {
                 <div className="flex flex-col justify-center">
                   <p className="font-semibold">{user.displayName}</p>
                 </div>
-                <div className="flex flex-col justify-center">
-                  <Select
-                    disabled={isLoadingUser || user?.organizations.length == 1}
-                    value={selectedOrgId}
-                    onValueChange={(value) => selectOrg(value)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Org" />
-                    </SelectTrigger>
-                    <SelectContent position="item-aligned">
-                      <SelectGroup>
-                        {user.organizations.map((org, i) => (
-                          <SelectItem key={i} value={org.id}>
-                            {org.acronym}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
               </div>
               <div className="p-2">
                 <NavDrawer />
@@ -147,17 +104,17 @@ export default function DashboardHandler() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 <ScheduleTable />
                 <TimeOffTable />
-                {selectedOrgId && <PlayerCard orgId={selectedOrgId} />}
-                {selectedOrgId && (
+                {selectedOrg && <PlayerCard orgId={selectedOrg.id} />}
+                {selectedOrg && (
                   <TeamScheduleCard
-                    orgId={selectedOrgId}
-                    orgTimeZoneId={orgTimeZoneId}
+                    orgId={selectedOrg.id}
+                    orgTimeZoneId={selectedOrg.timeZoneId}
                   />
                 )}
-                {selectedOrgId && (
+                {selectedOrg && (
                   <FranchiseScheduleCard
-                    orgId={selectedOrgId}
-                    orgTimeZoneId={orgTimeZoneId}
+                    orgId={selectedOrg.id}
+                    orgTimeZoneId={selectedOrg.timeZoneId}
                   />
                 )}
               </div>

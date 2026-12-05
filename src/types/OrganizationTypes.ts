@@ -40,6 +40,12 @@ export type Player = {
   eligibleThrough: string | undefined;
 };
 
+export type OrganizationContextType = {
+  organizations: Organization[];
+  selectedOrg: Organization | undefined;
+  selectOrg: (orgId: string) => void;
+};
+
 export type OrgProps = {
   orgId: string | undefined;
   orgTimeZoneId: string | undefined;
