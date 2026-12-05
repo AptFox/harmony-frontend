@@ -93,7 +93,7 @@ function ExpandableComment({
         ) : (
           <>
             <span className="text-muted-foreground font-extralight">
-              Empty comment
+              Empty note
             </span>
             <MessageSquareDashed
               className="size-7 text-muted-foreground"
