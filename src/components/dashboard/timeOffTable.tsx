@@ -9,7 +9,7 @@ import {
 import DashboardCard from '@/components/dashboard/dashboardCard';
 import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import { TimeOff } from '@/types/ScheduleTypes';
-import { useSchedule, useUser } from '@/contexts';
+import { useSchedule } from '@/contexts';
 import {
   CalendarX2,
   Maximize2,
@@ -31,6 +31,21 @@ import { Button } from '@/components/ui/button';
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { TimeOffTableDialog } from '@/components/dashboard/timeOffTableDialog';
 import { getCurrentUserLocale } from '@/lib/availabilityUtils';
+
+/** Formats a time as a compact 12-hour label such as "6p", "6:30p" or "12a" (11:59 PM counts as midnight). */
+function formatCompactTime(date: Date): string {
+  const isEndOfDay = date.getHours() === 23 && date.getMinutes() === 59;
+  if (isEndOfDay) {
+    return '12a';
+  }
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+  const suffix = hours < 12 ? 'a' : 'p';
+  const twelveHour = hours % 12 === 0 ? 12 : hours % 12;
+  const minuteText =
+    minutes === 0 ? '' : `:${minutes.toString().padStart(2, '0')}`;
+  return `${twelveHour}${minuteText}${suffix}`;
+}
 
 /** Comment text that truncates to one line and expands in place to show the full comment. */
 function ExpandableComment({
@@ -109,9 +124,7 @@ function ExpandableComment({
 }
 
 export default function TimeOffTable() {
-  const { user } = useUser();
   const { availability, deleteTimeOff, isLoading } = useSchedule();
-  const twelveHourClock = user?.twelveHourClock || true;
   const scheduledTimeOff: TimeOff[] | undefined = availability?.timeOffs;
   const hasTimeOff =
     scheduledTimeOff !== undefined && scheduledTimeOff.length > 0;
@@ -130,9 +143,6 @@ export default function TimeOffTable() {
       year: '2-digit',
       month: '2-digit',
       day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: twelveHourClock,
       weekday: 'short',
     });
 
@@ -140,24 +150,22 @@ export default function TimeOffTable() {
     let topString: string | undefined = undefined;
     let bottomString: string | undefined = undefined;
     const multiDay = startDate.getDay() !== endDate.getDay();
-    const [dayOfWeek, date, timeRange] = formatter
+    const timeRange = `${formatCompactTime(startDate)}-${formatCompactTime(endDate)}`;
+    const [dayOfWeek, date] = formatter
       .formatRange(startDate, endDate)
       .split(',')
       .map((str) => str.trim());
     topString = `${dayOfWeek}, ${date}`;
-    bottomString =
-      timeRange.replace(/\s/g, '') === '12:00AM–11:59PM'
-        ? 'All day'
-        : timeRange;
+    bottomString = timeRange === '12a-12a' ? 'All day' : timeRange;
     if (multiDay) {
       const [startStr, endStr] = formatter
         .formatRange(startDate, endDate)
         .split('–');
-      const [startDayStr, startDateStr, startTimeStr] = startStr.split(',');
-      const [endDayStr, endDateStr, endTimeStr] = endStr.split(',');
+      const [startDayStr, startDateStr] = startStr.split(',');
+      const [endDayStr, endDateStr] = endStr.split(',');
       extraString = `${startDayStr} - ${endDayStr}`;
       topString = `${startDateStr} - ${endDateStr}`;
-      bottomString = `${startTimeStr} - ${endTimeStr}`;
+      bottomString = timeRange;
     }
 
     return (
