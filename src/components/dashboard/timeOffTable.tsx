@@ -106,14 +106,14 @@ function ExpandableComment({
           <Button
             size="icon"
             variant="outline"
-            className="text-primary-foreground"
+            className="size-[35px] text-primary-foreground"
             onClick={() => setIsExpanded(!isExpanded)}
           >
             {isExpanded ? <Minimize2 /> : <Maximize2 />}
           </Button>
         )}
         {deleteMode && (
-          <Button size="icon" onClick={onDelete}>
+          <Button size="icon" className="size-[35px]" onClick={onDelete}>
             <X className="bg-primary" />
           </Button>
         )}
