@@ -12,3 +12,5 @@ export const post = apiClient.post;
 export const get = apiClient.get;
 export const put = apiClient.put;
 export const apiClientDelete = apiClient.delete;
+export const request = apiClient.request;
+export const responseInterceptors = apiClient.interceptors.response;
