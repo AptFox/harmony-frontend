@@ -204,7 +204,7 @@ export function TimeOffTableDialog({
       day: '2-digit',
     };
     return (
-      <div className="text-center font-mono text-muted-foreground text-xs">
+      <div className="text-center font-mono text-primary text-shadow-contrast text-xs">
         {selectedDate
           ? `Selected date: ${formatDateToCurrentLocale(selectedDate, undefined, formatOptions)}`
           : 'Pick a date'}

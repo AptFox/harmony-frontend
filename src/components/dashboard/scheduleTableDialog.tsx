@@ -260,6 +260,7 @@ export function ScheduleTableDialog({
             <Button
               variant="ghost"
               size="sm"
+              className="text-primary text-shadow-contrast"
               onClick={clearSchedule}
               disabled={
                 isSendingToApi ||

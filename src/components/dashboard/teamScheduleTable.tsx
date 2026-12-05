@@ -168,7 +168,7 @@ export default function TeamScheduleTable({
     return (
       <Popover>
         <PopoverTrigger className="flex w-full h-full justify-center items-center text-sm text-white font-bold font-mono">
-          <span className="text-shadow-[0_3px_3px_rgba(0,0,0,0.9)]">
+          <span className="text-shadow-contrast">
             {playerHourStatus.availablePlayers.size}
           </span>
         </PopoverTrigger>
