@@ -76,7 +76,7 @@ export default function DashboardHandler() {
       <div className="flex flex-col h-full space-y-2">
         {isLoadingUser && (
           <div className="flex flex-col h-full justify-center">
-            <PageLoadingCard message="Dashboard loading..." />
+            <PageLoadingCard message="Loading..." />
           </div>
         )}
         {isErrorUser && (

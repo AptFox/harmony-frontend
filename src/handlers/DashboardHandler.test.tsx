@@ -38,7 +38,7 @@ describe('DashboardHandler', () => {
       } as any);
 
       render(<DashboardHandler />);
-      expect(screen.getByText(/Dashboard loading.../i)).toBeInTheDocument();
+      expect(screen.getByText(/Loading.../i)).toBeInTheDocument();
     });
   });
 
