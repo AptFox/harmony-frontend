@@ -44,12 +44,12 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
         skeletonRows={playerDetails.length}
       >
         <div className="flex-1 py-0.5 px-1 [&>div]:h-full">
-          <Table className="h-full font-mono text-sm">
+          <Table className="h-full border-separate border-spacing-0 font-mono text-sm">
             <TableBody>
               {playerDetails.map(({ label, value }) => (
                 <TableRow
                   key={label}
-                  className="hover:bg-transparent even:*:bg-primary/10 even:*:border-y even:*:border-primary/50"
+                  className="hover:bg-transparent even:*:bg-primary/10 even:*:border-y even:*:border-primary/50 even:*:first:rounded-l-md even:*:first:border-l even:*:last:rounded-r-md even:*:last:border-r"
                 >
                   <TableCell className="whitespace-nowrap">{label}:</TableCell>
                   <TableCell>{value}</TableCell>

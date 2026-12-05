@@ -215,7 +215,7 @@ export default function TimeOffTable() {
       isLoading={isLoading}
     >
       {hasTimeOff && (
-        <Table className="relative h-full">
+        <Table className="relative h-full border-separate border-spacing-0">
           <TableHeader className="sticky top-0 bg-secondary shadow-lg/30">
             <TableRow className="h-6">
               <TableHead
@@ -238,7 +238,7 @@ export default function TimeOffTable() {
               .map((timeOff: TimeOff) => (
                 <TableRow
                   key={timeOff.id}
-                  className="even:*:bg-primary/10 even:*:border-y even:*:border-primary/50"
+                  className="even:*:bg-primary/10 even:*:border-y even:*:border-primary/50 even:*:first:rounded-l-md even:*:first:border-l even:*:last:rounded-r-md even:*:last:border-r"
                 >
                   <TableCell
                     key={`${timeOff.id}-date-time`}
