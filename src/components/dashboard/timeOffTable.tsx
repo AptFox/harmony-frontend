@@ -7,7 +7,6 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import DashboardCard from '@/components/dashboard/dashboardCard';
-import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import { TimeOff } from '@/types/ScheduleTypes';
 import { useSchedule } from '@/contexts';
 import {
@@ -30,7 +29,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { TimeOffTableDialog } from '@/components/dashboard/timeOffTableDialog';
-import { getCurrentUserLocale } from '@/lib/availabilityUtils';
+import { format } from 'date-fns';
 
 /** Formats a time as a compact 12-hour label such as "6p", "6:30p" or "12a" (11:59 PM counts as midnight). */
 function formatCompactTime(date: Date): string {
@@ -139,32 +138,19 @@ export default function TimeOffTable() {
   const getDateCell = (startDateStr: string, endDateStr: string) => {
     const startDate = new Date(startDateStr);
     const endDate = new Date(endDateStr);
-    const formatter = new Intl.DateTimeFormat(getCurrentUserLocale(), {
-      year: '2-digit',
-      month: '2-digit',
-      day: '2-digit',
-      weekday: 'short',
-    });
+    const twoLetterWeekday = 'EEEEEE';
+    const monthAndOrdinalDay = 'MMM do';
 
     let extraString: string | undefined = undefined;
     let topString: string | undefined = undefined;
     let bottomString: string | undefined = undefined;
     const multiDay = startDate.getDay() !== endDate.getDay();
     const timeRange = `${formatCompactTime(startDate)}-${formatCompactTime(endDate)}`;
-    const [dayOfWeek, date] = formatter
-      .formatRange(startDate, endDate)
-      .split(',')
-      .map((str) => str.trim());
-    topString = `${dayOfWeek}, ${date}`;
+    topString = `${format(startDate, twoLetterWeekday)}, ${format(startDate, monthAndOrdinalDay)}`;
     bottomString = timeRange === '12a-12a' ? 'All day' : timeRange;
     if (multiDay) {
-      const [startStr, endStr] = formatter
-        .formatRange(startDate, endDate)
-        .split('–');
-      const [startDayStr, startDateStr] = startStr.split(',');
-      const [endDayStr, endDateStr] = endStr.split(',');
-      extraString = `${startDayStr} - ${endDayStr}`;
-      topString = `${startDateStr} - ${endDateStr}`;
+      extraString = `${format(startDate, twoLetterWeekday)} - ${format(endDate, twoLetterWeekday)}`;
+      topString = `${format(startDate, monthAndOrdinalDay)} - ${format(endDate, monthAndOrdinalDay)}`;
       bottomString = timeRange;
     }
 
@@ -236,13 +222,13 @@ export default function TimeOffTable() {
                 key="dateTime"
                 className={`w-px whitespace-nowrap h-6 text-primary-foreground font-semibold font-mono`}
               >
-                <span>Date/Time</span>
+                <span>Date</span>
               </TableHead>
               <TableHead
                 key="comment"
                 className={`h-6 text-center text-primary-foreground font-semibold font-mono`}
               >
-                <span>Comment</span>
+                <span>Note</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -277,7 +263,6 @@ export default function TimeOffTable() {
               className="h-full border-0 hover:bg-transparent"
             />
           </TableBody>
-          <FloatingTableCaption>Date format: MM/DD/YY</FloatingTableCaption>
         </Table>
       )}
       {hasNoTimeOff && (
