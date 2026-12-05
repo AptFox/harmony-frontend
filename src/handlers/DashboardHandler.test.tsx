@@ -133,6 +133,7 @@ describe('DashboardHandler', () => {
       } as any);
 
       render(<DashboardHandler />);
+      fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
       fireEvent.click(screen.getByText(/Logout/, { exact: true }));
       expect(logoutFn).toHaveBeenCalled();
     });

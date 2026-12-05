@@ -9,6 +9,8 @@ import { useInitialTimeZone } from '@/hooks/useInitialTimeZone';
 import ScheduleTable from '@/components/dashboard/scheduleTable';
 import TimeOffTable from '@/components/dashboard/timeOffTable';
 import PageLoadingCard from '@/components/branding/pageLoadingCard';
+import HarmonyMascot from '@/components/branding/harmonyMascot';
+import NavDrawer from '@/components/navigation/navDrawer';
 import PlayerCard from '@/components/dashboard/playerCard';
 import FranchiseScheduleCard from '@/components/dashboard/franchiseScheduleCard';
 import TeamScheduleCard from '@/components/dashboard/teamScheduleCard';
@@ -96,8 +98,11 @@ export default function DashboardHandler() {
         )}
         {user && (
           <div className="flex flex-col justify-top space-y-2">
-            <div className="flex justify-between items-center border rounded-lg bg-secondary shadow-md">
+            <nav className="sticky top-2 z-30 flex justify-between items-center border rounded-lg bg-secondary shadow-md">
               <div className="grid grid-flow-col gap-2 p-2">
+                <div className="flex flex-col justify-center">
+                  <HarmonyMascot width={40} height={40} />
+                </div>
                 <div className="my-2 mr-3 rounded-full border-primary-foreground border-3 max-w-fit">
                   {avatarUrl && (
                     <Image
@@ -134,8 +139,10 @@ export default function DashboardHandler() {
                   </Select>
                 </div>
               </div>
-              {logoutButton()}
-            </div>
+              <div className="p-2">
+                <NavDrawer />
+              </div>
+            </nav>
             <div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 <ScheduleTable />
