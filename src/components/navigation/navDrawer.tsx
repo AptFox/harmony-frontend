@@ -18,11 +18,13 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useAuth, useOrganization } from '@/contexts';
+import { usePlayer } from '@/hooks/usePlayer';
 import { cn } from '@/lib/utils';
 
 /** Drawer link to a page that closes the drawer on click and is highlighted while that page is open. */
@@ -62,6 +64,8 @@ export default function NavDrawer() {
   const { logout } = useAuth();
   const { organizations, selectedOrg, selectOrg } = useOrganization();
   const hasOneOrganization = organizations.length <= 1;
+  const { player } = usePlayer(selectedOrg?.id);
+  const teamRole = player?.teamRole || 'Player';
 
   return (
     <Sheet>
@@ -78,6 +82,7 @@ export default function NavDrawer() {
       <SheetContent side="right" className="flex flex-col bg-secondary">
         <SheetHeader>
           <SheetTitle>Harmony</SheetTitle>
+          {player && <SheetDescription>Team role: {teamRole}</SheetDescription>}
         </SheetHeader>
         <div className="flex flex-row items-center justify-end gap-2">
           <Label htmlFor="organization-select" className="shrink-0">
