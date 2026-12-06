@@ -3,8 +3,9 @@ import { useOrganization } from '@/contexts';
 import TeamScheduleCard from '@/components/dashboard/teamScheduleCard';
 import FranchiseScheduleCard from '@/components/dashboard/franchiseScheduleCard';
 import TeamEligibilityCard from '@/components/dashboard/teamEligibilityCard';
+import FranchiseEligibilityCard from '@/components/dashboard/franchiseEligibilityCard';
 
-/** The "My team" page: the team's and franchise's schedules, then the team's eligibility. */
+/** The "My team" page: the team's and franchise's schedules, then their eligibility. */
 export default function MyTeamHandler() {
   const { selectedOrg } = useOrganization();
 
@@ -20,6 +21,7 @@ export default function MyTeamHandler() {
           orgTimeZoneId={selectedOrg.timeZoneId}
         />
         <TeamEligibilityCard orgId={selectedOrg.id} />
+        <FranchiseEligibilityCard orgId={selectedOrg.id} />
       </div>
     )
   );
