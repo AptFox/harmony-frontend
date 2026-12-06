@@ -18,6 +18,7 @@ import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 export default function DashboardCard({
   title,
   titleImage,
+  subtitle,
   buttonContent,
   dialogContent,
   firstElement,
@@ -27,10 +28,12 @@ export default function DashboardCard({
   isLoading = false,
   skeletonRows,
   expandable = false,
+  showSeparator = true,
   children,
 }: {
   title: string;
   titleImage?: ReactNode;
+  subtitle?: ReactNode;
   buttonContent?: string | ReactNode;
   dialogContent?:
     | ((setDialogOpen: Dispatch<SetStateAction<boolean>>) => ReactNode)
@@ -42,6 +45,7 @@ export default function DashboardCard({
   isLoading?: boolean;
   skeletonRows?: number;
   expandable?: boolean;
+  showSeparator?: boolean;
   children: ReactNode;
 }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -61,6 +65,7 @@ export default function DashboardCard({
           {titleImage}
           <div className="flex flex-col">
             <h2 className="text-xl font-semibold">{title}</h2>
+            {subtitle}
           </div>
         </div>
         <div className="flex flex-row-reverse gap-2 h-10">
@@ -78,7 +83,7 @@ export default function DashboardCard({
           {secondElement && secondElement()}
         </div>
       </div>
-      <Separator />
+      {showSeparator && <Separator />}
       <div
         className={cn(
           'relative flex h-96',

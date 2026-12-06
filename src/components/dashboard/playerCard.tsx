@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useUser } from '@/contexts';
 import { usePlayer } from '@/hooks/usePlayer';
 import DashboardCard from '@/components/dashboard/dashboardCard';
+import PlayerStatBadges from '@/components/dashboard/playerStatBadges';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 
 type PlayerDetail = {
@@ -15,8 +16,8 @@ type PlayerDetail = {
 export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
   const { player, isLoading } = usePlayer(orgId);
   const { user, avatarUrl } = useUser();
-  const [isCollapsedOnMobile, setIsCollapsedOnMobile] = useState(true);
-  const cardTitle = player ? `${player.name} Details` : 'Player Details';
+  const [isCollapsed, setIsCollapsed] = useState(true);
+  const cardTitle = player ? player.name : 'Player Details';
 
   const avatar = avatarUrl && (
     <div className="shrink-0 rounded-full border-3 border-primary-foreground">
@@ -35,37 +36,28 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
     <Button
       variant="ghost"
       size="icon"
-      className="md:hidden"
-      aria-label={isCollapsedOnMobile ? 'Show details' : 'Hide details'}
-      aria-expanded={!isCollapsedOnMobile}
-      onClick={() => setIsCollapsedOnMobile(!isCollapsedOnMobile)}
+      aria-label={isCollapsed ? 'Show details' : 'Hide details'}
+      aria-expanded={!isCollapsed}
+      onClick={() => setIsCollapsed(!isCollapsed)}
     >
-      {isCollapsedOnMobile ? <ChevronDown /> : <ChevronUp />}
+      {isCollapsed ? <ChevronDown /> : <ChevronUp />}
     </Button>
   );
 
   const playerDetails: PlayerDetail[] = [
-    { label: 'Eligible through', value: player?.eligibleThrough ?? 'N/A' },
-    { label: 'Scrim points', value: player?.currentScrimPoints ?? 'N/A' },
-    { label: 'Salary', value: player?.salary ?? 'N/A' },
-    { label: 'Player name', value: player?.name },
-    { label: 'Slot', value: player?.slot ?? 'N/A' },
     {
       label: 'Team role',
       value: player?.teamRole ? player.teamRole : 'Player',
-    },
-    {
-      label: 'Franchise',
-      value: player?.team ? player.team.franchise.name : 'N/A',
     },
     {
       label: 'Skill Group',
       value: player?.team ? player.team.skillGroup.name : 'N/A',
     },
     {
-      label: 'Organization',
-      value: player?.organization.name + ` (${player?.organization.acronym})`,
+      label: 'Franchise',
+      value: player?.team ? player.team.franchise.name : 'N/A',
     },
+    { label: 'Slot', value: player?.slot ?? 'N/A' },
   ];
 
   return (
@@ -73,9 +65,11 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
       <DashboardCard
         title={cardTitle}
         titleImage={avatar}
+        subtitle={<PlayerStatBadges orgId={orgId} />}
         secondElement={collapseToggle}
-        childrenClassName={isCollapsedOnMobile && 'hidden md:flex'}
-        parentClassName="flex-auto"
+        childrenClassName={isCollapsed ? 'hidden' : 'h-auto min-h-40'}
+        showSeparator={!isCollapsed}
+        parentClassName="max-w-none"
         isLoading={isLoading}
         skeletonRows={playerDetails.length}
       >

@@ -33,7 +33,7 @@ describe('NavDrawer', () => {
 
     openDrawer();
 
-    expect(screen.getByText('Team role: Captain')).toBeInTheDocument();
+    expect(screen.getByText('Role: Captain')).toBeInTheDocument();
   });
 
   it('shows Player when the player has no team role', () => {
@@ -41,6 +41,6 @@ describe('NavDrawer', () => {
 
     openDrawer();
 
-    expect(screen.getByText('Team role: Player')).toBeInTheDocument();
+    expect(screen.getByText('Role: Player')).toBeInTheDocument();
   });
 });

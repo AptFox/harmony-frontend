@@ -28,6 +28,27 @@ describe('PlayerCard', () => {
     expect(screen.getByAltText("someName's avatar")).toBeInTheDocument();
   });
 
+  it("shows the player's stat badges while collapsed", () => {
+    usePlayerMock.mockReturnValue({
+      player: {
+        name: 'somePlayer',
+        currentScrimPoints: 12,
+        eligibleThrough: '12/12/26',
+        salary: '14.5',
+      },
+      isLoading: false,
+    } as any);
+
+    render(<PlayerCard orgId="org-1" />);
+
+    expect(
+      screen.getByRole('button', { name: 'Show details' })
+    ).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByText('12/12/26')).toBeInTheDocument();
+    expect(screen.getByText('14.5')).toBeInTheDocument();
+  });
+
   it('starts with the details collapsed and toggles them open', () => {
     render(<PlayerCard orgId="org-1" />);
 

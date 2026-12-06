@@ -8,8 +8,9 @@ import { useInitialTimeZone } from '@/hooks/useInitialTimeZone';
 import PageLoadingCard from '@/components/branding/pageLoadingCard';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import NavDrawer from '@/components/navigation/navDrawer';
+import PageContainer from '@/components/layout/pageContainer';
 
-/** Shell for the logged-in pages: shows the user loading and error states, then the sticky nav bar above the page. */
+/** Shell for the logged-in pages: shows the user loading and error states, then a full-width sticky nav bar above the page. */
 export default function AppShellHandler({ children }: { children: ReactNode }) {
   const { user, isLoading: isLoadingUser, isError: isErrorUser } = useUser();
   const { logout } = useAuth();
@@ -40,42 +41,44 @@ export default function AppShellHandler({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="flex flex-col w-full max-w-272 mx-auto">
-      <div className="flex flex-col h-full space-y-2">
-        {isLoadingUser && (
-          <div className="flex flex-col h-full justify-center">
-            <PageLoadingCard message="Loading..." />
-          </div>
-        )}
-        {isErrorUser && (
-          <div className="flex flex-col h-full justify-center">
-            <div className="flex flex-row justify-center bg-primary/45 rounded-lg p-8 border border-primary">
-              <div className="flex flex-col justify-center items-center">
-                <span className="text-xl font-bold">
-                  Error loading user data
-                </span>
-                <span className="text-md text-muted-foreground">
-                  Try logging out and back in
-                </span>
-                {logoutButton()}
-              </div>
+    <>
+      {user && (
+        <nav className="sticky top-0 z-30 w-full border-b bg-secondary shadow-md">
+          <div className="px-2 sm:px-6 lg:px-8">
+            <div className="mx-auto flex max-w-272 items-center justify-between p-2">
+              <HarmonyMascot width={40} height={40} />
+              <NavDrawer />
             </div>
           </div>
-        )}
-        {user && (
-          <div className="flex flex-col justify-top space-y-2">
-            <nav className="sticky top-2 z-30 flex justify-between items-center border rounded-lg bg-secondary shadow-md">
-              <div className="p-2">
-                <HarmonyMascot width={40} height={40} />
+        </nav>
+      )}
+      <PageContainer className="pt-2">
+        <div className="flex flex-col w-full max-w-272 mx-auto">
+          <div className="flex flex-col h-full space-y-2">
+            {isLoadingUser && (
+              <div className="flex flex-col h-full justify-center">
+                <PageLoadingCard message="Loading..." />
               </div>
-              <div className="p-2">
-                <NavDrawer />
+            )}
+            {isErrorUser && (
+              <div className="flex flex-col h-full justify-center">
+                <div className="flex flex-row justify-center bg-primary/45 rounded-lg p-8 border border-primary">
+                  <div className="flex flex-col justify-center items-center">
+                    <span className="text-xl font-bold">
+                      Error loading user data
+                    </span>
+                    <span className="text-md text-muted-foreground">
+                      Try logging out and back in
+                    </span>
+                    {logoutButton()}
+                  </div>
+                </div>
               </div>
-            </nav>
-            {children}
+            )}
+            {user && children}
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      </PageContainer>
+    </>
   );
 }

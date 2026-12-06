@@ -1,7 +1,12 @@
 'use client';
 
 import OAuthCallbackHandler from '@/handlers/OAuthCallbackHandler';
+import PageContainer from '@/components/layout/pageContainer';
 
 export default function OAuthCallback() {
-  return <OAuthCallbackHandler />;
+  return (
+    <PageContainer>
+      <OAuthCallbackHandler />
+    </PageContainer>
+  );
 }

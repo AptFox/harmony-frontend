@@ -82,7 +82,7 @@ export default function NavDrawer() {
       <SheetContent side="right" className="flex flex-col bg-secondary">
         <SheetHeader>
           <SheetTitle>Harmony</SheetTitle>
-          {player && <SheetDescription>Team role: {teamRole}</SheetDescription>}
+          {player && <SheetDescription>Role: {teamRole}</SheetDescription>}
         </SheetHeader>
         <div className="flex flex-row items-center justify-end gap-2">
           <Label htmlFor="organization-select" className="shrink-0">
@@ -108,8 +108,8 @@ export default function NavDrawer() {
           </Select>
         </div>
         <nav className="flex flex-col gap-1">
-          <DrawerLink href="/@me" icon={<CalendarDays />} label="My schedule" />
-          <DrawerLink href="/team" icon={<Users />} label="My team" />
+          <DrawerLink href="/@me" icon={<CalendarDays />} label="My Schedule" />
+          <DrawerLink href="/team" icon={<Users />} label="My Team" />
         </nav>
 
         <Button className="w-full" onClick={logout}>
