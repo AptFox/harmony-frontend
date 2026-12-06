@@ -54,7 +54,7 @@ export default function ScheduleTableHeader({
             >
               {showDates && (
                 <div>
-                  <span className="text-xs text-muted-foreground font-extralight text-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
+                  <span className="text-xs text-muted-foreground font-extralight text-shadow-subtle">
                     <span className={dayNumberOnly}>
                       {formatDateToCurrentLocale(
                         dayOfWeekToDatesMap.get(day),

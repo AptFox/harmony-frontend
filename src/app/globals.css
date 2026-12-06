@@ -78,6 +78,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   --text-shadow-contrast: 0 3px 3px rgb(0 0 0 / 0.9);
+  --text-shadow-subtle: 0 1.2px 1.2px rgb(0 0 0 / 0.8);
 }
 
 :root {

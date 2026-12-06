@@ -173,11 +173,11 @@ export default function TeamScheduleTable({
           </span>
         </PopoverTrigger>
         <PopoverContent
-          className="bg-secondary border-foreground border-4 w-fit"
+          className="w-fit border-2 border-primary-foreground bg-secondary shadow-[0_0_24px_8px_rgb(0_0_0/0.85)]"
           align="center"
         >
-          <PopoverArrow className="fill-foreground" />
-          <div className="flex flex-col text-center text-sm">
+          <PopoverArrow className="fill-primary-foreground" />
+          <div className="flex flex-col text-center text-sm text-shadow-subtle">
             <p>
               {hourOfDayStr}, {formatPopoverDate(dayOfWeekToDatesMap.get(day))}
             </p>
@@ -187,7 +187,7 @@ export default function TeamScheduleTable({
                 ([player]) => (
                   <div key={player}>
                     <Badge>
-                      <span className="text-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)] max-w-40 truncate">
+                      <span className="text-shadow-subtle max-w-40 truncate">
                         {player}
                       </span>
                     </Badge>
