@@ -18,15 +18,15 @@ import {
   Sheet,
   SheetClose,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useAuth, useOrganization } from '@/contexts';
-import { usePlayer } from '@/hooks/usePlayer';
 import { cn } from '@/lib/utils';
 import { appPages } from '@/components/navigation/appPages';
+import HarmonyMascot from '@/components/branding/harmonyMascot';
+import HarmonySubHeader from '@/components/branding/harmonySubHeader';
 
 /** Drawer link to a page that closes the drawer on click and is highlighted while that page is open. */
 function DrawerLink({
@@ -65,8 +65,6 @@ export default function NavDrawer() {
   const { logout } = useAuth();
   const { organizations, selectedOrg, selectOrg } = useOrganization();
   const hasOneOrganization = organizations.length <= 1;
-  const { player } = usePlayer(selectedOrg?.id);
-  const teamRole = player?.teamRole || 'Player';
 
   return (
     <Sheet>
@@ -81,43 +79,45 @@ export default function NavDrawer() {
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="flex flex-col bg-secondary">
-        <SheetHeader>
-          <SheetTitle>Harmony</SheetTitle>
-          {player && <SheetDescription>Role: {teamRole}</SheetDescription>}
+        <SheetHeader className="items-center space-y-0 sm:text-center">
+          <HarmonyMascot width={50} height={50} />
+          <SheetTitle className="text-lg font-bold">Harmony</SheetTitle>
+          <HarmonySubHeader className="text-sm" />
         </SheetHeader>
-        <div className="flex flex-row items-center justify-end gap-2">
-          <Label htmlFor="organization-select" className="shrink-0">
-            Org:
-          </Label>
-          <Select
-            disabled={hasOneOrganization}
-            value={selectedOrg?.id}
-            onValueChange={selectOrg}
-          >
-            <SelectTrigger id="organization-select" className="w-fit gap-2">
-              <SelectValue placeholder="Org" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {organizations.map((org) => (
-                  <SelectItem key={org.id} value={org.id}>
-                    {org.acronym}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+        <div className="flex flex-row items-center justify-between gap-2">
+          <div className="flex flex-row items-center gap-2">
+            <Label htmlFor="organization-select" className="shrink-0">
+              Org:
+            </Label>
+            <Select
+              disabled={hasOneOrganization}
+              value={selectedOrg?.id}
+              onValueChange={selectOrg}
+            >
+              <SelectTrigger id="organization-select" className="w-fit gap-2">
+                <SelectValue placeholder="Org" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {organizations.map((org) => (
+                    <SelectItem key={org.id} value={org.id}>
+                      {org.acronym}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button className="h-9 w-28 shrink-0" onClick={logout}>
+            <LogOut />
+            Logout
+          </Button>
         </div>
         <nav className="flex flex-col gap-1">
           {appPages.map(({ href, label, icon: Icon }) => (
             <DrawerLink key={href} href={href} icon={<Icon />} label={label} />
           ))}
         </nav>
-
-        <Button className="w-full" onClick={logout}>
-          <LogOut />
-          Logout
-        </Button>
       </SheetContent>
     </Sheet>
   );
