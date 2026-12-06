@@ -11,6 +11,7 @@ import PageLoadingCard from '@/components/branding/pageLoadingCard';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import NavDrawer from '@/components/navigation/navDrawer';
 import PlayerCard from '@/components/dashboard/playerCard';
+import PlayerStatCards from '@/components/dashboard/playerStatCards';
 import FranchiseScheduleCard from '@/components/dashboard/franchiseScheduleCard';
 import TeamScheduleCard from '@/components/dashboard/teamScheduleCard';
 
@@ -80,7 +81,10 @@ export default function DashboardHandler() {
             <div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {selectedOrg && <PlayerCard orgId={selectedOrg.id} />}
-                <ScheduleTable />
+                <div className="flex flex-col gap-2">
+                  {selectedOrg && <PlayerStatCards orgId={selectedOrg.id} />}
+                  <ScheduleTable />
+                </div>
                 <TimeOffTable />
                 {selectedOrg && (
                   <TeamScheduleCard
