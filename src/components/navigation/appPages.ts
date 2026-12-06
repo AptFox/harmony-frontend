@@ -8,7 +8,7 @@ export type AppPage = {
 
 /** The logged-in pages, in the order they appear in the nav drawer. */
 export const appPages: AppPage[] = [
-  { href: '/@me', label: 'My Schedule', icon: CalendarDays },
+  { href: '/my-schedule', label: 'My Schedule', icon: CalendarDays },
   { href: '/team', label: 'My Team', icon: Users },
 ];
 

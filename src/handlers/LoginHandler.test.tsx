@@ -74,7 +74,7 @@ describe('LoginHandler', () => {
 
       render(<LoginHandler />);
 
-      expect(replaceFn).toHaveBeenCalledWith('/@me');
+      expect(replaceFn).toHaveBeenCalledWith('/my-schedule');
     });
   });
 });

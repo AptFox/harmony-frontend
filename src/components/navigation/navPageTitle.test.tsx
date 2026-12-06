@@ -8,7 +8,7 @@ const usePathnameMock = mocked(usePathname);
 
 describe('NavPageTitle', () => {
   it('names the schedule page', () => {
-    usePathnameMock.mockReturnValue('/@me');
+    usePathnameMock.mockReturnValue('/my-schedule');
 
     render(<NavPageTitle />);
 

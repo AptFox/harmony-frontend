@@ -14,7 +14,7 @@ export default function LoginHandler() {
 
   useEffect(() => {
     if (accessToken) {
-      router.replace('/@me');
+      router.replace('/my-schedule');
     }
   }, [accessToken, router]);
 

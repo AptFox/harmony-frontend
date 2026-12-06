@@ -10,11 +10,12 @@ const nextConfig = {
       },
     ],
   },
-  async rewrites() {
-    return [{ source: '/@me', destination: '/me' }];
-  },
   async redirects() {
-    return [{ source: '/dashboard', destination: '/@me', permanent: false }];
+    return [
+      { source: '/dashboard', destination: '/my-schedule', permanent: false },
+      { source: '/@me', destination: '/my-schedule', permanent: false },
+      { source: '/me', destination: '/my-schedule', permanent: false },
+    ];
   },
 };
 
