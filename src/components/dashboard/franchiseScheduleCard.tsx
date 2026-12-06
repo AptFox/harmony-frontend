@@ -51,9 +51,7 @@ export default function FranchiseScheduleCard({
     selectedTeamSchedule?.playerSchedules.map((schedule) => schedule.playerName)
   );
 
-  const cardTitle = selectedTeam
-    ? `${selectedTeam.franchise.name}`
-    : 'Franchise Schedule';
+  const cardTitle = selectedTeam ? selectedTeam.name : 'Franchise Schedule';
 
   useEffect(() => {
     if (franchiseTeams && franchiseTeams.length > 0 && !selectedTeam) {
