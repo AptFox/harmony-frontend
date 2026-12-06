@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { LogOut, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
 import {
   Select,
   SelectContent,
@@ -27,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { appPages } from '@/components/navigation/appPages';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import HarmonySubHeader from '@/components/branding/harmonySubHeader';
+import HowToUseDialog from '@/components/navigation/howToUseDialog';
 
 /** Drawer link to a page that closes the drawer on click and is highlighted while that page is open. */
 function DrawerLink({
@@ -113,11 +115,16 @@ export default function NavDrawer() {
             Logout
           </Button>
         </div>
+        <Separator />
         <nav className="flex flex-col gap-1">
           {appPages.map(({ href, label, icon: Icon }) => (
             <DrawerLink key={href} href={href} icon={<Icon />} label={label} />
           ))}
         </nav>
+        <div className="mt-auto flex flex-col gap-2">
+          <Separator />
+          <HowToUseDialog />
+        </div>
       </SheetContent>
     </Sheet>
   );
