@@ -1,9 +1,10 @@
 import DashboardCard from '@/components/dashboard/dashboardCard';
-import EligibilityTable from '@/components/dashboard/eligibilityTable';
+import EligibilityTable, {
+  ELIGIBILITY_CARD_ROWS,
+} from '@/components/dashboard/eligibilityTable';
 import { usePlayer } from '@/hooks/usePlayer';
 import { useTeamEligibility } from '@/hooks/useTeamEligibility';
-
-export const ELIGIBILITY_SKELETON_ROWS = 5;
+import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
 /** Lists how long each player on the current player's team stays eligible. Hidden for players without a team. */
 export default function TeamEligibilityCard({
@@ -15,17 +16,17 @@ export default function TeamEligibilityCard({
   const { teamEligibility, isLoading: isLoadingEligibility } =
     useTeamEligibility(player?.team?.id);
   const isLoading = isLoadingPlayer || isLoadingEligibility;
+  const showSkeleton = useMinimumLoading(isLoading);
 
   return (
     orgId &&
     (isLoading || player?.team) && (
-      <DashboardCard
-        title="Team Eligibility"
-        childrenClassName="h-auto min-h-40"
-        isLoading={isLoading}
-        skeletonRows={ELIGIBILITY_SKELETON_ROWS}
-      >
-        <EligibilityTable eligibility={teamEligibility} />
+      <DashboardCard title="Team Eligibility" childrenClassName="h-auto">
+        <EligibilityTable
+          eligibility={teamEligibility}
+          minRows={ELIGIBILITY_CARD_ROWS}
+          showSkeleton={showSkeleton}
+        />
       </DashboardCard>
     )
   );

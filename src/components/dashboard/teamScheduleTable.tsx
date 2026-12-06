@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/popover';
 import { Badge } from '@/components/ui/badge';
 import { Team } from '@/types/OrganizationTypes';
-import { CalendarX2 } from 'lucide-react';
+import { CalendarX2, UserX } from 'lucide-react';
 import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
 import { scrollCellToCenterOfTable } from '@/lib/utils';
@@ -216,6 +216,11 @@ export default function TeamScheduleTable({
   const emptyErrorDesc = noSchedulesSubmittedForTeam
     ? `No availability found for players: ${playerRoster}`
     : 'This usually means that there are no players on this team.';
+  const emptyErrorIcon = noSchedulesSubmittedForTeam ? (
+    <CalendarX2 />
+  ) : (
+    <UserX />
+  );
 
   return (
     <div className="@container relative flex flex-auto max-h-full">
@@ -283,7 +288,7 @@ export default function TeamScheduleTable({
       </Table>
       {(noPlayersOnTeam || noSchedulesSubmittedForTeam) && (
         <ScheduleEmptyOverlay
-          icon={<CalendarX2 />}
+          icon={emptyErrorIcon}
           title={emptyErrorTitle}
           description={emptyErrorDesc}
         />

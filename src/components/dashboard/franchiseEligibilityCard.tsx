@@ -2,18 +2,20 @@
 
 import { useState } from 'react';
 import DashboardCard from '@/components/dashboard/dashboardCard';
-import CardSkeleton from '@/components/dashboard/cardSkeleton';
-import EligibilityTable from '@/components/dashboard/eligibilityTable';
+import EligibilityTable, {
+  ELIGIBILITY_CARD_ROWS,
+} from '@/components/dashboard/eligibilityTable';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
-import { CalendarX2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { ELIGIBILITY_SKELETON_ROWS } from '@/components/dashboard/teamEligibilityCard';
+import { UserX } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePlayer } from '@/hooks/usePlayer';
 import { useTeams } from '@/hooks/useTeams';
 import { useTeamEligibility } from '@/hooks/useTeamEligibility';
 import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 import { Team } from '@/types/OrganizationTypes';
+
+const TAB_BAR_ROWS = 1;
+const MIN_ROWS = ELIGIBILITY_CARD_ROWS - TAB_BAR_ROWS;
 
 /** Returns the chosen team if it's still one of the tabs, otherwise the first tab. */
 function getShownTeamId(
@@ -53,10 +55,7 @@ export default function FranchiseEligibilityCard({
   return (
     orgId &&
     (isLoading || hasOtherFranchiseTeams) && (
-      <DashboardCard
-        title="Franchise Eligibility"
-        childrenClassName="h-auto min-h-40"
-      >
+      <DashboardCard title="Franchise Eligibility" childrenClassName="h-auto">
         <Tabs
           className="flex flex-col flex-auto w-full"
           value={shownTeamId ?? 'default'}
@@ -70,20 +69,17 @@ export default function FranchiseEligibilityCard({
             ))}
           </TabsList>
           <TabsContent
-            className={cn(
-              'relative flex flex-1 mt-0.5',
-              noPlayersOnTeam && 'min-h-48'
-            )}
+            className="relative flex flex-1 mt-0.5"
             value={shownTeamId ?? 'default'}
           >
-            {showSkeleton ? (
-              <CardSkeleton rows={ELIGIBILITY_SKELETON_ROWS} />
-            ) : (
-              <EligibilityTable eligibility={teamEligibility} />
-            )}
+            <EligibilityTable
+              eligibility={teamEligibility}
+              minRows={MIN_ROWS}
+              showSkeleton={showSkeleton}
+            />
             {!showSkeleton && noPlayersOnTeam && (
               <ScheduleEmptyOverlay
-                icon={<CalendarX2 />}
+                icon={<UserX />}
                 title="No players found"
                 description="This usually means that there are no players on this team."
               />
