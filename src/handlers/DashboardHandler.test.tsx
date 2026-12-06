@@ -49,7 +49,7 @@ describe('DashboardHandler', () => {
   });
 
   describe('when user is loaded', () => {
-    it('shows user details', () => {
+    it('shows the nav bar menu', () => {
       const testUser = {
         id: 'someId',
         displayName: 'someName',
@@ -81,10 +81,7 @@ describe('DashboardHandler', () => {
 
       render(<DashboardHandler />);
       expect(
-        screen.getByAltText(`${testUser.displayName}'s avatar`)
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText(testUser.displayName, { exact: true })
+        screen.getByRole('button', { name: 'Open menu' })
       ).toBeInTheDocument();
     });
   });

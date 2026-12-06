@@ -17,6 +17,7 @@ import { useMinimumLoading } from '@/hooks/useMinimumLoading';
  */
 export default function DashboardCard({
   title,
+  titleImage,
   buttonContent,
   dialogContent,
   firstElement,
@@ -29,6 +30,7 @@ export default function DashboardCard({
   children,
 }: {
   title: string;
+  titleImage?: ReactNode;
   buttonContent?: string | ReactNode;
   dialogContent?:
     | ((setDialogOpen: Dispatch<SetStateAction<boolean>>) => ReactNode)
@@ -55,7 +57,8 @@ export default function DashboardCard({
       )}
     >
       <div className="flex p-2 flex-row justify-between">
-        <div className="flex items-center">
+        <div className="flex items-center gap-3">
+          {titleImage}
           <div className="flex flex-col">
             <h2 className="text-xl font-semibold">{title}</h2>
           </div>

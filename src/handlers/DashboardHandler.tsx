@@ -3,7 +3,6 @@ import { useUser, useAuth, useOrganization } from '@/contexts';
 import { toast } from 'sonner';
 import { ReactNode, useEffect } from 'react';
 import { isApiRateLimitError, isNoAccessTokenError } from '@/lib/utils';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useInitialTimeZone } from '@/hooks/useInitialTimeZone';
 import ScheduleTable from '@/components/dashboard/scheduleTable';
@@ -16,12 +15,7 @@ import FranchiseScheduleCard from '@/components/dashboard/franchiseScheduleCard'
 import TeamScheduleCard from '@/components/dashboard/teamScheduleCard';
 
 export default function DashboardHandler() {
-  const {
-    user,
-    avatarUrl,
-    isLoading: isLoadingUser,
-    isError: isErrorUser,
-  } = useUser();
+  const { user, isLoading: isLoadingUser, isError: isErrorUser } = useUser();
   const { selectedOrg } = useOrganization();
   const { logout } = useAuth();
 
@@ -76,25 +70,8 @@ export default function DashboardHandler() {
         {user && (
           <div className="flex flex-col justify-top space-y-2">
             <nav className="sticky top-2 z-30 flex justify-between items-center border rounded-lg bg-secondary shadow-md">
-              <div className="grid grid-flow-col gap-2 p-2">
-                <div className="flex flex-col justify-center">
-                  <HarmonyMascot width={40} height={40} />
-                </div>
-                <div className="my-2 mr-3 rounded-full border-primary-foreground border-3 max-w-fit">
-                  {avatarUrl && (
-                    <Image
-                      src={avatarUrl}
-                      alt={`${user.displayName}'s avatar`}
-                      width={64}
-                      height={64}
-                      loading="eager"
-                      className="rounded-full"
-                    />
-                  )}
-                </div>
-                <div className="flex flex-col justify-center">
-                  <p className="font-semibold">{user.displayName}</p>
-                </div>
+              <div className="p-2">
+                <HarmonyMascot width={40} height={40} />
               </div>
               <div className="p-2">
                 <NavDrawer />
@@ -102,9 +79,9 @@ export default function DashboardHandler() {
             </nav>
             <div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                {selectedOrg && <PlayerCard orgId={selectedOrg.id} />}
                 <ScheduleTable />
                 <TimeOffTable />
-                {selectedOrg && <PlayerCard orgId={selectedOrg.id} />}
                 {selectedOrg && (
                   <TeamScheduleCard
                     orgId={selectedOrg.id}
