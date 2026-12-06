@@ -45,7 +45,7 @@ export default function DashboardHandler() {
   };
 
   return (
-    <div className="flex flex-col lg:mb-0 mx-auto">
+    <div className="flex flex-col w-full max-w-272 mx-auto">
       <div className="flex flex-col h-full space-y-2">
         {isLoadingUser && (
           <div className="flex flex-col h-full justify-center">
@@ -78,7 +78,7 @@ export default function DashboardHandler() {
               </div>
             </nav>
             <div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {selectedOrg && <PlayerCard orgId={selectedOrg.id} />}
                 <ScheduleTable />
                 <TimeOffTable />
