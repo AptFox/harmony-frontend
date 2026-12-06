@@ -63,6 +63,18 @@ export type OrgContextType = {
   isError: Error | undefined;
 };
 
+export type PlayerEligibility = {
+  playerId: string;
+  playerName: string;
+  eligibleThrough: string | undefined;
+};
+
+export type TeamEligibilityContextType = {
+  teamEligibility: PlayerEligibility[] | undefined;
+  isLoading: boolean;
+  isError: Error | undefined;
+};
+
 export type TeamsContextType = {
   franchiseTeams: Team[] | undefined;
   isLoading: boolean;
