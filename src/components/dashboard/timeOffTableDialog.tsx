@@ -222,7 +222,7 @@ export function TimeOffTableDialog({
   ];
 
   return (
-    <DialogContent className="max-h-[100dvh] overflow-y-auto lg:max-h-fit lg:w-fit bg-secondary">
+    <DialogContent className="max-h-[100dvh] max-w-115 overflow-y-auto lg:max-h-fit lg:w-fit bg-secondary">
       <DialogHeader>
         <DialogTitle>Add Time Off (TO)</DialogTitle>
       </DialogHeader>

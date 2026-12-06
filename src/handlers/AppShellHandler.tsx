@@ -46,7 +46,7 @@ export default function AppShellHandler({ children }: { children: ReactNode }) {
       {user && (
         <nav className="sticky top-0 z-30 w-full border-b bg-secondary shadow-md">
           <div className="px-2 sm:px-6 lg:px-8">
-            <div className="mx-auto grid max-w-272 grid-cols-[1fr_auto_1fr] items-center gap-2 p-2">
+            <div className="mx-auto grid max-w-232 grid-cols-[1fr_auto_1fr] items-center gap-2 p-2">
               <div className="justify-self-start">
                 <HarmonyMascot width={40} height={40} />
               </div>
@@ -59,7 +59,7 @@ export default function AppShellHandler({ children }: { children: ReactNode }) {
         </nav>
       )}
       <PageContainer className="pt-2">
-        <div className="flex flex-col w-full max-w-272 mx-auto">
+        <div className="flex flex-col w-full max-w-232 mx-auto">
           <div className="flex flex-col h-full space-y-2">
             {isLoadingUser && (
               <div className="flex flex-col h-full justify-center">

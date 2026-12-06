@@ -56,7 +56,7 @@ export default function DashboardCard({
   return (
     <div
       className={cn(
-        'flex flex-col p-2 rounded-lg border bg-secondary shadow-md max-w-135',
+        'flex flex-col p-2 rounded-lg border bg-secondary shadow-md w-full max-w-115 mx-auto',
         parentClassName
       )}
     >
