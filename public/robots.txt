@@ -3,6 +3,7 @@ User-agent: *
 Disallow: /dashboard
 Disallow: /@me
 Disallow: /me
+Disallow: /team
 Disallow: /login
 Disallow: /auth
 Disallow: /oauth2

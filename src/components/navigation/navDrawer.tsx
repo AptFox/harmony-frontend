@@ -3,7 +3,7 @@
 import { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, LogOut, Menu } from 'lucide-react';
+import { CalendarDays, LogOut, Menu, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -104,6 +104,7 @@ export default function NavDrawer() {
         </div>
         <nav className="flex flex-col gap-1">
           <DrawerLink href="/@me" icon={<CalendarDays />} label="My schedule" />
+          <DrawerLink href="/team" icon={<Users />} label="My team" />
         </nav>
 
         <Button className="w-full" onClick={logout}>

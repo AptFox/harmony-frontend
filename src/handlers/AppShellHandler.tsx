@@ -1,23 +1,17 @@
 'use client';
-import { useUser, useAuth, useOrganization } from '@/contexts';
+import { useUser, useAuth } from '@/contexts';
 import { toast } from 'sonner';
 import { ReactNode, useEffect } from 'react';
 import { isApiRateLimitError, isNoAccessTokenError } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useInitialTimeZone } from '@/hooks/useInitialTimeZone';
-import ScheduleTable from '@/components/dashboard/scheduleTable';
-import TimeOffTable from '@/components/dashboard/timeOffTable';
 import PageLoadingCard from '@/components/branding/pageLoadingCard';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import NavDrawer from '@/components/navigation/navDrawer';
-import PlayerCard from '@/components/dashboard/playerCard';
-import PlayerStatCards from '@/components/dashboard/playerStatCards';
-import FranchiseScheduleCard from '@/components/dashboard/franchiseScheduleCard';
-import TeamScheduleCard from '@/components/dashboard/teamScheduleCard';
 
-export default function DashboardHandler() {
+/** Shell for the logged-in pages: shows the user loading and error states, then the sticky nav bar above the page. */
+export default function AppShellHandler({ children }: { children: ReactNode }) {
   const { user, isLoading: isLoadingUser, isError: isErrorUser } = useUser();
-  const { selectedOrg } = useOrganization();
   const { logout } = useAuth();
 
   useInitialTimeZone();
@@ -78,28 +72,7 @@ export default function DashboardHandler() {
                 <NavDrawer />
               </div>
             </nav>
-            <div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {selectedOrg && <PlayerCard orgId={selectedOrg.id} />}
-                <div className="flex flex-col gap-2">
-                  {selectedOrg && <PlayerStatCards orgId={selectedOrg.id} />}
-                  <ScheduleTable />
-                </div>
-                <TimeOffTable />
-                {selectedOrg && (
-                  <TeamScheduleCard
-                    orgId={selectedOrg.id}
-                    orgTimeZoneId={selectedOrg.timeZoneId}
-                  />
-                )}
-                {selectedOrg && (
-                  <FranchiseScheduleCard
-                    orgId={selectedOrg.id}
-                    orgTimeZoneId={selectedOrg.timeZoneId}
-                  />
-                )}
-              </div>
-            </div>
+            {children}
           </div>
         )}
       </div>
