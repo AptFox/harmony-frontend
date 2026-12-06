@@ -10,6 +10,12 @@ const nextConfig = {
       },
     ],
   },
+  async rewrites() {
+    return [{ source: '/@me', destination: '/me' }];
+  },
+  async redirects() {
+    return [{ source: '/dashboard', destination: '/@me', permanent: false }];
+  },
 };
 
 export default withSentryConfig(nextConfig, {

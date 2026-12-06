@@ -1,6 +1,9 @@
 'use client';
 
-import { LogOut, Menu } from 'lucide-react';
+import { ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { CalendarDays, LogOut, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -13,12 +16,46 @@ import {
 } from '@/components/ui/select';
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useAuth, useOrganization } from '@/contexts';
+import { cn } from '@/lib/utils';
+
+/** Drawer link to a page that closes the drawer on click and is highlighted while that page is open. */
+function DrawerLink({
+  href,
+  icon,
+  label,
+}: {
+  href: string;
+  icon: ReactNode;
+  label: string;
+}) {
+  const pathname = usePathname();
+  const isCurrentPage = pathname === href;
+
+  return (
+    <SheetClose asChild>
+      <Button
+        asChild
+        variant="ghost"
+        className={cn(
+          'h-10 w-full justify-start border border-transparent text-xl font-semibold [&_svg]:size-5',
+          isCurrentPage && 'border-primary/50 bg-primary/10'
+        )}
+      >
+        <Link href={href} aria-current={isCurrentPage ? 'page' : undefined}>
+          {icon}
+          {label}
+        </Link>
+      </Button>
+    </SheetClose>
+  );
+}
 
 /** Hamburger button that opens the right-side navigation drawer. */
 export default function NavDrawer() {
@@ -42,14 +79,16 @@ export default function NavDrawer() {
         <SheetHeader>
           <SheetTitle>Harmony</SheetTitle>
         </SheetHeader>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="organization-select">Organization</Label>
+        <div className="flex flex-row items-center justify-end gap-2">
+          <Label htmlFor="organization-select" className="shrink-0">
+            Org:
+          </Label>
           <Select
             disabled={hasOneOrganization}
             value={selectedOrg?.id}
             onValueChange={selectOrg}
           >
-            <SelectTrigger id="organization-select" className="w-full">
+            <SelectTrigger id="organization-select" className="w-fit gap-2">
               <SelectValue placeholder="Org" />
             </SelectTrigger>
             <SelectContent>
@@ -63,6 +102,10 @@ export default function NavDrawer() {
             </SelectContent>
           </Select>
         </div>
+        <nav className="flex flex-col gap-1">
+          <DrawerLink href="/@me" icon={<CalendarDays />} label="My schedule" />
+        </nav>
+
         <Button className="w-full" onClick={logout}>
           <LogOut />
           Logout

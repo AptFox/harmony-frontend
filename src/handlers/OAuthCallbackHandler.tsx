@@ -10,7 +10,7 @@ export default function OAuthCallbackHandler() {
   const { accessToken } = useAuth();
 
   useEffect(() => {
-    if (accessToken) router.replace('/dashboard');
+    if (accessToken) router.replace('/@me');
   }, [accessToken, router]);
 
   return (

@@ -44,7 +44,7 @@ describe('OAuthCallbackHandler', () => {
 
       render(<OAuthCallbackHandler />);
 
-      expect(replaceFn).toHaveBeenCalledWith('/dashboard');
+      expect(replaceFn).toHaveBeenCalledWith('/@me');
     });
   });
 });
