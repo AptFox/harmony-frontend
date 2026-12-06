@@ -8,6 +8,7 @@ import { useInitialTimeZone } from '@/hooks/useInitialTimeZone';
 import PageLoadingCard from '@/components/branding/pageLoadingCard';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import NavDrawer from '@/components/navigation/navDrawer';
+import NavPageTitle from '@/components/navigation/navPageTitle';
 import PageContainer from '@/components/layout/pageContainer';
 
 /** Shell for the logged-in pages: shows the user loading and error states, then a full-width sticky nav bar above the page. */
@@ -45,9 +46,14 @@ export default function AppShellHandler({ children }: { children: ReactNode }) {
       {user && (
         <nav className="sticky top-0 z-30 w-full border-b bg-secondary shadow-md">
           <div className="px-2 sm:px-6 lg:px-8">
-            <div className="mx-auto flex max-w-272 items-center justify-between p-2">
-              <HarmonyMascot width={40} height={40} />
-              <NavDrawer />
+            <div className="mx-auto grid max-w-272 grid-cols-[1fr_auto_1fr] items-center gap-2 p-2">
+              <div className="justify-self-start">
+                <HarmonyMascot width={40} height={40} />
+              </div>
+              <NavPageTitle />
+              <div className="col-start-3 justify-self-end">
+                <NavDrawer />
+              </div>
             </div>
           </div>
         </nav>

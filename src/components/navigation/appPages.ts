@@ -1,0 +1,18 @@
+import { CalendarDays, type LucideIcon, Users } from 'lucide-react';
+
+export type AppPage = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+/** The logged-in pages, in the order they appear in the nav drawer. */
+export const appPages: AppPage[] = [
+  { href: '/@me', label: 'My Schedule', icon: CalendarDays },
+  { href: '/team', label: 'My Team', icon: Users },
+];
+
+/** Finds the logged-in page for a pathname, or undefined when it isn't one. */
+export function findAppPage(pathname: string): AppPage | undefined {
+  return appPages.find((page) => page.href === pathname);
+}

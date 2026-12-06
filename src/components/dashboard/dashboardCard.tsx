@@ -60,7 +60,7 @@ export default function DashboardCard({
         parentClassName
       )}
     >
-      <div className="flex p-2 flex-row justify-between">
+      <div className="flex p-2 flex-row items-center justify-between">
         <div className="flex items-center gap-3">
           {titleImage}
           <div className="flex flex-col">

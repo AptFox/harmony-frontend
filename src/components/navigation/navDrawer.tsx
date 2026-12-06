@@ -3,7 +3,7 @@
 import { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, LogOut, Menu, Users } from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -26,6 +26,7 @@ import {
 import { useAuth, useOrganization } from '@/contexts';
 import { usePlayer } from '@/hooks/usePlayer';
 import { cn } from '@/lib/utils';
+import { appPages } from '@/components/navigation/appPages';
 
 /** Drawer link to a page that closes the drawer on click and is highlighted while that page is open. */
 function DrawerLink({
@@ -108,8 +109,9 @@ export default function NavDrawer() {
           </Select>
         </div>
         <nav className="flex flex-col gap-1">
-          <DrawerLink href="/@me" icon={<CalendarDays />} label="My Schedule" />
-          <DrawerLink href="/team" icon={<Users />} label="My Team" />
+          {appPages.map(({ href, label, icon: Icon }) => (
+            <DrawerLink key={href} href={href} icon={<Icon />} label={label} />
+          ))}
         </nav>
 
         <Button className="w-full" onClick={logout}>

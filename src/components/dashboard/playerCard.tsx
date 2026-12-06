@@ -34,7 +34,7 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
 
   const collapseToggle = () => (
     <Button
-      variant="ghost"
+      variant="outline"
       size="icon"
       aria-label={isCollapsed ? 'Show details' : 'Hide details'}
       aria-expanded={!isCollapsed}
