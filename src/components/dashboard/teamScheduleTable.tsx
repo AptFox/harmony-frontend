@@ -21,6 +21,7 @@ import {
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import DashboardPopoverContent from '@/components/dashboard/dashboardPopoverContent';
+import SlotPopoverHeader from '@/components/dashboard/slotPopoverHeader';
 import { Badge } from '@/components/ui/badge';
 import { Team } from '@/types/OrganizationTypes';
 import { CalendarX2, User, UserX } from 'lucide-react';
@@ -172,26 +173,20 @@ export default function TeamScheduleTable({
             {playerHourStatus.availablePlayers.size}
           </span>
         </PopoverTrigger>
-        <DashboardPopoverContent className="w-fit" align="center">
-          <div className="flex flex-col text-center text-sm">
-            <p>
-              {weekday} {hourOfDayStr}
-            </p>
-            <p>{monthAndDay}</p>
-            <div>Available:</div>
-            <div className="grid gap-1 grid-cols-1">
-              {Array.from(playerHourStatus.availablePlayers.entries()).map(
-                ([player]) => (
-                  <div key={player}>
-                    <Badge>
-                      <span className="text-shadow-subtle max-w-40 truncate">
-                        {player}
-                      </span>
-                    </Badge>
-                  </div>
-                )
-              )}
-            </div>
+        <DashboardPopoverContent className="w-fit p-0" align="center">
+          <SlotPopoverHeader
+            weekday={weekday}
+            time={hourOfDayStr}
+            date={monthAndDay}
+          />
+          <div className="flex flex-col items-center gap-1 px-3 py-2">
+            {Array.from(playerHourStatus.availablePlayers.keys()).map(
+              (player) => (
+                <Badge key={player} className="rounded-sm">
+                  <span className="max-w-40 truncate">{player}</span>
+                </Badge>
+              )
+            )}
           </div>
         </DashboardPopoverContent>
       </Popover>
@@ -210,7 +205,7 @@ export default function TeamScheduleTable({
     ? 'No schedules found'
     : 'No players found';
   const emptyErrorDesc = noSchedulesSubmittedForTeam
-    ? `No availability found for players: ${playerRoster}`
+    ? `No availability found: ${playerRoster}`
     : 'This usually means that there are no players on this team.';
   const emptyErrorIcon = noSchedulesSubmittedForTeam ? (
     <CalendarX2 />
@@ -229,7 +224,7 @@ export default function TeamScheduleTable({
           >
             <div className="flex flex-wrap justify-center gap-1">
               {playerNames.map((playerName) => (
-                <Badge key={playerName}>
+                <Badge key={playerName} className="rounded-sm">
                   <span className="max-w-40 truncate">{playerName}</span>
                 </Badge>
               ))}

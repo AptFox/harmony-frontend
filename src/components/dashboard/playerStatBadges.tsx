@@ -12,7 +12,7 @@ function PlayerStatBadge({
   isLoading: boolean;
 }) {
   return (
-    <div className="flex items-baseline gap-1 rounded-md border border-primary/50 bg-primary/10 px-1.5 py-0.5 text-xs">
+    <div className="flex items-baseline gap-1 rounded-sm border border-primary/50 bg-primary/10 px-1.5 py-0.5 text-xs">
       <span className="text-muted-foreground">{label}</span>
       {isLoading ? (
         <Skeleton className="h-3 w-8 self-center" />

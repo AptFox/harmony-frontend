@@ -155,7 +155,7 @@ export default function TimeOffTable() {
 
     return (
       <div>
-        {multiDay && <Badge>multi-day</Badge>}
+        {multiDay && <Badge className="rounded-sm">multi-day</Badge>}
         {extraString && (
           <div>
             <span className={`text-sm text-primary-foreground font-mono`}>
