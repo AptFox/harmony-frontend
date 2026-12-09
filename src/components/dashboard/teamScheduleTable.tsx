@@ -182,7 +182,11 @@ export default function TeamScheduleTable({
           <div className="flex flex-col items-center gap-1 px-3 py-2">
             {Array.from(playerHourStatus.availablePlayers.keys()).map(
               (player) => (
-                <Badge key={player} className="rounded-sm">
+                <Badge
+                  key={player}
+                  variant="outline"
+                  className="rounded-sm border-primary/50 bg-primary/10 px-1.5"
+                >
                   <span className="max-w-40 truncate">{player}</span>
                 </Badge>
               )
@@ -224,7 +228,11 @@ export default function TeamScheduleTable({
           >
             <div className="flex flex-wrap justify-center gap-1">
               {playerNames.map((playerName) => (
-                <Badge key={playerName} className="rounded-sm">
+                <Badge
+                  key={playerName}
+                  variant="outline"
+                  className="rounded-sm border-primary/50 bg-primary/10 px-1.5"
+                >
                   <span className="max-w-40 truncate">{playerName}</span>
                 </Badge>
               ))}
