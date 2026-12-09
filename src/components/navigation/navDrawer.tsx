@@ -122,6 +122,9 @@ export default function NavDrawer() {
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-2">
+          <p className="text-center text-xs text-muted-foreground">
+            Org data updates hourly
+          </p>
           <Separator />
           <HowToUseDialog />
         </div>
