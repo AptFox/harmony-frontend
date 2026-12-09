@@ -27,7 +27,7 @@ import { useAuth, useOrganization } from '@/contexts';
 import { cn } from '@/lib/utils';
 import { appPages } from '@/components/navigation/appPages';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
-import HarmonySubHeader from '@/components/branding/harmonySubHeader';
+import HarmonyTagline from '@/components/branding/harmonyTagline';
 import HowToUseDialog from '@/components/navigation/howToUseDialog';
 
 /** Drawer link to a page that closes the drawer on click and is highlighted while that page is open. */
@@ -84,7 +84,7 @@ export default function NavDrawer() {
         <SheetHeader className="items-center space-y-0 sm:text-center">
           <HarmonyMascot width={50} height={50} />
           <SheetTitle className="text-lg font-bold">Harmony</SheetTitle>
-          <HarmonySubHeader className="text-sm" />
+          <HarmonyTagline className="mt-0" />
         </SheetHeader>
         <div className="flex flex-row items-center justify-between gap-2">
           <div className="flex flex-row items-center gap-2">
