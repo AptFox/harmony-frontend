@@ -30,7 +30,7 @@ export default function PresetButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'h-7 px-2 text-xs aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground',
+        'h-7 px-2 text-xs aria-pressed:border-primary aria-pressed:bg-primary/50 aria-pressed:text-primary-foreground',
         className
       )}
     >

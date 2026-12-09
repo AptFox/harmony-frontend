@@ -30,11 +30,12 @@ export default function PlayerFilterPopover({
     playersWithSchedules?.filter(
       (playerName) => !filteredPlayers?.includes(playerName)
     ).length ?? 0;
+  const hasPlayersToFilter = (playersWithSchedules?.length ?? 0) > 0;
   return (
     <div className="p-1">
       <Popover>
         <PopoverTrigger asChild className="text-primary-foreground font-mono">
-          <Button>
+          <Button disabled={!hasPlayersToFilter}>
             <ListFilter />
             <span>{playersDisplayedCount}</span>
           </Button>
