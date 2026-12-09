@@ -1,9 +1,5 @@
-import {
-  Popover,
-  PopoverArrow,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverTrigger } from '@/components/ui/popover';
+import DashboardPopoverContent from '@/components/dashboard/dashboardPopoverContent';
 import { Button } from '@/components/ui/button';
 import { ListFilter } from 'lucide-react';
 import { PlayerSchedule } from '@/types/ScheduleTypes';
@@ -43,11 +39,7 @@ export default function PlayerFilterPopover({
             <span>{playersDisplayedCount}</span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent
-          className=" bg-secondary border-foreground border-4"
-          align="center"
-        >
-          <PopoverArrow className="fill-foreground" />
+        <DashboardPopoverContent align="center">
           {playersWithSchedules && playersWithSchedules.length > 0 && (
             <div className="grid grid-cols-2">
               {playersWithSchedules.map((playerName) => (
@@ -89,7 +81,7 @@ export default function PlayerFilterPopover({
               </span>
             </p>
           )}
-        </PopoverContent>
+        </DashboardPopoverContent>
       </Popover>
     </div>
   );

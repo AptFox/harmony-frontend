@@ -120,12 +120,12 @@ function getCommentButton() {
 
 /** Returns the comment box, or null while it is hidden. */
 function queryCommentBox() {
-  return screen.queryByPlaceholderText("What's this time off for?");
+  return screen.queryByPlaceholderText('Note - only you can see');
 }
 
 /** Replaces the text in the open comment box. */
 function typeComment(text: string) {
-  fireEvent.change(screen.getByPlaceholderText("What's this time off for?"), {
+  fireEvent.change(screen.getByPlaceholderText('Note - only you can see'), {
     target: { value: text },
   });
 }

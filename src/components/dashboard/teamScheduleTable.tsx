@@ -2,7 +2,7 @@
 
 import { Table, TableRow, TableBody, TableCell } from '@/components/ui/table';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
-import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
+import FloatingIconCaption from '@/components/dashboard/floatingIconCaption';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
@@ -19,15 +19,12 @@ import {
   sortedDaysOfWeek,
 } from '@/lib/availabilityUtils';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
-import {
-  Popover,
-  PopoverArrow,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverTrigger } from '@/components/ui/popover';
+import DashboardPopoverContent from '@/components/dashboard/dashboardPopoverContent';
+import SlotPopoverHeader from '@/components/dashboard/slotPopoverHeader';
 import { Badge } from '@/components/ui/badge';
 import { Team } from '@/types/OrganizationTypes';
-import { CalendarX2 } from 'lucide-react';
+import { CalendarX2, User, UserX } from 'lucide-react';
 import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
 import { scrollCellToCenterOfTable } from '@/lib/utils';
@@ -143,15 +140,12 @@ export default function TeamScheduleTable({
     ];
   };
 
-  const formatPopoverDate = (
-    zdt: Temporal.ZonedDateTime | undefined
+  const formatPopoverDatePart = (
+    zdt: Temporal.ZonedDateTime | undefined,
+    options: Intl.DateTimeFormatOptions
   ): string => {
     const dateToUse = zdt ? new Date(zdt.epochMilliseconds) : zdt;
-    const formatter = new Intl.DateTimeFormat(getCurrentUserLocale(), {
-      month: 'short',
-      day: '2-digit',
-      weekday: 'short',
-    });
+    const formatter = new Intl.DateTimeFormat(getCurrentUserLocale(), options);
 
     return formatter.format(dateToUse);
   };
@@ -165,38 +159,36 @@ export default function TeamScheduleTable({
     hourOfDayStr: string;
     day: string;
   }) => {
+    const slotDate = dayOfWeekToDatesMap.get(day);
+    const weekday = formatPopoverDatePart(slotDate, { weekday: 'short' });
+    const monthAndDay = formatPopoverDatePart(slotDate, {
+      month: 'short',
+      day: '2-digit',
+    });
+
     return (
       <Popover>
         <PopoverTrigger className="flex w-full h-full justify-center items-center text-sm text-white font-bold font-mono">
-          <span className="text-shadow-[0_3px_3px_rgba(0,0,0,0.9)]">
+          <span className="text-shadow-contrast">
             {playerHourStatus.availablePlayers.size}
           </span>
         </PopoverTrigger>
-        <PopoverContent
-          className="bg-secondary border-foreground border-4 w-fit"
-          align="center"
-        >
-          <PopoverArrow className="fill-foreground" />
-          <div className="flex flex-col text-center text-sm">
-            <p>
-              {hourOfDayStr}, {formatPopoverDate(dayOfWeekToDatesMap.get(day))}
-            </p>
-            <div>Available:</div>
-            <div className="grid gap-1 grid-cols-1">
-              {Array.from(playerHourStatus.availablePlayers.entries()).map(
-                ([player]) => (
-                  <div key={player}>
-                    <Badge>
-                      <span className="text-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)] max-w-40 truncate">
-                        {player}
-                      </span>
-                    </Badge>
-                  </div>
-                )
-              )}
-            </div>
+        <DashboardPopoverContent className="w-fit p-0" align="center">
+          <SlotPopoverHeader
+            weekday={weekday}
+            time={hourOfDayStr}
+            date={monthAndDay}
+          />
+          <div className="flex flex-col items-center gap-1 px-3 py-2">
+            {Array.from(playerHourStatus.availablePlayers.keys()).map(
+              (player) => (
+                <Badge key={player} className="rounded-sm">
+                  <span className="max-w-40 truncate">{player}</span>
+                </Badge>
+              )
+            )}
           </div>
-        </PopoverContent>
+        </DashboardPopoverContent>
       </Popover>
     );
   };
@@ -207,21 +199,37 @@ export default function TeamScheduleTable({
   );
   const noSchedulesSubmittedForTeam =
     !noPlayersOnTeam && scheduleSlots?.length == 0;
-  const playerRoster = playerSchedules
-    ?.map((sched) => sched.playerName)
-    .join(', ');
+  const playerNames = playerSchedules?.map((sched) => sched.playerName) ?? [];
+  const playerRoster = playerNames.join(', ');
   const emptyErrorTitle = noSchedulesSubmittedForTeam
     ? 'No schedules found'
     : 'No players found';
   const emptyErrorDesc = noSchedulesSubmittedForTeam
-    ? `No availability found for players: ${playerRoster}`
+    ? `No availability found: ${playerRoster}`
     : 'This usually means that there are no players on this team.';
+  const emptyErrorIcon = noSchedulesSubmittedForTeam ? (
+    <CalendarX2 />
+  ) : (
+    <UserX />
+  );
 
   return (
-    <div className="@container relative flex flex-auto max-h-96">
+    <div className="@container relative flex flex-auto max-h-full">
       <Table>
-        {playerRoster && (
-          <FloatingTableCaption>Roster: {playerRoster}</FloatingTableCaption>
+        {playerRoster && !noSchedulesSubmittedForTeam && (
+          <FloatingIconCaption
+            label="Team roster"
+            icon={User}
+            iconText="Roster"
+          >
+            <div className="flex flex-wrap justify-center gap-1">
+              {playerNames.map((playerName) => (
+                <Badge key={playerName} className="rounded-sm">
+                  <span className="max-w-40 truncate">{playerName}</span>
+                </Badge>
+              ))}
+            </div>
+          </FloatingIconCaption>
         )}
         <ScheduleTableHeader
           currentDayOfWeek={currentDayOfWeek}
@@ -283,7 +291,7 @@ export default function TeamScheduleTable({
       </Table>
       {(noPlayersOnTeam || noSchedulesSubmittedForTeam) && (
         <ScheduleEmptyOverlay
-          icon={<CalendarX2 />}
+          icon={emptyErrorIcon}
           title={emptyErrorTitle}
           description={emptyErrorDesc}
         />

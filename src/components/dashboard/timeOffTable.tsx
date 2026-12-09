@@ -7,9 +7,8 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import DashboardCard from '@/components/dashboard/dashboardCard';
-import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import { TimeOff } from '@/types/ScheduleTypes';
-import { useSchedule, useUser } from '@/contexts';
+import { useSchedule } from '@/contexts';
 import {
   CalendarX2,
   Maximize2,
@@ -30,7 +29,23 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { TimeOffTableDialog } from '@/components/dashboard/timeOffTableDialog';
-import { getCurrentUserLocale } from '@/lib/availabilityUtils';
+import { headerRowHeightClassName } from '@/components/dashboard/scheduleTableHeader';
+import { format } from 'date-fns';
+
+/** Formats a time as a compact 12-hour label such as "6p", "6:30p" or "12a" (11:59 PM counts as midnight). */
+function formatCompactTime(date: Date): string {
+  const isEndOfDay = date.getHours() === 23 && date.getMinutes() === 59;
+  if (isEndOfDay) {
+    return '12a';
+  }
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+  const suffix = hours < 12 ? 'a' : 'p';
+  const twelveHour = hours % 12 === 0 ? 12 : hours % 12;
+  const minuteText =
+    minutes === 0 ? '' : `:${minutes.toString().padStart(2, '0')}`;
+  return `${twelveHour}${minuteText}${suffix}`;
+}
 
 /** Comment text that truncates to one line and expands in place to show the full comment. */
 function ExpandableComment({
@@ -69,16 +84,14 @@ function ExpandableComment({
     >
       <div
         ref={textRef}
-        className={`flex-1 text-xs font-mono min-w-0 ${textLayoutClassName} ${commentLayoutClassName}`}
+        className={`flex-1 text-sm font-mono min-w-0 ${textLayoutClassName} ${commentLayoutClassName}`}
       >
         {comment ? (
-          <span className="text-primary-foreground font-semibold">
-            {comment}
-          </span>
+          <span className="text-primary-foreground">{comment}</span>
         ) : (
           <>
             <span className="text-muted-foreground font-extralight">
-              Empty comment
+              Empty note
             </span>
             <MessageSquareDashed
               className="size-7 text-muted-foreground"
@@ -92,14 +105,14 @@ function ExpandableComment({
           <Button
             size="icon"
             variant="outline"
-            className="text-primary-foreground"
+            className="size-[35px] text-primary-foreground"
             onClick={() => setIsExpanded(!isExpanded)}
           >
             {isExpanded ? <Minimize2 /> : <Maximize2 />}
           </Button>
         )}
         {deleteMode && (
-          <Button size="icon" onClick={onDelete}>
+          <Button size="icon" className="size-[35px]" onClick={onDelete}>
             <X className="bg-primary" />
           </Button>
         )}
@@ -109,9 +122,7 @@ function ExpandableComment({
 }
 
 export default function TimeOffTable() {
-  const { user } = useUser();
   const { availability, deleteTimeOff, isLoading } = useSchedule();
-  const twelveHourClock = user?.twelveHourClock || true;
   const scheduledTimeOff: TimeOff[] | undefined = availability?.timeOffs;
   const hasTimeOff =
     scheduledTimeOff !== undefined && scheduledTimeOff.length > 0;
@@ -126,60 +137,42 @@ export default function TimeOffTable() {
   const getDateCell = (startDateStr: string, endDateStr: string) => {
     const startDate = new Date(startDateStr);
     const endDate = new Date(endDateStr);
-    const formatter = new Intl.DateTimeFormat(getCurrentUserLocale(), {
-      year: '2-digit',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: twelveHourClock,
-      weekday: 'short',
-    });
+    const twoLetterWeekday = 'EEEEEE';
+    const monthAndOrdinalDay = 'MMM do';
 
     let extraString: string | undefined = undefined;
     let topString: string | undefined = undefined;
     let bottomString: string | undefined = undefined;
     const multiDay = startDate.getDay() !== endDate.getDay();
-    const [dayOfWeek, date, timeRange] = formatter
-      .formatRange(startDate, endDate)
-      .split(',')
-      .map((str) => str.trim());
-    topString = `${dayOfWeek}, ${date}`;
-    bottomString =
-      timeRange.replace(/\s/g, '') === '12:00AM–11:59PM'
-        ? 'All day'
-        : timeRange;
+    const timeRange = `${formatCompactTime(startDate)}-${formatCompactTime(endDate)}`;
+    topString = `${format(startDate, twoLetterWeekday)}, ${format(startDate, monthAndOrdinalDay)}`;
+    bottomString = timeRange === '12a-12a' ? 'All day' : timeRange;
     if (multiDay) {
-      const [startStr, endStr] = formatter
-        .formatRange(startDate, endDate)
-        .split('–');
-      const [startDayStr, startDateStr, startTimeStr] = startStr.split(',');
-      const [endDayStr, endDateStr, endTimeStr] = endStr.split(',');
-      extraString = `${startDayStr} - ${endDayStr}`;
-      topString = `${startDateStr} - ${endDateStr}`;
-      bottomString = `${startTimeStr} - ${endTimeStr}`;
+      extraString = `${format(startDate, twoLetterWeekday)} - ${format(endDate, twoLetterWeekday)}`;
+      topString = `${format(startDate, monthAndOrdinalDay)} - ${format(endDate, monthAndOrdinalDay)}`;
+      bottomString = timeRange;
     }
 
     return (
       <div>
-        {multiDay && <Badge>multi-day</Badge>}
+        {multiDay && <Badge className="rounded-sm">multi-day</Badge>}
         {extraString && (
           <div>
-            <span className={`text-xs text-primary-foreground font-mono`}>
+            <span className={`text-sm text-primary-foreground font-mono`}>
               {extraString}
             </span>
           </div>
         )}
         {topString && (
           <div>
-            <span className={`text-xs text-primary-foreground font-mono`}>
+            <span className={`text-sm text-primary-foreground font-mono`}>
               {topString}
             </span>
           </div>
         )}
         {bottomString && (
           <div>
-            <span className={`text-xs text-primary-foreground font-mono`}>
+            <span className={`text-sm text-primary-foreground font-mono`}>
               {bottomString}
             </span>
           </div>
@@ -219,22 +212,23 @@ export default function TimeOffTable() {
       secondElement={deleteModeButton}
       parentClassName="flex-auto basis-2xl"
       isLoading={isLoading}
+      expandable
     >
       {hasTimeOff && (
-        <Table className="relative h-full">
+        <Table className="relative h-full border-separate border-spacing-0">
           <TableHeader className="sticky top-0 bg-secondary shadow-lg/30">
-            <TableRow className="h-6">
+            <TableRow className={headerRowHeightClassName}>
               <TableHead
                 key="dateTime"
-                className={`w-px whitespace-nowrap h-6 text-primary-foreground font-semibold font-mono`}
+                className={`w-px whitespace-nowrap text-center text-primary-foreground font-semibold font-mono`}
               >
-                <span>Date/Time</span>
+                <span>Date</span>
               </TableHead>
               <TableHead
                 key="comment"
-                className={`h-6 text-center text-primary-foreground font-semibold font-mono`}
+                className={`text-center text-primary-foreground font-semibold font-mono`}
               >
-                <span>Comment</span>
+                <span>Note</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -244,11 +238,11 @@ export default function TimeOffTable() {
               .map((timeOff: TimeOff) => (
                 <TableRow
                   key={timeOff.id}
-                  className="even:*:bg-primary/10 even:*:border-y even:*:border-primary/50"
+                  className="even:*:bg-primary/10 even:*:border-y even:*:border-primary/50 even:*:first:rounded-l-md even:*:first:border-l even:*:last:rounded-r-md even:*:last:border-r"
                 >
                   <TableCell
                     key={`${timeOff.id}-date-time`}
-                    className="whitespace-nowrap"
+                    className="whitespace-nowrap text-center"
                   >
                     {getDateCell(timeOff.startTime, timeOff.endTime)}
                   </TableCell>
@@ -269,7 +263,6 @@ export default function TimeOffTable() {
               className="h-full border-0 hover:bg-transparent"
             />
           </TableBody>
-          <FloatingTableCaption>Date format: MM/DD/YY</FloatingTableCaption>
         </Table>
       )}
       {hasNoTimeOff && (

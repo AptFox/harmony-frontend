@@ -42,7 +42,7 @@ export default function ScheduleTableBody({
                   <span className="relative">
                     {!hourStatus.isTimeOff &&
                       (hourStatus.isAvailable ? (
-                        <span className="text-sm font-mono text-white font-bold text-shadow-[0_3px_3px_rgba(0,0,0,0.9)]">
+                        <span className="text-sm font-mono text-white font-bold text-shadow-contrast">
                           {hourStr}
                         </span>
                       ) : (
@@ -51,7 +51,7 @@ export default function ScheduleTableBody({
                         </span>
                       ))}
                     {hourStatus.isTimeOff && (
-                      <span className="text-sm font-mono text-primary font-bold text-shadow-[0_3px_3px_rgba(0,0,0,0.9)]">
+                      <span className="text-sm font-mono text-primary font-bold text-shadow-contrast">
                         TO
                       </span>
                     )}

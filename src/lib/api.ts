@@ -1,10 +1,15 @@
-import { post, get, put, apiClientDelete } from '@/lib/apiClient';
+import { post, get, put, apiClientDelete, request } from '@/lib/apiClient';
 import { authRateLimitExceeded } from '@/lib/RateLimiter';
 import {
   ClientRateLimitError,
   NoAccessTokenError,
 } from '@/lib/errors/HarmonyErrors';
-import { AxiosRequestConfig } from 'axios';
+import {
+  AxiosRequestConfig,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+  isAxiosError,
+} from 'axios';
 import { SWRConfiguration } from 'swr';
 import {
   isForbiddenError,
@@ -33,6 +38,56 @@ export async function getAccessTokenFromApi(
 
 export async function logoutOfApi(): Promise<void> {
   return await post(LOGOUT_URL, null, { withCredentials: true });
+}
+
+type RetriableRequestConfig = InternalAxiosRequestConfig & {
+  retriedAfterRefresh?: boolean;
+};
+
+/**
+ * Builds an axios error handler that, when an authenticated request gets a 401, refreshes the
+ * access token and retries the request once. `onSessionExpired` runs only if the refresh itself is rejected.
+ */
+export function createRefreshOnUnauthorizedHandler(
+  refreshAccessToken: () => Promise<string>,
+  onSessionExpired: () => void
+) {
+  return async function refreshOnUnauthorized(
+    error: unknown
+  ): Promise<AxiosResponse> {
+    if (!isAxiosError(error) || !isUnauthorizedError(error)) throw error;
+
+    const failedRequest = error.config as RetriableRequestConfig | undefined;
+    const sentAccessToken = Boolean(failedRequest?.headers?.Authorization);
+    const alreadyRetried = failedRequest?.retriedAfterRefresh === true;
+    if (!failedRequest || !sentAccessToken || alreadyRetried) throw error;
+
+    let newAccessToken: string;
+    try {
+      newAccessToken = await refreshAccessToken();
+    } catch (refreshError: unknown) {
+      if (isUnauthorizedError(refreshError)) onSessionExpired();
+      throw error;
+    }
+
+    failedRequest.retriedAfterRefresh = true;
+    failedRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+    return request(failedRequest);
+  };
+}
+
+/** Returns when the given JWT expires, in epoch milliseconds, or undefined if it can't be read. */
+export function getTokenExpiryMs(token: string): number | undefined {
+  try {
+    const base64UrlPayload = token.split('.')[1];
+    const base64Payload = base64UrlPayload
+      .replace(/-/g, '+')
+      .replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64Payload));
+    return typeof payload.exp === 'number' ? payload.exp * 1000 : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function apiPut<T>(

@@ -24,16 +24,25 @@ import {
   isProdEnv,
 } from '@/lib/utils';
 import { useRouter, usePathname } from 'next/navigation';
-import { logoutOfApi, getAccessTokenFromApi } from '@/lib/api';
+import {
+  logoutOfApi,
+  getAccessTokenFromApi,
+  createRefreshOnUnauthorizedHandler,
+  getTokenExpiryMs,
+} from '@/lib/api';
+import { responseInterceptors } from '@/lib/apiClient';
 import { toast } from 'sonner';
 import { useSWRConfig } from 'swr';
 import { USER_SWR_KEY } from '@/contexts';
+
+const EARLY_REFRESH_MARGIN_MS = 5 * 60 * 1000;
 
 export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
   const [accessToken, setAccessToken] = useState<string | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(accessToken === undefined);
   const [hasLoggedOut, setHasLoggedOut] = useState(false);
   const hasInitializedRef = useRef(false);
+  const refreshPromiseRef = useRef<Promise<string> | null>(null);
   const router = useRouter();
   const pathname = usePathname();
   const { cache, mutate } = useSWRConfig();
@@ -60,14 +69,71 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
-  const handleAuthError = useCallback(
-    (error: unknown) => {
-      if (isUnauthorizedError(error)) {
-        logout();
+  /** Gets a new access token, sharing one request between concurrent callers because the backend rotates refresh tokens on every use. */
+  const refreshAccessToken = useCallback((): Promise<string> => {
+    const requestNewAccessToken = async () => {
+      try {
+        const token = await getAccessTokenFromApi();
+        setAccessToken(token);
+        return token;
+      } finally {
+        refreshPromiseRef.current = null;
       }
-    },
-    [logout]
-  );
+    };
+
+    if (refreshPromiseRef.current === null) {
+      refreshPromiseRef.current = requestNewAccessToken();
+    }
+    return refreshPromiseRef.current;
+  }, []);
+
+  /** Refreshes the access token without a failed request to retry, sending the user to login only if the session is gone. */
+  const refreshAccessTokenEarly = useCallback(async () => {
+    try {
+      await refreshAccessToken();
+    } catch (error: unknown) {
+      if (isUnauthorizedError(error)) {
+        resetAuth();
+        return;
+      }
+      logWarn(error, 'Early access token refresh did not complete');
+    }
+  }, [refreshAccessToken, resetAuth]);
+
+  useEffect(() => {
+    const refreshOnUnauthorized = createRefreshOnUnauthorizedHandler(
+      refreshAccessToken,
+      resetAuth
+    );
+    const interceptorId = responseInterceptors.use(
+      undefined,
+      refreshOnUnauthorized
+    );
+    return () => responseInterceptors.eject(interceptorId);
+  }, [refreshAccessToken, resetAuth]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    const expiryMs = getTokenExpiryMs(accessToken);
+    if (expiryMs === undefined) return;
+
+    const refreshDueAtMs = expiryMs - EARLY_REFRESH_MARGIN_MS;
+    const refreshTimerId = setTimeout(
+      refreshAccessTokenEarly,
+      refreshDueAtMs - Date.now()
+    );
+    const refreshIfDueWhenVisible = () => {
+      const isVisible = document.visibilityState === 'visible';
+      const isRefreshDue = Date.now() >= refreshDueAtMs;
+      if (isVisible && isRefreshDue) refreshAccessTokenEarly();
+    };
+    document.addEventListener('visibilitychange', refreshIfDueWhenVisible);
+
+    return () => {
+      clearTimeout(refreshTimerId);
+      document.removeEventListener('visibilitychange', refreshIfDueWhenVisible);
+    };
+  }, [accessToken, refreshAccessTokenEarly]);
 
   useEffect(() => {
     if (!isProdEnv() && hasInitializedRef.current) {
@@ -131,7 +197,6 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
         setAccessToken,
         isLoading,
         logout,
-        handleAuthError,
         triggerDiscordOAuth,
       }}
     >

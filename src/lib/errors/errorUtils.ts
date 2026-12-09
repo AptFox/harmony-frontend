@@ -14,8 +14,8 @@ const errorCodeToMsgMap = new Map<ErrorCode, string>([
 
 const RANDOM_SUBTITLES = [
   "People don't think it be like it is, but it do.",
-  'It be like that someimes',
-  'It really do be like that someimes.',
+  'It be like that sometimes',
+  'It really do be like that sometimes.',
   'WHAT DID YOU DO???',
   'Honestly, it might be easier to ban you.',
   "I'm not sure why, but it feels right to blame you.",

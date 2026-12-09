@@ -1,12 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen, fireEvent } from '@testing-library/react';
-import DashboardHandler from './DashboardHandler';
-import { useAuth, useSchedule, useUser } from '@/contexts';
+import AppShellHandler from './AppShellHandler';
+import { useAuth, useOrganization, useSchedule, useUser } from '@/contexts';
 import { mocked } from 'jest-mock';
 import { usePlayer } from '@/hooks/usePlayer';
 
 beforeEach(() => {
   jest.clearAllMocks();
+  useOrganizationMock.mockReturnValue({
+    organizations: [],
+    selectedOrg: undefined,
+    selectOrg: jest.fn(),
+  });
 });
 
 jest.mock('@/contexts');
@@ -17,8 +22,9 @@ const useAuthMock = mocked(useAuth, { shallow: true });
 const useUserMock = mocked(useUser, { shallow: true });
 const useScheduleMock = mocked(useSchedule, { shallow: true });
 const usePlayerMock = mocked(usePlayer, { shallow: true });
+const useOrganizationMock = mocked(useOrganization, { shallow: true });
 
-describe('DashboardHandler', () => {
+describe('AppShellHandler', () => {
   describe('user is loading', () => {
     it('shows a loading message', () => {
       useUserMock.mockReturnValue({
@@ -37,13 +43,13 @@ describe('DashboardHandler', () => {
         teams: [],
       } as any);
 
-      render(<DashboardHandler />);
-      expect(screen.getByText(/Dashboard loading.../i)).toBeInTheDocument();
+      render(<AppShellHandler>page content</AppShellHandler>);
+      expect(screen.getByText(/Loading.../i)).toBeInTheDocument();
     });
   });
 
   describe('when user is loaded', () => {
-    it('shows user details', () => {
+    it('shows the nav bar menu and the page', () => {
       const testUser = {
         id: 'someId',
         displayName: 'someName',
@@ -73,13 +79,11 @@ describe('DashboardHandler', () => {
         teams: [],
       } as any);
 
-      render(<DashboardHandler />);
+      render(<AppShellHandler>page content</AppShellHandler>);
       expect(
-        screen.getByAltText(`${testUser.displayName}'s avatar`)
+        screen.getByRole('button', { name: 'Open menu' })
       ).toBeInTheDocument();
-      expect(
-        screen.getByText(testUser.displayName, { exact: true })
-      ).toBeInTheDocument();
+      expect(screen.getByText('page content')).toBeInTheDocument();
     });
   });
   describe('when an error occurs while loading the user', () => {
@@ -102,7 +106,7 @@ describe('DashboardHandler', () => {
         teams: [],
       } as any);
 
-      render(<DashboardHandler />);
+      render(<AppShellHandler>page content</AppShellHandler>);
       expect(screen.getByText('Error loading user data')).toBeInTheDocument();
       // TODO: figure out how to test the toast error message as well likely by mocking useToast
     });
@@ -132,7 +136,8 @@ describe('DashboardHandler', () => {
         teams: [],
       } as any);
 
-      render(<DashboardHandler />);
+      render(<AppShellHandler>page content</AppShellHandler>);
+      fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
       fireEvent.click(screen.getByText(/Logout/, { exact: true }));
       expect(logoutFn).toHaveBeenCalled();
     });

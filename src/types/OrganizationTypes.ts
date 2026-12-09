@@ -40,6 +40,12 @@ export type Player = {
   eligibleThrough: string | undefined;
 };
 
+export type OrganizationContextType = {
+  organizations: Organization[];
+  selectedOrg: Organization | undefined;
+  selectOrg: (orgId: string) => void;
+};
+
 export type OrgProps = {
   orgId: string | undefined;
   orgTimeZoneId: string | undefined;
@@ -53,6 +59,18 @@ export type PlayerContextType = {
 
 export type OrgContextType = {
   orgs: Organization[] | undefined;
+  isLoading: boolean;
+  isError: Error | undefined;
+};
+
+export type PlayerEligibility = {
+  playerId: string;
+  playerName: string;
+  eligibleThrough: string | undefined;
+};
+
+export type TeamEligibilityContextType = {
+  teamEligibility: PlayerEligibility[] | undefined;
   isLoading: boolean;
   isError: Error | undefined;
 };
