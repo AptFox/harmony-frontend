@@ -19,12 +19,8 @@ import {
   sortedDaysOfWeek,
 } from '@/lib/availabilityUtils';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
-import {
-  Popover,
-  PopoverArrow,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverTrigger } from '@/components/ui/popover';
+import DashboardPopoverContent from '@/components/dashboard/dashboardPopoverContent';
 import { Badge } from '@/components/ui/badge';
 import { Team } from '@/types/OrganizationTypes';
 import { CalendarX2, UserX } from 'lucide-react';
@@ -172,12 +168,8 @@ export default function TeamScheduleTable({
             {playerHourStatus.availablePlayers.size}
           </span>
         </PopoverTrigger>
-        <PopoverContent
-          className="w-fit border-2 border-primary-foreground bg-secondary shadow-[0_0_24px_8px_rgb(0_0_0/0.85)]"
-          align="center"
-        >
-          <PopoverArrow className="fill-primary-foreground" />
-          <div className="flex flex-col text-center text-sm text-shadow-subtle">
+        <DashboardPopoverContent className="w-fit" align="center">
+          <div className="flex flex-col text-center text-sm">
             <p>
               {hourOfDayStr}, {formatPopoverDate(dayOfWeekToDatesMap.get(day))}
             </p>
@@ -196,7 +188,7 @@ export default function TeamScheduleTable({
               )}
             </div>
           </div>
-        </PopoverContent>
+        </DashboardPopoverContent>
       </Popover>
     );
   };
