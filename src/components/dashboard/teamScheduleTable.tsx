@@ -2,7 +2,7 @@
 
 import { Table, TableRow, TableBody, TableCell } from '@/components/ui/table';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
-import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
+import FloatingIconCaption from '@/components/dashboard/floatingIconCaption';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
@@ -23,7 +23,7 @@ import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import DashboardPopoverContent from '@/components/dashboard/dashboardPopoverContent';
 import { Badge } from '@/components/ui/badge';
 import { Team } from '@/types/OrganizationTypes';
-import { CalendarX2, UserX } from 'lucide-react';
+import { CalendarX2, User, UserX } from 'lucide-react';
 import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
 import { scrollCellToCenterOfTable } from '@/lib/utils';
@@ -139,15 +139,12 @@ export default function TeamScheduleTable({
     ];
   };
 
-  const formatPopoverDate = (
-    zdt: Temporal.ZonedDateTime | undefined
+  const formatPopoverDatePart = (
+    zdt: Temporal.ZonedDateTime | undefined,
+    options: Intl.DateTimeFormatOptions
   ): string => {
     const dateToUse = zdt ? new Date(zdt.epochMilliseconds) : zdt;
-    const formatter = new Intl.DateTimeFormat(getCurrentUserLocale(), {
-      month: 'short',
-      day: '2-digit',
-      weekday: 'short',
-    });
+    const formatter = new Intl.DateTimeFormat(getCurrentUserLocale(), options);
 
     return formatter.format(dateToUse);
   };
@@ -161,6 +158,13 @@ export default function TeamScheduleTable({
     hourOfDayStr: string;
     day: string;
   }) => {
+    const slotDate = dayOfWeekToDatesMap.get(day);
+    const weekday = formatPopoverDatePart(slotDate, { weekday: 'short' });
+    const monthAndDay = formatPopoverDatePart(slotDate, {
+      month: 'short',
+      day: '2-digit',
+    });
+
     return (
       <Popover>
         <PopoverTrigger className="flex w-full h-full justify-center items-center text-sm text-white font-bold font-mono">
@@ -171,8 +175,9 @@ export default function TeamScheduleTable({
         <DashboardPopoverContent className="w-fit" align="center">
           <div className="flex flex-col text-center text-sm">
             <p>
-              {hourOfDayStr}, {formatPopoverDate(dayOfWeekToDatesMap.get(day))}
+              {weekday} {hourOfDayStr}
             </p>
+            <p>{monthAndDay}</p>
             <div>Available:</div>
             <div className="grid gap-1 grid-cols-1">
               {Array.from(playerHourStatus.availablePlayers.entries()).map(
@@ -199,9 +204,8 @@ export default function TeamScheduleTable({
   );
   const noSchedulesSubmittedForTeam =
     !noPlayersOnTeam && scheduleSlots?.length == 0;
-  const playerRoster = playerSchedules
-    ?.map((sched) => sched.playerName)
-    .join(', ');
+  const playerNames = playerSchedules?.map((sched) => sched.playerName) ?? [];
+  const playerRoster = playerNames.join(', ');
   const emptyErrorTitle = noSchedulesSubmittedForTeam
     ? 'No schedules found'
     : 'No players found';
@@ -218,7 +222,19 @@ export default function TeamScheduleTable({
     <div className="@container relative flex flex-auto max-h-full">
       <Table>
         {playerRoster && !noSchedulesSubmittedForTeam && (
-          <FloatingTableCaption>Roster: {playerRoster}</FloatingTableCaption>
+          <FloatingIconCaption
+            label="Team roster"
+            icon={User}
+            iconText="Roster"
+          >
+            <div className="flex flex-wrap justify-center gap-1">
+              {playerNames.map((playerName) => (
+                <Badge key={playerName}>
+                  <span className="max-w-40 truncate">{playerName}</span>
+                </Badge>
+              ))}
+            </div>
+          </FloatingIconCaption>
         )}
         <ScheduleTableHeader
           currentDayOfWeek={currentDayOfWeek}

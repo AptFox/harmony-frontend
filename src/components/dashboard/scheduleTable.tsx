@@ -2,7 +2,7 @@
 
 import { Table } from '@/components/ui/table';
 import DashboardCard from '@/components/dashboard/dashboardCard';
-import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
+import FloatingIconCaption from '@/components/dashboard/floatingIconCaption';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
 import ScheduleTableBody from '@/components/dashboard/scheduleTableBody';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
@@ -88,9 +88,9 @@ export default function ScheduleTable() {
     >
       <Table className="relative">
         {formattedTimeZone && !hasNoSchedule && (
-          <FloatingTableCaption>
+          <FloatingIconCaption label="Schedule legend">
             TO = Time Off, TZ: {formattedTimeZone}
-          </FloatingTableCaption>
+          </FloatingIconCaption>
         )}
         <ScheduleTableHeader
           currentDayOfWeek={currentDayOfWeek}
