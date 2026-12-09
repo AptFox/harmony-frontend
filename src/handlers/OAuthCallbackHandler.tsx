@@ -3,23 +3,20 @@
 import { useEffect } from 'react';
 import { useAuth } from '@/contexts';
 import { useRouter } from 'next/navigation';
-import { Spinner } from '@/components/ui/spinner';
+import PageLoadingCard from '@/components/branding/pageLoadingCard';
 
 export default function OAuthCallbackHandler() {
   const router = useRouter();
   const { accessToken } = useAuth();
 
   useEffect(() => {
-    if (accessToken) router.replace('/dashboard');
+    if (accessToken) router.replace('/my-schedule');
   }, [accessToken, router]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center">
       <div className="flex flex-row justify-center">
-        <div className="flex flex-row justify-center bg-secondary rounded-lg p-8 border">
-          <span className="text-xl font-bold">Logging you in...</span>
-          <Spinner className="ml-4 size-8 stroke-primary" />
-        </div>
+        <PageLoadingCard message="Logging you in..." />
       </div>
     </div>
   );

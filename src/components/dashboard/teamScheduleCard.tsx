@@ -20,8 +20,8 @@ export default function TeamScheduleCard(props: OrgProps) {
   const [selectedTimeZoneId, setSelectedTimeZoneId] = useState(
     getCurrentTimeZoneId()
   );
-  const [filteredPlayers, setFilteredPlayers] = useState(
-    teamSchedule?.playerSchedules.map((schedule) => schedule.playerName)
+  const [filteredPlayers, setFilteredPlayers] = useState<string[] | undefined>(
+    []
   );
   const timeZones: TimeZone[] = getTimeZones(orgTimeZoneId);
   const playerSchedules = teamSchedule?.playerSchedules;
@@ -54,6 +54,7 @@ export default function TeamScheduleCard(props: OrgProps) {
         secondElement={timeZoneSelect}
         parentClassName="flex-auto"
         isLoading={isLoading}
+        expandable
       >
         <TeamScheduleTable
           team={player?.team}

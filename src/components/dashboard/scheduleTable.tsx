@@ -2,7 +2,7 @@
 
 import { Table } from '@/components/ui/table';
 import DashboardCard from '@/components/dashboard/dashboardCard';
-import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
+import FloatingIconCaption from '@/components/dashboard/floatingIconCaption';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
 import ScheduleTableBody from '@/components/dashboard/scheduleTableBody';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
@@ -65,9 +65,10 @@ export default function ScheduleTable() {
   const dialogContent = (setDialogOpen: Dispatch<SetStateAction<boolean>>) =>
     ScheduleTableDialog({ hoursInDay, setDialogOpen });
 
+  const hasNoSchedule =
+    scheduleSlots !== undefined && scheduleSlots.length === 0;
   const renderScheduleErrorMessage =
-    (scheduleSlots && scheduleSlots.length === 0) ||
-    !submittedScheduleMatchesCurrentTimeZone;
+    hasNoSchedule || !submittedScheduleMatchesCurrentTimeZone;
   const scheduleErrorTitle = submittedScheduleMatchesCurrentTimeZone
     ? 'No Schedule set'
     : `Submitted schedule does not match current time zone (${formattedTimeZone})`;
@@ -83,12 +84,13 @@ export default function ScheduleTable() {
       parentClassName="flex-auto basis-xs"
       childrenClassName="@container"
       isLoading={isLoading}
+      expandable
     >
       <Table className="relative">
-        {formattedTimeZone && (
-          <FloatingTableCaption>
+        {formattedTimeZone && !hasNoSchedule && (
+          <FloatingIconCaption label="Schedule legend">
             TO = Time Off, TZ: {formattedTimeZone}
-          </FloatingTableCaption>
+          </FloatingIconCaption>
         )}
         <ScheduleTableHeader
           currentDayOfWeek={currentDayOfWeek}

@@ -18,7 +18,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { MessageSquareDashed } from 'lucide-react';
+import { Circle, CircleCheckBig, MessageSquareDashed } from 'lucide-react';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
 import { useSchedule, useUser } from '@/contexts';
@@ -204,7 +204,7 @@ export function TimeOffTableDialog({
       day: '2-digit',
     };
     return (
-      <div className="text-center font-mono text-muted-foreground text-xs">
+      <div className="text-center font-mono text-primary text-shadow-contrast text-xs">
         {selectedDate
           ? `Selected date: ${formatDateToCurrentLocale(selectedDate, undefined, formatOptions)}`
           : 'Pick a date'}
@@ -222,7 +222,7 @@ export function TimeOffTableDialog({
   ];
 
   return (
-    <DialogContent className="max-h-[100dvh] overflow-y-auto lg:max-h-fit lg:w-fit bg-secondary">
+    <DialogContent className="max-h-[100dvh] max-w-115 overflow-y-auto lg:max-h-fit lg:w-fit bg-secondary">
       <DialogHeader>
         <DialogTitle>Add Time Off (TO)</DialogTitle>
       </DialogHeader>
@@ -275,6 +275,7 @@ export function TimeOffTableDialog({
                 onClick={toggleAllDay}
                 className="h-10 flex-1 text-sm"
               >
+                {isAllDay ? <CircleCheckBig /> : <Circle />}
                 All day
               </PresetButton>
             </div>
@@ -284,7 +285,7 @@ export function TimeOffTableDialog({
               ref={commentRef}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder="What's this time off for?"
+              placeholder="Note - only you can see"
               id="comment"
             />
           )}

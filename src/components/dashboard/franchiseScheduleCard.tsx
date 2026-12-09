@@ -51,9 +51,7 @@ export default function FranchiseScheduleCard({
     selectedTeamSchedule?.playerSchedules.map((schedule) => schedule.playerName)
   );
 
-  const cardTitle = selectedTeam
-    ? `${selectedTeam.franchise.name}`
-    : 'Franchise Schedule';
+  const cardTitle = selectedTeam ? selectedTeam.name : 'Franchise Schedule';
 
   useEffect(() => {
     if (franchiseTeams && franchiseTeams.length > 0 && !selectedTeam) {
@@ -94,6 +92,7 @@ export default function FranchiseScheduleCard({
         firstElement={playerFilterPopover}
         secondElement={timeZoneSelect}
         parentClassName="flex-auto"
+        expandable
       >
         <Tabs
           className="flex flex-col flex-auto w-full"

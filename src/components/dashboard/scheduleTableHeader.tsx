@@ -10,13 +10,17 @@ const dateVisibilityClasses = {
   md: { dayNumberOnly: '@md:hidden', fullDate: 'hidden @md:inline' },
 };
 
+/** Height of a schedule header row (a two-line day cell plus today's borders); other table headers reuse it to match. */
+export const headerRowHeightClassName = 'h-[46px]';
+
 const headerCellClassName =
   'px-0 h-6 text-center text-primary-foreground font-semibold font-mono';
 
 /**
  * Sticky day-of-week header shared by the schedule tables. Narrow containers
  * show only the day number so columns don't crowd; from the `fullDatesFrom`
- * container size up, the full date is shown.
+ * container size up, the full date is shown. Day cells keep a two-line height,
+ * so with `showDates` off the day name is vertically centered.
  */
 export default function ScheduleTableHeader({
   currentDayOfWeek,
@@ -35,7 +39,7 @@ export default function ScheduleTableHeader({
 
   return (
     <TableHeader className="sticky top-0 z-10 bg-secondary shadow-lg/30">
-      <TableRow className="h-6">
+      <TableRow className={headerRowHeightClassName}>
         {showHourColumn && (
           <TableHead
             className={`w-px whitespace-nowrap ${headerCellClassName}`}
@@ -46,11 +50,11 @@ export default function ScheduleTableHeader({
         {sortedDaysOfWeek.map((day) => (
           <TableHead key={day} className={headerCellClassName}>
             <div
-              className={`flex-col ${currentDayOfWeek === day ? 'border-y-3 border-primary bg-primary/45' : ''}`}
+              className={`box-content flex h-10 flex-col justify-center ${currentDayOfWeek === day ? 'border-y-3 border-primary bg-primary/45' : ''}`}
             >
               {showDates && (
                 <div>
-                  <span className="text-xs text-muted-foreground font-extralight text-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)]">
+                  <span className="text-xs text-muted-foreground font-extralight text-shadow-subtle">
                     <span className={dayNumberOnly}>
                       {formatDateToCurrentLocale(
                         dayOfWeekToDatesMap.get(day),

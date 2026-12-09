@@ -1,6 +1,8 @@
 User-agent: *
 
 Disallow: /dashboard
+Disallow: /my-schedule
+Disallow: /team
 Disallow: /login
 Disallow: /auth
 Disallow: /oauth2

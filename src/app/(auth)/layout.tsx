@@ -1,6 +1,7 @@
 'use client';
 import {
   AuthContextProvider,
+  OrganizationContextProvider,
   ScheduleContextProvider,
   UserContextProvider,
 } from '@/contexts';
@@ -13,7 +14,9 @@ export default function AuthLayout({
   return (
     <AuthContextProvider>
       <UserContextProvider>
-        <ScheduleContextProvider>{children}</ScheduleContextProvider>
+        <OrganizationContextProvider>
+          <ScheduleContextProvider>{children}</ScheduleContextProvider>
+        </OrganizationContextProvider>
       </UserContextProvider>
     </AuthContextProvider>
   );

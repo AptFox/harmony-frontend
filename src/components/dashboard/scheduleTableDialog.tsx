@@ -250,7 +250,7 @@ export function ScheduleTableDialog({
   }
 
   return (
-    <DialogContent className="flex h-[100dvh] max-h-[100dvh] max-w-sm flex-col overflow-y-auto bg-secondary sm:grid sm:h-auto sm:max-w-md">
+    <DialogContent className="flex h-[100dvh] max-h-[100dvh] max-w-sm flex-col overflow-y-auto bg-secondary sm:grid sm:h-auto sm:max-w-115">
       <DialogHeader>
         <DialogTitle>Update schedule</DialogTitle>
       </DialogHeader>
@@ -260,6 +260,7 @@ export function ScheduleTableDialog({
             <Button
               variant="ghost"
               size="sm"
+              className="text-primary text-shadow-contrast"
               onClick={clearSchedule}
               disabled={
                 isSendingToApi ||
