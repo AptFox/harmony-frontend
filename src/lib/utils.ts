@@ -111,9 +111,10 @@ export function logError(
   }
 }
 
-export function sendErrorToSentry(error: unknown): void {
-  if (!isProdEnv()) return;
-  if (isForbiddenError(error)) return;
+/** Reports the error to Sentry in production and returns its event ID, or undefined when it isn't reported. */
+export function sendErrorToSentry(error: unknown): string | undefined {
+  if (!isProdEnv()) return undefined;
+  if (isForbiddenError(error)) return undefined;
 
-  captureException(error);
+  return captureException(error);
 }

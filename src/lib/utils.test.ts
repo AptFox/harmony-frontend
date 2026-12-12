@@ -1,5 +1,6 @@
 import { AxiosError, HttpStatusCode } from 'axios';
 import { captureException } from '@sentry/nextjs';
+import { mocked } from 'jest-mock';
 import {
   cn,
   isAxiosError,
@@ -282,6 +283,17 @@ describe('utils', () => {
       const error = new Error('fail');
       sendErrorToSentry(error);
       expect(captureException).toHaveBeenCalledWith(error);
+    });
+    it('returns the Sentry event ID when the error is reported', () => {
+      updateNodeEnv('production');
+      mocked(captureException).mockReturnValueOnce('event-123');
+
+      expect(sendErrorToSentry(new Error('fail'))).toBe('event-123');
+    });
+    it('returns undefined when the error is not reported', () => {
+      updateNodeEnv('development');
+
+      expect(sendErrorToSentry(new Error('fail'))).toBeUndefined();
     });
   });
 });

@@ -9,6 +9,7 @@ import {
 } from '@/lib/errors/errorUtils';
 import { Skeleton } from '@/components/ui/skeleton';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
+import ReportIssueButton from '@/components/errors/reportIssueButton';
 
 function ErrorContent() {
   const searchParams = useSearchParams();
@@ -28,6 +29,13 @@ function ErrorContent() {
       <p className="text-center text-muted-foreground">{subtitle}</p>
     </>
   );
+}
+
+/** Report button pre-filled with the status code from the URL. */
+function ReportIssueForStatusCode() {
+  const searchParams = useSearchParams();
+  const errorCode = searchParams.get('statusCode') || undefined;
+  return <ReportIssueButton errorCode={errorCode} />;
 }
 
 function ErrorSkeleton() {
@@ -53,8 +61,11 @@ export default function ErrorHandler() {
         <Suspense fallback={<ErrorSkeleton />}>
           <ErrorContent />
         </Suspense>
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
           <Button onClick={redirectToHomePage}>Go Home</Button>
+          <Suspense fallback={<ReportIssueButton />}>
+            <ReportIssueForStatusCode />
+          </Suspense>
         </div>
       </div>
     </main>
