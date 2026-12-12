@@ -23,6 +23,7 @@ import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import DashboardPopoverContent from '@/components/dashboard/dashboardPopoverContent';
 import SlotPopoverHeader from '@/components/dashboard/slotPopoverHeader';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { Team } from '@/types/OrganizationTypes';
 import { CalendarX2, User, UserX } from 'lucide-react';
 import { parseScheduleSlots } from '@/lib/availabilityService';
@@ -173,13 +174,14 @@ export default function TeamScheduleTable({
             {playerHourStatus.availablePlayers.size}
           </span>
         </PopoverTrigger>
-        <DashboardPopoverContent className="w-fit p-0" align="center">
+        <DashboardPopoverContent className="w-fit max-w-64 p-0" align="center">
           <SlotPopoverHeader
             weekday={weekday}
             time={hourOfDayStr}
             date={monthAndDay}
           />
-          <div className="flex flex-col items-center gap-1 px-3 py-2">
+          <Separator className="mx-2 w-auto" />
+          <div className="flex flex-wrap justify-center gap-1 px-3 py-2">
             {Array.from(playerHourStatus.availablePlayers.keys()).map(
               (player) => (
                 <Badge

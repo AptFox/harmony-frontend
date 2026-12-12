@@ -9,7 +9,7 @@ export default function SlotPopoverHeader({
   date: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-1 border-b border-primary-foreground/30 px-3 py-2">
+    <div className="flex flex-col items-center gap-1 px-3 py-2">
       <div className="flex items-center gap-1.5 font-mono text-xs font-semibold">
         <span>{weekday}</span>
         <span className="h-3 w-px bg-primary-foreground/50" />
