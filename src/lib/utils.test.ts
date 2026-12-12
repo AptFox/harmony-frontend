@@ -15,7 +15,7 @@ import {
   logWarn,
   logError,
   sendErrorToSentry,
-  scrollCellToCenterOfTable,
+  scrollTableToBottom,
 } from './utils';
 import {
   ApiRateLimitError,
@@ -45,52 +45,42 @@ describe('utils', () => {
     });
   });
 
-  describe('scrollCellToCenterOfTable', () => {
-    const stubRect = (element: Element, top: number, height: number) => {
-      jest
-        .spyOn(element, 'getBoundingClientRect')
-        .mockReturnValue({ top, height } as DOMRect);
-    };
-
-    const buildTable = () => {
+  describe('scrollTableToBottom', () => {
+    const buildTable = (scrollHeight: number) => {
       const scrollContainer = document.createElement('div');
+      Object.defineProperty(scrollContainer, 'scrollHeight', {
+        value: scrollHeight,
+      });
       const table = document.createElement('table');
-      const row = table.insertRow();
-      const cell = row.insertCell();
       scrollContainer.appendChild(table);
-      return { scrollContainer, cell };
+      return { scrollContainer, table };
     };
 
-    it('scrolls the container so the cell is vertically centered', () => {
-      const { scrollContainer, cell } = buildTable();
-      scrollContainer.scrollTop = 50;
-      stubRect(scrollContainer, 100, 400);
-      stubRect(cell, 700, 20);
+    it('scrolls the container to the bottom', () => {
+      const { scrollContainer, table } = buildTable(900);
 
-      scrollCellToCenterOfTable(cell);
+      scrollTableToBottom(table);
 
-      expect(scrollContainer.scrollTop).toBe(50 + 600 - 190);
+      expect(scrollContainer.scrollTop).toBe(900);
     });
 
     it('does not scroll the window', () => {
-      const { scrollContainer, cell } = buildTable();
+      const { table } = buildTable(900);
       const scrollIntoView = jest.fn();
-      cell.scrollIntoView = scrollIntoView;
-      stubRect(scrollContainer, 0, 400);
-      stubRect(cell, 500, 20);
+      table.scrollIntoView = scrollIntoView;
 
-      scrollCellToCenterOfTable(cell);
+      scrollTableToBottom(table);
 
       expect(scrollIntoView).not.toHaveBeenCalled();
     });
 
-    it('does nothing for a null cell', () => {
-      expect(() => scrollCellToCenterOfTable(null)).not.toThrow();
+    it('does nothing for a null table', () => {
+      expect(() => scrollTableToBottom(null)).not.toThrow();
     });
 
-    it('does nothing for a cell outside a table', () => {
-      const cell = document.createElement('td');
-      expect(() => scrollCellToCenterOfTable(cell)).not.toThrow();
+    it('does nothing for a table without a container', () => {
+      const table = document.createElement('table');
+      expect(() => scrollTableToBottom(table)).not.toThrow();
     });
   });
 

@@ -19,17 +19,13 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Scrolls the table's own scroll container so `cell` is vertically centered,
- * without scrolling the window (unlike `scrollIntoView`).
+ * Scrolls the table's own scroll container to the bottom, without scrolling the window.
+ * Pass it directly as a table's `ref` so it only runs when the table mounts.
  */
-export function scrollCellToCenterOfTable(cell: HTMLTableCellElement | null) {
-  const scrollContainer = cell?.closest('table')?.parentElement;
-  if (!cell || !scrollContainer) return;
-  const cellRect = cell.getBoundingClientRect();
-  const containerRect = scrollContainer.getBoundingClientRect();
-  const cellOffsetFromContainerTop = cellRect.top - containerRect.top;
-  const centeringOffset = (containerRect.height - cellRect.height) / 2;
-  scrollContainer.scrollTop += cellOffsetFromContainerTop - centeringOffset;
+export function scrollTableToBottom(table: HTMLTableElement | null) {
+  const scrollContainer = table?.parentElement;
+  if (!scrollContainer) return;
+  scrollContainer.scrollTop = scrollContainer.scrollHeight;
 }
 
 export function isAxiosError(error: unknown): error is AxiosError {
