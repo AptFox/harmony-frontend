@@ -4,9 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts';
 import { useEffect } from 'react';
 import LoginButton from '@/components/auth/LoginButton';
-import HarmonyMascot from '@/components/branding/harmonyMascot';
-import HarmonyHeader from '@/components/branding/harmonyHeader';
-import HarmonySubHeader from '@/components/branding/harmonySubHeader';
+import MascotCard from '@/components/branding/mascotCard';
 
 export default function LoginHandler() {
   const router = useRouter();
@@ -20,14 +18,9 @@ export default function LoginHandler() {
 
   return (
     <main className="flex flex-col items-center justify-center h-[60vh]">
-      <div className="flex flex-col items-center rounded-lg bg-secondary w-sm p-8 border">
-        <HarmonyMascot />
-        <HarmonyHeader />
-        <HarmonySubHeader />
-        <div className="mt-4 flex items-center">
-          <LoginButton onClickFn={triggerDiscordOAuth} isLoading={isLoading} />
-        </div>
-      </div>
+      <MascotCard>
+        <LoginButton onClickFn={triggerDiscordOAuth} isLoading={isLoading} />
+      </MascotCard>
     </main>
   );
 }
