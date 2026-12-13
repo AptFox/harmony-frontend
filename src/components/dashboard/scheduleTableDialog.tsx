@@ -36,6 +36,7 @@ import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
 import ScheduleTableBody from '@/components/dashboard/scheduleTableBody';
 import FloatingTableCaption from '@/components/dashboard/floatingTableCaption';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
+import { scrollTableToBottom } from '@/lib/utils';
 const DEFAULT_START_HOUR = 18;
 const DEFAULT_END_HOUR = 22;
 
@@ -93,24 +94,18 @@ export function ScheduleTableDialog({
       ),
     [currentTimeZone]
   );
-  const schedulePreview = useMemo(() => {
-    let firstAvailableSlotCoordinate: string | undefined;
-    const rememberFirstAvailableSlot = (coordinate: string) => {
-      if (firstAvailableSlotCoordinate === undefined) {
-        firstAvailableSlotCoordinate = coordinate;
-      }
-    };
-    const availabilityMap = getAvailability(
-      currentTimeZone,
-      hoursInDay,
-      updatedScheduleSlots,
-      undefined,
-      true,
-      dayOfWeekToDatesMap,
-      rememberFirstAvailableSlot
-    );
-    return { availabilityMap, firstAvailableSlotCoordinate };
-  }, [currentTimeZone, hoursInDay, updatedScheduleSlots, dayOfWeekToDatesMap]);
+  const previewAvailabilityMap = useMemo(
+    () =>
+      getAvailability(
+        currentTimeZone,
+        hoursInDay,
+        updatedScheduleSlots,
+        undefined,
+        true,
+        dayOfWeekToDatesMap
+      ),
+    [currentTimeZone, hoursInDay, updatedScheduleSlots, dayOfWeekToDatesMap]
+  );
 
   useEffect(() => {
     setUpdatedScheduleSlots(oldScheduleSlots);
@@ -254,13 +249,12 @@ export function ScheduleTableDialog({
       <DialogHeader>
         <DialogTitle>Update schedule</DialogTitle>
       </DialogHeader>
-      <div className="@container relative flex min-h-[120px] w-full flex-1 border-y-2 sm:h-[320px] sm:flex-none">
-        <Table>
+      <div className="@container relative flex min-h-[120px] w-full flex-1 border-y-1 sm:h-[320px] sm:flex-none">
+        <Table ref={scrollTableToBottom}>
           <FloatingTableCaption>
             <Button
               variant="ghost"
               size="sm"
-              className="text-primary text-shadow-contrast"
               onClick={clearSchedule}
               disabled={
                 isSendingToApi ||
@@ -279,12 +273,9 @@ export function ScheduleTableDialog({
             showDates={false}
           />
           <ScheduleTableBody
-            availabilityMap={schedulePreview.availabilityMap}
+            availabilityMap={previewAvailabilityMap}
             currentDayOfWeek={currentDayOfWeek}
             twelveHourClock={twelveHourClock}
-            firstAvailableSlotCoordinate={
-              schedulePreview.firstAvailableSlotCoordinate
-            }
           />
         </Table>
         {!isLoadingAvailability && updatedScheduleSlots.length === 0 && (
@@ -320,7 +311,7 @@ export function ScheduleTableDialog({
           </Button>
         </div>
       </div>
-      <Separator />
+      <Separator className="mx-5.5 w-auto" />
       <DialogFooter className="flex flex-row justify-end gap-2">
         <DialogClose asChild>
           <Button

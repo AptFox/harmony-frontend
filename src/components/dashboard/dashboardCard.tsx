@@ -83,7 +83,7 @@ export default function DashboardCard({
           {secondElement && secondElement()}
         </div>
       </div>
-      {showSeparator && <Separator />}
+      {showSeparator && <Separator className="mx-4 w-auto" />}
       <div
         className={cn(
           'relative flex h-96',

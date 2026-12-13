@@ -22,7 +22,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           error: 'bg-secondary',
           description: 'group-[.toast]:text-muted-foreground',
           actionButton:
-            'group-[.toast]:bg-primary group-[.toast]:text-primary-foreground',
+            'group-[.toast]:border group-[.toast]:border-primary group-[.toast]:bg-primary/50 group-[.toast]:text-primary-foreground',
           cancelButton:
             'group-[.toast]:bg-muted group-[.toast]:text-muted-foreground',
         },

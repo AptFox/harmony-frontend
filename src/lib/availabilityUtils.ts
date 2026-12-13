@@ -200,8 +200,7 @@ export function getAvailability(
   scheduleSlots: ScheduleSlotTimes[] | undefined,
   timeOffSlots: TimeOff[] | undefined,
   submittedScheduleMatchesCurrentTimeZone: boolean,
-  dayOfWeekToDatesMap: DayOfWeekToDatesMap,
-  setFirstAvailableSlot: (coordinate: string) => void
+  dayOfWeekToDatesMap: DayOfWeekToDatesMap
 ): AvailabilityMap {
   const map = createEmptyAvailability(hoursInDay);
   if (!scheduleSlots) return map;
@@ -223,8 +222,7 @@ export function getAvailability(
           dayOfWeekToDatesMap,
           slot,
           timeOffSlots,
-          hoursInDay,
-          setFirstAvailableSlot
+          hoursInDay
         );
       });
     });
@@ -283,7 +281,6 @@ export function setHourStatusInMap(
   slot: ParsedScheduleSlot,
   timeOffs: TimeOff[] | undefined,
   hoursInDay: HourOfDay[],
-  setFirstAvailableSlot: (coordinate: string) => void,
   isTeamScheduleTable: boolean = false,
   currentPlayerName: string | undefined = undefined
 ) {
@@ -312,7 +309,6 @@ export function setHourStatusInMap(
     hourStatus.isTimeOff = isTimeOff;
     hourStatus.isAvailable = !isTimeOff;
     if (currentPlayerName) hourStatus.availablePlayers.add(currentPlayerName);
-    setFirstAvailableSlot(`${dayOfWeek}-${hourOfDay.absHourStr}`);
     map.get(hourOfDay)?.set(dayOfWeek, hourStatus);
   });
 }

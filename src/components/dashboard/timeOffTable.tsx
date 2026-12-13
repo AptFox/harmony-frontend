@@ -113,7 +113,7 @@ function ExpandableComment({
         )}
         {deleteMode && (
           <Button size="icon" className="size-[35px]" onClick={onDelete}>
-            <X className="bg-primary" />
+            <X />
           </Button>
         )}
       </div>
@@ -155,7 +155,14 @@ export default function TimeOffTable() {
 
     return (
       <div>
-        {multiDay && <Badge className="rounded-sm">multi-day</Badge>}
+        {multiDay && (
+          <Badge
+            variant="outline"
+            className="rounded-sm border-primary/50 bg-primary/10 px-1.5"
+          >
+            multi-day
+          </Badge>
+        )}
         {extraString && (
           <div>
             <span className={`text-sm text-primary-foreground font-mono`}>

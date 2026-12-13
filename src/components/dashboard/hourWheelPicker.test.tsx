@@ -2,11 +2,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import HourWheelPicker, {
   getIndexForKey,
   getWheelIndexFromScroll,
+  ROW_HEIGHT_PX,
 } from './hourWheelPicker';
 import { createHoursInDayArray } from '@/lib/availabilityUtils';
 import { HourOfDay } from '@/types/ScheduleTypes';
 
-const ROW_HEIGHT_PX = 32;
 const SCROLL_SETTLE_MS = 100;
 const startHours = createHoursInDayArray().filter((hour) => hour.hour < 24);
 const formatTwelveHour = (hour: HourOfDay) => hour.twelveHourStr;

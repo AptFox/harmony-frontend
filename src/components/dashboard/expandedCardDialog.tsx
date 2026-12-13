@@ -42,7 +42,7 @@ export default function ExpandedCardDialog({
           </Button>
         </DialogTrigger>
       </div>
-      <DialogContent className="flex h-[70dvh] max-h-[70dvh] max-w-none flex-col gap-0 rounded-lg p-2 shadow-md">
+      <DialogContent className="flex h-[70svh] max-h-[70svh] max-w-none flex-col gap-0 rounded-lg p-2 shadow-md">
         <div className="flex h-10 box-content items-center p-2">
           <DialogTitle className="text-xl font-semibold leading-normal tracking-normal">
             {title}

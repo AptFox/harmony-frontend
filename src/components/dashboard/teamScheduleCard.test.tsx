@@ -9,8 +9,8 @@ jest.mock('@/hooks/usePlayer');
 jest.mock('@/hooks/useTeamSchedule');
 jest.mock('@/components/dashboard/teamScheduleTable', () => ({
   __esModule: true,
-  default: ({ filteredPlayers }: { filteredPlayers: string[] }) => (
-    <div>hidden players: {filteredPlayers.length}</div>
+  default: ({ selectedPlayers }: { selectedPlayers: string[] }) => (
+    <div>selected players: {selectedPlayers.length}</div>
   ),
 }));
 jest.mock('@/components/dashboard/timeZoneSelect', () => ({
@@ -29,7 +29,7 @@ function playerScheduleFor(playerName: string) {
 }
 
 describe('TeamScheduleCard', () => {
-  it('shows every player when the team schedule is already loaded on mount', () => {
+  it('starts with no players selected and no count on the filter button', () => {
     usePlayerMock.mockReturnValue({
       player: { team: { id: 'team-1', name: 'someTeam' } },
       isLoading: false,
@@ -46,7 +46,9 @@ describe('TeamScheduleCard', () => {
 
     render(<TeamScheduleCard orgId="org-1" orgTimeZoneId="America/New_York" />);
 
-    expect(screen.getByText('hidden players: 0')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '2' })).toBeInTheDocument();
+    expect(screen.getByText('selected players: 0')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Filter players' })
+    ).toHaveTextContent('');
   });
 });

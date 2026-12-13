@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   getErrorMessage,
@@ -10,6 +10,7 @@ import { logError, sendErrorToSentry } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import PageContainer from '@/components/layout/pageContainer';
+import ReportBugButton from '@/components/errors/reportBugButton';
 
 export default function GlobalError({
   error,
@@ -22,9 +23,10 @@ export default function GlobalError({
   const redirectToHomePage = () => {
     router.replace('/');
   };
+  const [sentryErrorId, setSentryErrorId] = useState<string | undefined>();
   useEffect(() => {
     logError(error, 'Frontend Crash');
-    sendErrorToSentry(error);
+    setSentryErrorId(sendErrorToSentry(error));
   }, [error]);
 
   const header = getErrorMessage('500');
@@ -37,13 +39,18 @@ export default function GlobalError({
           <HarmonyMascot />
           <h2 className="text-lg text-center font-bold text-wrap">{header}</h2>
           <p className="text-center text-muted-foreground">{subtitle}</p>
-          <div className="flex gap-2 mt-4">
+          <div className="flex flex-wrap justify-center gap-2 mt-4">
             <Button variant="default" onClick={() => reset()}>
               Try again
             </Button>
             <Button variant="outline" onClick={redirectToHomePage}>
               Go Home
             </Button>
+            <ReportBugButton
+              errorCode="500"
+              errorId={sentryErrorId}
+              errorMessage={`${error.name}: ${error.message}`}
+            />
           </div>
         </div>
       </div>

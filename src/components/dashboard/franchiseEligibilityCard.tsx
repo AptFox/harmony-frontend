@@ -55,7 +55,11 @@ export default function FranchiseEligibilityCard({
   return (
     orgId &&
     (isLoading || hasOtherFranchiseTeams) && (
-      <DashboardCard title="Franchise Eligibility" childrenClassName="h-auto">
+      <DashboardCard
+        title="Franchise Eligibility"
+        childrenClassName="h-auto"
+        showSeparator={false}
+      >
         <Tabs
           className="flex flex-col flex-auto w-full"
           value={shownTeamId ?? 'default'}
