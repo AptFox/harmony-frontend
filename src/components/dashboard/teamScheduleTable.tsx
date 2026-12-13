@@ -267,48 +267,44 @@ export default function TeamScheduleTable({
         />
         <TableBody>
           {availabilityMap &&
-            Array.from(
-              availabilityMap
-                .entries()
-                .map(([hourOfDay, mapOfPlayerHourStatus]) => {
-                  const hourOfDayStr = twelveHourClock
-                    ? hourOfDay.twelveHourStr
-                    : hourOfDay.absHourStr;
-                  return (
-                    <TableRow key={hourOfDay.absHourStr} className="border-0">
-                      <TableCell className="whitespace-nowrap text-xs text-center text-primary-foreground font-semibold font-mono border-b-1 bg-none">
-                        {hourOfDayStr}
-                      </TableCell>
-                      {Array.from(
-                        mapOfPlayerHourStatus
-                          .entries()
-                          .map(([day, playerHourStatus]) => {
-                            const slotCoordinate = `${day}-${hourOfDay.absHourStr}`;
-                            const isToday = day === currentDayOfWeek;
-                            const isShown = isSlotShown(playerHourStatus);
-                            return (
-                              <TableCell
-                                key={slotCoordinate}
-                                className={`text-center p-0.5 ${isShown ? `${getAvailabilityShade(countShownPlayers(playerHourStatus))} lg:hover:ring-2 lg:hover:ring-inset lg:hover:ring-primary-foreground transition-all` : isToday ? 'bg-primary/10' : 'border-b-1 bg-none'} ${isToday ? 'border-x border-primary' : ''}`}
-                              >
-                                {isShown ? (
-                                  teamScheduleSlotPopOver({
-                                    playerHourStatus,
-                                    hourOfDayStr,
-                                    day,
-                                  })
-                                ) : (
-                                  <span className="text-muted-foreground font-extralight">
-                                    {countShownPlayers(playerHourStatus)}
-                                  </span>
-                                )}
-                              </TableCell>
-                            );
-                          })
-                      )}
-                    </TableRow>
-                  );
-                })
+            Array.from(availabilityMap.entries()).map(
+              ([hourOfDay, mapOfPlayerHourStatus]) => {
+                const hourOfDayStr = twelveHourClock
+                  ? hourOfDay.twelveHourStr
+                  : hourOfDay.absHourStr;
+                return (
+                  <TableRow key={hourOfDay.absHourStr} className="border-0">
+                    <TableCell className="whitespace-nowrap text-xs text-center text-primary-foreground font-semibold font-mono border-b-1 bg-none">
+                      {hourOfDayStr}
+                    </TableCell>
+                    {Array.from(mapOfPlayerHourStatus.entries()).map(
+                      ([day, playerHourStatus]) => {
+                        const slotCoordinate = `${day}-${hourOfDay.absHourStr}`;
+                        const isToday = day === currentDayOfWeek;
+                        const isShown = isSlotShown(playerHourStatus);
+                        return (
+                          <TableCell
+                            key={slotCoordinate}
+                            className={`text-center p-0.5 ${isShown ? `${getAvailabilityShade(countShownPlayers(playerHourStatus))} lg:hover:ring-2 lg:hover:ring-inset lg:hover:ring-primary-foreground transition-all` : isToday ? 'bg-primary/10' : 'border-b-1 bg-none'} ${isToday ? 'border-x border-primary' : ''}`}
+                          >
+                            {isShown ? (
+                              teamScheduleSlotPopOver({
+                                playerHourStatus,
+                                hourOfDayStr,
+                                day,
+                              })
+                            ) : (
+                              <span className="text-muted-foreground font-extralight">
+                                {countShownPlayers(playerHourStatus)}
+                              </span>
+                            )}
+                          </TableCell>
+                        );
+                      }
+                    )}
+                  </TableRow>
+                );
+              }
             )}
         </TableBody>
       </Table>
