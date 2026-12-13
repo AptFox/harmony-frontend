@@ -1,6 +1,7 @@
 export const GITHUB_REPO_URL = 'https://github.com/AptFox/harmony-frontend';
 export const GITHUB_ISSUES_URL = `${GITHUB_REPO_URL}/issues`;
 export const BUG_REPORT_TEMPLATE = 'bug_report.yml';
+export const GITHUB_BUG_REPORT_URL = `${GITHUB_ISSUES_URL}/new?template=${BUG_REPORT_TEMPLATE}`;
 
 export const MAX_ERROR_MESSAGE_LENGTH = 100;
 

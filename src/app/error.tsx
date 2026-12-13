@@ -10,7 +10,7 @@ import { logError, sendErrorToSentry } from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import PageContainer from '@/components/layout/pageContainer';
-import ReportIssueButton from '@/components/errors/reportIssueButton';
+import ReportBugButton from '@/components/errors/reportBugButton';
 
 export default function GlobalError({
   error,
@@ -46,7 +46,7 @@ export default function GlobalError({
             <Button variant="outline" onClick={redirectToHomePage}>
               Go Home
             </Button>
-            <ReportIssueButton
+            <ReportBugButton
               errorCode="500"
               errorId={sentryErrorId}
               errorMessage={`${error.name}: ${error.message}`}

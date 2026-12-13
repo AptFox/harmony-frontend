@@ -2,10 +2,11 @@
 
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import ReportBugDialog from '@/components/errors/reportBugDialog';
 import { buildNewIssueUrl } from '@/lib/links';
 
-/** Outline button that opens a pre-filled GitHub bug report for the current page in a new tab. */
-export default function ReportIssueButton({
+/** Outline button that opens the bug report dialog with a report pre-filled for the current page and error. */
+export default function ReportBugButton({
   errorCode,
   errorId,
   errorMessage,
@@ -23,10 +24,9 @@ export default function ReportIssueButton({
   });
 
   return (
-    <Button variant="outline" asChild>
-      <a href={newIssueUrl} target="_blank" rel="noopener noreferrer">
-        Report issue
-      </a>
-    </Button>
+    <ReportBugDialog
+      trigger={<Button variant="outline">Report bug</Button>}
+      reportUrl={newIssueUrl}
+    />
   );
 }

@@ -29,6 +29,7 @@ import { appPages } from '@/components/navigation/appPages';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import HarmonyTagline from '@/components/branding/harmonyTagline';
 import HowToUseDialog from '@/components/navigation/howToUseDialog';
+import ReportBugDialog from '@/components/errors/reportBugDialog';
 
 /** Drawer link to a page that closes the drawer on click and is highlighted while that page is open. */
 function DrawerLink({
@@ -126,7 +127,11 @@ export default function NavDrawer() {
             Org data updates hourly
           </p>
           <Separator />
-          <HowToUseDialog />
+          <div className="flex flex-row items-center gap-1">
+            <HowToUseDialog />
+            <Separator orientation="vertical" className="h-6" />
+            <ReportBugDialog />
+          </div>
         </div>
       </SheetContent>
     </Sheet>
