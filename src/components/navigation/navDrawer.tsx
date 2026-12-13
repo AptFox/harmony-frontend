@@ -129,7 +129,7 @@ export default function NavDrawer() {
           <Separator />
           <div className="flex flex-row items-center gap-1">
             <HowToUseDialog />
-            <Separator orientation="vertical" className="h-6" />
+            <Separator orientation="vertical" className="h-8" />
             <ReportBugDialog />
           </div>
         </div>

@@ -200,13 +200,13 @@ export default function TeamScheduleTable({
             time={hourOfDayStr}
             date={monthAndDay}
           />
-          <Separator className="mx-2 w-auto" />
+          <Separator className="mx-5.5 w-auto" />
           <div className="flex flex-wrap justify-center gap-1 px-3 py-2">
             {mainPlayers.map(playerBadge)}
           </div>
           {backupPlayers.length > 0 && (
             <>
-              <Separator className="mx-2 w-auto" />
+              <Separator className="mx-5.5 w-auto" />
               <div className="flex flex-col items-center gap-1 px-3 py-2">
                 <p className="text-xs text-muted-foreground">Backup</p>
                 <div className="flex flex-wrap justify-center gap-1">

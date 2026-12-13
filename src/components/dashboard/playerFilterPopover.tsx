@@ -75,8 +75,8 @@ export default function PlayerFilterPopover({
               ))}
             </div>
           )}
-          <Separator className="mx-2 w-auto" />
-          <div className="flex gap-1 px-3 py-1">
+          <Separator className="mx-5.5 w-auto" />
+          <div className="flex items-center gap-1 px-3 py-1">
             <Button
               variant="ghost"
               size="sm"
@@ -86,6 +86,7 @@ export default function PlayerFilterPopover({
             >
               Select all
             </Button>
+            <Separator orientation="vertical" className="h-6" />
             <Button
               variant="ghost"
               size="sm"
@@ -98,7 +99,7 @@ export default function PlayerFilterPopover({
           </div>
           {playersWithEmptySchedule && playersWithEmptySchedule.length > 0 && (
             <>
-              <Separator className="mx-2 w-auto" />
+              <Separator className="mx-5.5 w-auto" />
               <p className="font-mono px-3 py-2">
                 <span className="text-sm text-muted-foreground">
                   No schedule set for:{' '}

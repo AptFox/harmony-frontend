@@ -249,7 +249,7 @@ export function ScheduleTableDialog({
       <DialogHeader>
         <DialogTitle>Update schedule</DialogTitle>
       </DialogHeader>
-      <div className="@container relative flex min-h-[120px] w-full flex-1 border-y-2 sm:h-[320px] sm:flex-none">
+      <div className="@container relative flex min-h-[120px] w-full flex-1 border-y-1 sm:h-[320px] sm:flex-none">
         <Table ref={scrollTableToBottom}>
           <FloatingTableCaption>
             <Button
@@ -311,7 +311,7 @@ export function ScheduleTableDialog({
           </Button>
         </div>
       </div>
-      <Separator />
+      <Separator className="mx-5.5 w-auto" />
       <DialogFooter className="flex flex-row justify-end gap-2">
         <DialogClose asChild>
           <Button
