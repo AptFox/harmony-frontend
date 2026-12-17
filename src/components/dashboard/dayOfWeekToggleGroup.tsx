@@ -65,7 +65,7 @@ export default function DayOfWeekToggleGroup({
             key={day}
             value={day}
             aria-label={DAY_NAMES[day]}
-            className="size-[35px] min-w-0 px-0 font-mono data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:border-primary"
+            className="size-[35px] min-w-0 px-0 font-mono data-[state=on]:bg-primary/50 data-[state=on]:text-primary-foreground data-[state=on]:border-primary"
           >
             {day.slice(0, 2)}
           </ToggleGroupItem>

@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import React, {
   Dispatch,
   ReactNode,
@@ -24,13 +24,46 @@ import { Spinner } from '@/components/ui/spinner';
 import { useSchedule, useUser } from '@/contexts';
 import { Calendar } from '@/components/ui/calendar';
 import { Textarea } from '@/components/ui/textarea';
-import { Matcher } from 'react-day-picker';
+import { getDefaultClassNames, Matcher } from 'react-day-picker';
+import { cn } from '@/lib/utils';
 import {
   createHoursInDayArray,
   getCurrentUserLocale,
 } from '@/lib/availabilityUtils';
 import HourRangePicker from '@/components/dashboard/hourRangePicker';
 import PresetButton from '@/components/dashboard/presetButton';
+
+const defaultCalendarClassNames = getDefaultClassNames();
+const calendarNavButtonClassName = cn(
+  buttonVariants({ variant: 'outline' }),
+  'size-9 select-none p-0 aria-disabled:opacity-50 [&_svg]:size-5'
+);
+const hideLineOnWeekWithOnlyHiddenDays =
+  '[&:not(:has(>:not([data-hidden])))]:border-transparent';
+const calendarClassNames = {
+  month_caption: cn(
+    'flex h-9 w-full items-center justify-center px-9',
+    defaultCalendarClassNames.month_caption
+  ),
+  button_previous: cn(
+    calendarNavButtonClassName,
+    defaultCalendarClassNames.button_previous
+  ),
+  button_next: cn(
+    calendarNavButtonClassName,
+    defaultCalendarClassNames.button_next
+  ),
+  weekdays: cn('flex border-b pb-1', defaultCalendarClassNames.weekdays),
+  week: cn(
+    'flex w-full border-b py-1',
+    hideLineOnWeekWithOnlyHiddenDays,
+    defaultCalendarClassNames.week
+  ),
+  day_button: cn(
+    'data-[selected-single=true]:border data-[selected-single=true]:font-medium data-[selected-single=true]:shadow data-[selected-single=true]:hover:bg-primary/40 data-[selected-single=true]:hover:text-primary-foreground',
+    defaultCalendarClassNames.day_button
+  ),
+};
 
 const DEFAULT_START_HOUR = 18;
 const DEFAULT_END_HOUR = 22;
@@ -204,7 +237,7 @@ export function TimeOffTableDialog({
       day: '2-digit',
     };
     return (
-      <div className="text-center font-mono text-primary text-shadow-contrast text-xs">
+      <div className="mt-2 text-center font-mono text-xs">
         {selectedDate
           ? `Selected date: ${formatDateToCurrentLocale(selectedDate, undefined, formatOptions)}`
           : 'Pick a date'}
@@ -231,6 +264,9 @@ export function TimeOffTableDialog({
           <div className="flex flex-row justify-center">
             <Calendar
               className="lg:h-xs lg:w-xs h-full w-full"
+              classNames={calendarClassNames}
+              showOutsideDays={false}
+              fixedWeeks
               disabled={disabledDaysMatcher}
               mode="single" // TODO: consider switching this to a range
               selected={selectedDate}
@@ -241,7 +277,6 @@ export function TimeOffTableDialog({
                   ninetyDaysFromToday.getMonth()
                 )
               }
-              captionLayout="dropdown-months"
               timeZone={currentTimeZone}
               onSelect={setSelectedDate}
               footer={getCalendarFooter()}

@@ -10,7 +10,8 @@ import { ScheduleTableDialog } from '@/components/dashboard/scheduleTableDialog'
 import { HourOfDay } from '@/types/ScheduleTypes';
 import { useSchedule, useUser } from '@/contexts';
 import { CalendarX2 } from 'lucide-react';
-import React, { Dispatch, SetStateAction, useRef, useState } from 'react';
+import React, { Dispatch, SetStateAction } from 'react';
+import { scrollTableToBottom } from '@/lib/utils';
 import {
   createHoursInDayArray,
   getCurrentTimeZoneId,
@@ -38,15 +39,6 @@ export default function ScheduleTable() {
       .length || 0;
   const submittedScheduleMatchesCurrentTimeZone =
     scheduleSlotsNotInCurrentTimeZone === 0;
-  const [firstAvailableSlotCoordinate, setFirstAvailableSlotCoordinate] =
-    useState<string | undefined>(undefined);
-  const hasFirstAvailableSlotBeenSetRef = useRef(false);
-  const setFirstAvailableSlot = (coordinate: string) => {
-    if (hasFirstAvailableSlotBeenSetRef.current) return;
-    if (firstAvailableSlotCoordinate !== undefined) return;
-    setFirstAvailableSlotCoordinate(coordinate);
-    hasFirstAvailableSlotBeenSetRef.current = true;
-  };
   const mondayOfCurrentWeek = getCurrentWeekStart(currentTimeZoneId);
   const dayOfWeekToDatesMap = getDayOfWeekToDatesMap(
     currentTimeZoneId,
@@ -58,8 +50,7 @@ export default function ScheduleTable() {
     scheduleSlots,
     timeOffSlots,
     submittedScheduleMatchesCurrentTimeZone,
-    dayOfWeekToDatesMap,
-    setFirstAvailableSlot
+    dayOfWeekToDatesMap
   );
 
   const dialogContent = (setDialogOpen: Dispatch<SetStateAction<boolean>>) =>
@@ -86,7 +77,7 @@ export default function ScheduleTable() {
       isLoading={isLoading}
       expandable
     >
-      <Table className="relative">
+      <Table className="relative" ref={scrollTableToBottom}>
         {formattedTimeZone && !hasNoSchedule && (
           <FloatingIconCaption label="Schedule legend">
             TO = Time Off, TZ: {formattedTimeZone}
@@ -101,7 +92,6 @@ export default function ScheduleTable() {
           availabilityMap={availabilityMap}
           currentDayOfWeek={currentDayOfWeek}
           twelveHourClock={twelveHourClock}
-          firstAvailableSlotCoordinate={firstAvailableSlotCoordinate}
         />
       </Table>
       {renderScheduleErrorMessage && (

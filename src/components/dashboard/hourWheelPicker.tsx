@@ -4,7 +4,7 @@ import { KeyboardEvent, useEffect, useId, useRef } from 'react';
 import { HourOfDay } from '@/types/ScheduleTypes';
 import { cn } from '@/lib/utils';
 
-const ROW_HEIGHT_PX = 32;
+export const ROW_HEIGHT_PX = 28;
 const VISIBLE_ROWS = 3;
 const SPACER_ROWS = Math.floor(VISIBLE_ROWS / 2);
 const PAGE_SIZE = 4;
@@ -145,7 +145,7 @@ export default function HourWheelPicker({
       )}
     >
       <div
-        className="pointer-events-none absolute inset-x-1 rounded-sm border-y border-primary/50 bg-primary/15"
+        className="pointer-events-none absolute inset-x-1 rounded-md border border-primary bg-primary/50 shadow"
         style={{ top: SPACER_ROWS * ROW_HEIGHT_PX, height: ROW_HEIGHT_PX }}
       />
       <div

@@ -60,7 +60,7 @@ export default function HowToUseDialog() {
       <DialogTrigger asChild>
         <Button
           variant="ghost"
-          className="h-10 w-full justify-start border border-transparent text-xl font-semibold [&_svg]:size-5"
+          className="h-10 flex-1 border border-transparent text-lg font-semibold [&_svg]:size-5"
         >
           <CircleHelp />
           How to use

@@ -14,10 +14,8 @@ export default function OAuthCallbackHandler() {
   }, [accessToken, router]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] p-6 text-center">
-      <div className="flex flex-row justify-center">
-        <PageLoadingCard message="Logging you in..." />
-      </div>
-    </div>
+    <main className="flex flex-col items-center justify-center h-[60vh]">
+      <PageLoadingCard message="Logging you in..." />
+    </main>
   );
 }

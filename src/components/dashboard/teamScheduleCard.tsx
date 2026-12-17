@@ -20,9 +20,7 @@ export default function TeamScheduleCard(props: OrgProps) {
   const [selectedTimeZoneId, setSelectedTimeZoneId] = useState(
     getCurrentTimeZoneId()
   );
-  const [filteredPlayers, setFilteredPlayers] = useState<string[] | undefined>(
-    []
-  );
+  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
   const timeZones: TimeZone[] = getTimeZones(orgTimeZoneId);
   const playerSchedules = teamSchedule?.playerSchedules;
   const timeZoneSelect = () => {
@@ -39,8 +37,8 @@ export default function TeamScheduleCard(props: OrgProps) {
     return (
       <PlayerFilterPopover
         playerSchedules={playerSchedules}
-        filteredPlayers={filteredPlayers}
-        setFilteredPlayers={setFilteredPlayers}
+        selectedPlayers={selectedPlayers}
+        setSelectedPlayers={setSelectedPlayers}
       />
     );
   };
@@ -59,7 +57,7 @@ export default function TeamScheduleCard(props: OrgProps) {
         <TeamScheduleTable
           team={player?.team}
           selectedTimeZoneId={selectedTimeZoneId}
-          filteredPlayers={filteredPlayers}
+          selectedPlayers={selectedPlayers}
         />
       </DashboardCard>
     )

@@ -35,6 +35,7 @@ export default function FranchiseScheduleCard({
   const onSelectedTeamChange = (teamId: string) => {
     const team = franchiseTeams?.find((team) => team.id === teamId);
     setSelectedTeam(team);
+    setSelectedPlayers([]);
   };
 
   const {
@@ -47,9 +48,7 @@ export default function FranchiseScheduleCard({
       (!!franchiseTeams && franchiseTeams.length > 0 && !selectedTeam) ||
       isLoadingTeamSchedule
   );
-  const [filteredPlayers, setFilteredPlayers] = useState(
-    selectedTeamSchedule?.playerSchedules.map((schedule) => schedule.playerName)
-  );
+  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
 
   const cardTitle = selectedTeam ? selectedTeam.name : 'Franchise Schedule';
 
@@ -78,8 +77,8 @@ export default function FranchiseScheduleCard({
     return (
       <PlayerFilterPopover
         playerSchedules={playerSchedules}
-        filteredPlayers={filteredPlayers}
-        setFilteredPlayers={setFilteredPlayers}
+        selectedPlayers={selectedPlayers}
+        setSelectedPlayers={setSelectedPlayers}
       />
     );
   };
@@ -92,6 +91,7 @@ export default function FranchiseScheduleCard({
         firstElement={playerFilterPopover}
         secondElement={timeZoneSelect}
         parentClassName="flex-auto"
+        showSeparator={false}
         expandable
       >
         <Tabs
@@ -120,7 +120,7 @@ export default function FranchiseScheduleCard({
               <TeamScheduleTable
                 team={selectedTeam}
                 selectedTimeZoneId={selectedTimeZoneId}
-                filteredPlayers={filteredPlayers}
+                selectedPlayers={selectedPlayers}
               />
             )}
           </TabsContent>

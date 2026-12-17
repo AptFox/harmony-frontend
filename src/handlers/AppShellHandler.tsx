@@ -62,7 +62,7 @@ export default function AppShellHandler({ children }: { children: ReactNode }) {
         <div className="flex flex-col w-full max-w-232 mx-auto">
           <div className="flex flex-col h-full space-y-2">
             {isLoadingUser && (
-              <div className="flex flex-col h-full justify-center">
+              <div className="flex flex-col items-center justify-center h-[60vh]">
                 <PageLoadingCard message="Loading..." />
               </div>
             )}

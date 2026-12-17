@@ -12,7 +12,12 @@ export default function LoginButton({
 }) {
   const buttonText = isLoading ? 'Loading...' : 'Sign in with Discord';
   return (
-    <Button variant="default" onClick={onClickFn} disabled={isLoading}>
+    <Button
+      variant="default"
+      className="w-72"
+      onClick={onClickFn}
+      disabled={isLoading}
+    >
       <span className="font-semibold font-[gg_sans, sans-serif] text-lg">
         {buttonText}
       </span>
