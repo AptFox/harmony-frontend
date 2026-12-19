@@ -129,11 +129,9 @@ export default function TimeOffTable() {
   const hasNoTimeOff =
     scheduledTimeOff !== undefined && scheduledTimeOff.length === 0;
   const [deleteMode, setDeleteMode] = useState(false);
-  useEffect(() => {
-    if (hasNoTimeOff) {
-      setDeleteMode(false);
-    }
-  }, [hasNoTimeOff]);
+  if (hasNoTimeOff && deleteMode) {
+    setDeleteMode(false);
+  }
   const getDateCell = (startDateStr: string, endDateStr: string) => {
     const startDate = new Date(startDateStr);
     const endDate = new Date(endDateStr);

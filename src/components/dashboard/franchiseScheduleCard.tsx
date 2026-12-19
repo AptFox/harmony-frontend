@@ -1,7 +1,7 @@
 'use client';
 
 import DashboardCard from '@/components/dashboard/dashboardCard';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import TeamScheduleTable from '@/components/dashboard/teamScheduleTable';
@@ -25,16 +25,15 @@ export default function FranchiseScheduleCard({
   const { franchiseTeams, isLoading: isLoadingTeams } = useTeams(
     player?.team?.franchise.id
   );
-  const [selectedTeam, setSelectedTeam] = useState(
-    franchiseTeams ? franchiseTeams[0] : undefined
-  );
+  const [pickedTeamId, setPickedTeamId] = useState<string | undefined>();
+  const pickedTeam = franchiseTeams?.find((team) => team.id === pickedTeamId);
+  const selectedTeam = pickedTeam ?? franchiseTeams?.[0];
   const [selectedTimeZoneId, setSelectedTimeZoneId] = useState(
     getCurrentTimeZoneId()
   );
   const timeZones: TimeZone[] = getTimeZones(orgTimeZoneId);
   const onSelectedTeamChange = (teamId: string) => {
-    const team = franchiseTeams?.find((team) => team.id === teamId);
-    setSelectedTeam(team);
+    setPickedTeamId(teamId);
     setSelectedPlayers([]);
   };
 
@@ -43,20 +42,11 @@ export default function FranchiseScheduleCard({
     isLoading: isLoadingTeamSchedule,
   } = useTeamSchedule(selectedTeam?.id);
   const showSkeleton = useMinimumLoading(
-    isLoadingPlayer ||
-      isLoadingTeams ||
-      (!!franchiseTeams && franchiseTeams.length > 0 && !selectedTeam) ||
-      isLoadingTeamSchedule
+    isLoadingPlayer || isLoadingTeams || isLoadingTeamSchedule
   );
   const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
 
   const cardTitle = selectedTeam ? selectedTeam.name : 'Franchise Schedule';
-
-  useEffect(() => {
-    if (franchiseTeams && franchiseTeams.length > 0 && !selectedTeam) {
-      setSelectedTeam(franchiseTeams[0]);
-    }
-  }, [franchiseTeams, selectedTeam]);
 
   const franchiseTeamsOmittingCurrentPlayerTeam = franchiseTeams?.filter(
     (team) => team.id !== player?.team?.id

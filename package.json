@@ -13,8 +13,8 @@
     "docker:run:dev": "docker run --env-file .env.local --name harmony-frontend-dev --rm -p 3000:3000 -e PORT=3000 harmony-frontend-dev:latest",
     "docker:dev": "npm run docker:build:dev && npm run docker:run:dev",
     "docker:start": "npm run docker:build && npm run docker:run",
-    "lint:fix": "eslint src --fix --ext .js,.ts,.jsx,.tsx",
-    "lint:check": "eslint src --ext .js,.ts,.jsx,.tsx",
+    "lint:fix": "eslint src --fix",
+    "lint:check": "eslint src",
     "format:fix": "prettier --write \"**/*.{js,jsx,ts,tsx}\"",
     "format:check": "prettier \"**/*.{js,jsx,ts,tsx}\"",
     "test": "jest",
@@ -39,7 +39,7 @@
     "@radix-ui/react-toast": "^1.2.11",
     "@radix-ui/react-toggle": "^1.2.1",
     "@radix-ui/react-toggle-group": "^1.2.1",
-    "@sentry/nextjs": "^10.53.1",
+    "@sentry/nextjs": "^11.28.0",
     "add": "^2.0.6",
     "axios": "^1.15.2",
     "class-variance-authority": "^0.7.1",
@@ -48,7 +48,7 @@
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
     "lucide-react": "^0.501.0",
-    "next": "^15.5.29",
+    "next": "^16.5.3",
     "next-themes": "^0.4.6",
     "react": "^19.3.0",
     "react-day-picker": "^9.11.1",
@@ -69,18 +69,15 @@
     "@types/node": "^26",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.71.1",
-    "@typescript-eslint/parser": "^8.71.1",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "^15.5.27",
-    "eslint-config-prettier": "^10.1.5",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-jest-dom": "^5.5.0",
+    "eslint-plugin-jest-dom": "^5.12.4",
     "eslint-plugin-jsx-a11y": "^6.10.2",
-    "eslint-plugin-prettier": "^5.5.1",
     "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-testing-library": "^7.6.0",
-    "eslint-plugin-unused-imports": "^4.1.4",
+    "eslint-plugin-testing-library": "^7.16.3",
+    "eslint-plugin-unused-imports": "^4.4.1",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
@@ -93,5 +90,16 @@
     "ts-jest": "^29.4.14",
     "ts-node": "^10.9.2",
     "typescript": "^5"
+  },
+  "overrides": {
+    "eslint-plugin-import": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
   }
 }

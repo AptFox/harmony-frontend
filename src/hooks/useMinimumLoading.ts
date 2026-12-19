@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-export const MINIMUM_LOADING_MS = 1000;
+export const MINIMUM_LOADING_MS = 500;
 
 /**
  * Keeps a loading state true for at least `minMs` after loading starts, so
@@ -11,15 +11,17 @@ export function useMinimumLoading(
   isLoading: boolean,
   minMs: number = MINIMUM_LOADING_MS
 ): boolean {
-  const loadingStartRef = useRef<number | null>(isLoading ? Date.now() : null);
+  const loadingStartRef = useRef<number | null>(null);
   const [isHolding, setIsHolding] = useState(isLoading);
+  if (isLoading && !isHolding) {
+    setIsHolding(true);
+  }
 
   useEffect(() => {
     if (isLoading) {
       if (loadingStartRef.current === null) {
         loadingStartRef.current = Date.now();
       }
-      setIsHolding(true);
       return;
     }
     if (loadingStartRef.current === null) return;
