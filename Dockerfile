@@ -1,5 +1,5 @@
 # ---- Dependencies Stage ----
-FROM node:20-alpine AS deps
+FROM node:24-alpine AS deps
 # Add libc6-compat for sharp/node compatibility on Alpine
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
@@ -9,7 +9,7 @@ COPY package*.json ./
 RUN npm ci --frozen-lockfile
 
 # ---- Build Stage ----
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 # Set BACKEND API URL at build time
@@ -24,7 +24,12 @@ COPY . .
 RUN npm run build
 
 # ---- Production Stage ----
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
+
+RUN apk upgrade --no-cache
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 
 WORKDIR /app
 ENV NODE_ENV=production
