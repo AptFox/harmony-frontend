@@ -80,7 +80,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "lint-staged": "^16.4.0",
-    "png-to-ico": "3.0.1",
+    "png-to-ico": "3.0.2",
     "postcss": "^8.5.35",
     "prettier": "^3.10.3",
     "shadcn": "^4.24.1",
