@@ -8,10 +8,35 @@ import DashboardCard from '@/components/dashboard/dashboardCard';
 import PlayerStatBadges from '@/components/dashboard/playerStatBadges';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 
+type DetailImageSource = {
+  src: string;
+  alt: string;
+};
+
 type PlayerDetail = {
   label: string;
   value: string | number | undefined;
+  image?: DetailImageSource;
 };
+
+/** A small logo badge, styled like the Harmony mascot, shown after a detail's value; it hides itself if the image fails to load. */
+function DetailImage({ src, alt }: DetailImageSource) {
+  const [hasFailedToLoad, setHasFailedToLoad] = useState(false);
+  if (hasFailedToLoad) return null;
+
+  return (
+    <div className="shrink-0 rounded-full border-2 border-primary bg-white p-0.5 shadow">
+      <Image
+        src={src}
+        alt={alt}
+        width={24}
+        height={24}
+        className="size-6 object-contain drop-shadow-md transition-transform duration-300 hover:scale-110"
+        onError={() => setHasFailedToLoad(true)}
+      />
+    </div>
+  );
+}
 
 export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
   const { player, isLoading } = usePlayer(orgId);
@@ -44,6 +69,11 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
     </Button>
   );
 
+  const franchise = player?.team?.franchise;
+  const franchiseLogo = franchise?.imageUrl
+    ? { src: franchise.imageUrl, alt: `${franchise.name} logo` }
+    : undefined;
+
   const playerDetails: PlayerDetail[] = [
     {
       label: 'Team role',
@@ -55,7 +85,8 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
     },
     {
       label: 'Franchise',
-      value: player?.team ? player.team.franchise.name : 'N/A',
+      value: franchise ? franchise.name : 'N/A',
+      image: franchiseLogo,
     },
     { label: 'Slot', value: player?.slot ?? 'N/A' },
   ];
@@ -76,13 +107,24 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
         <div className="flex-1 py-0.5 px-1 [&>div]:h-full">
           <Table className="h-full border-separate border-spacing-0 font-mono text-sm">
             <TableBody>
-              {playerDetails.map(({ label, value }) => (
+              {playerDetails.map(({ label, value, image }) => (
                 <TableRow
                   key={label}
                   className="hover:bg-transparent even:*:bg-primary/10 even:*:border-y even:*:border-primary/50 even:*:first:rounded-l-md even:*:first:border-l even:*:last:rounded-r-md even:*:last:border-r"
                 >
                   <TableCell className="whitespace-nowrap">{label}:</TableCell>
-                  <TableCell>{value}</TableCell>
+                  <TableCell>
+                    <span className="inline-flex items-center gap-2">
+                      {value}
+                      {image && (
+                        <DetailImage
+                          key={image.src}
+                          src={image.src}
+                          alt={image.alt}
+                        />
+                      )}
+                    </span>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

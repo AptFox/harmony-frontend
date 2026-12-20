@@ -17,7 +17,7 @@ export type Franchise = {
   id: string;
   name: string;
   acronym: string;
-  imageUrl: string;
+  imageUrl: string | null;
 };
 
 export type Team = {
