@@ -6,7 +6,12 @@ import {
   getErrorMessage,
   getRandomErrorSubtitle,
 } from '@/lib/errors/errorUtils';
-import { logError, sendErrorToSentry } from '@/lib/utils';
+import {
+  createSentryEventId,
+  logError,
+  sendErrorToSentry,
+  shouldSendToSentry,
+} from '@/lib/utils';
 import { useRouter } from 'next/navigation';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import PageContainer from '@/components/layout/pageContainer';
@@ -23,11 +28,13 @@ export default function GlobalError({
   const redirectToHomePage = () => {
     router.replace('/');
   };
-  const [sentryErrorId, setSentryErrorId] = useState<string | undefined>();
+  const [sentryErrorId] = useState(() =>
+    shouldSendToSentry(error) ? createSentryEventId() : undefined
+  );
   useEffect(() => {
     logError(error, 'Frontend Crash');
-    setSentryErrorId(sendErrorToSentry(error));
-  }, [error]);
+    sendErrorToSentry(error, sentryErrorId);
+  }, [error, sentryErrorId]);
 
   const header = getErrorMessage('500');
   const subtitle = getRandomErrorSubtitle();

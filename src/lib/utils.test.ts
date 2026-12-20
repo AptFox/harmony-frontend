@@ -15,7 +15,9 @@ import {
   isProdEnv,
   logWarn,
   logError,
+  createSentryEventId,
   sendErrorToSentry,
+  shouldSendToSentry,
   scrollTableToBottom,
 } from './utils';
 import {
@@ -294,6 +296,42 @@ describe('utils', () => {
       updateNodeEnv('development');
 
       expect(sendErrorToSentry(new Error('fail'))).toBeUndefined();
+    });
+    it('passes a chosen event ID to captureException', () => {
+      updateNodeEnv('production');
+      const error = new Error('fail');
+      sendErrorToSentry(error, 'chosen-id');
+      expect(captureException).toHaveBeenCalledWith(error, {
+        event_id: 'chosen-id',
+      });
+    });
+  });
+
+  describe('shouldSendToSentry', () => {
+    const OLD_ENV = process.env;
+
+    afterAll(() => {
+      process.env = OLD_ENV;
+    });
+    it('is true in production for a non-forbidden error', () => {
+      updateNodeEnv('production');
+      expect(shouldSendToSentry(new Error('fail'))).toBe(true);
+    });
+    it('is false in non-production', () => {
+      updateNodeEnv('development');
+      expect(shouldSendToSentry(new Error('fail'))).toBe(false);
+    });
+    it('is false for a forbidden error', () => {
+      updateNodeEnv('production');
+      const error = new AxiosError('fail');
+      error.status = HttpStatusCode.Forbidden;
+      expect(shouldSendToSentry(error)).toBe(false);
+    });
+  });
+
+  describe('createSentryEventId', () => {
+    it('creates 32 lowercase hex characters', () => {
+      expect(createSentryEventId()).toMatch(/^[0-9a-f]{32}$/);
     });
   });
 });

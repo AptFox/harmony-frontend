@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, use, useState } from 'react';
+import { browser } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import {
   getErrorMessage,
@@ -11,16 +12,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import HarmonyMascot from '@/components/branding/harmonyMascot';
 import ReportBugButton from '@/components/errors/reportBugButton';
 
+/** Renders in the browser only, because the subtitle is picked at random. */
 function ErrorContent() {
+  use(browser('The error subtitle is picked at random.'));
   const searchParams = useSearchParams();
   const errorCode = searchParams.get('statusCode') || undefined;
-  const [errorHeader, setErrorHeader] = useState<string | undefined>();
-  const [subtitle, setSubtitle] = useState<string | undefined>();
-
-  useEffect(() => {
-    setErrorHeader(getErrorMessage(errorCode));
-    setSubtitle(getRandomErrorSubtitle());
-  }, [errorCode]);
+  const errorHeader = getErrorMessage(errorCode);
+  const [subtitle] = useState(getRandomErrorSubtitle);
 
   return (
     <>

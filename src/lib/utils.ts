@@ -111,10 +111,25 @@ export function logError(
   }
 }
 
-/** Reports the error to Sentry in production and returns its event ID, or undefined when it isn't reported. */
-export function sendErrorToSentry(error: unknown): string | undefined {
-  if (!isProdEnv()) return undefined;
-  if (isForbiddenError(error)) return undefined;
+/** Whether an error gets reported to Sentry: only in production, and never for 403 Forbidden errors. */
+export function shouldSendToSentry(error: unknown): boolean {
+  return isProdEnv() && !isForbiddenError(error);
+}
 
+/** Creates an ID in Sentry's event ID format (32 hex characters), so it can be shown before the event is sent. */
+export function createSentryEventId(): string {
+  return crypto.randomUUID().replaceAll('-', '');
+}
+
+/** Reports the error to Sentry in production and returns its event ID, or undefined when it isn't reported. Pass `eventId` to choose the ID up front. */
+export function sendErrorToSentry(
+  error: unknown,
+  eventId?: string
+): string | undefined {
+  if (!shouldSendToSentry(error)) return undefined;
+
+  if (eventId) {
+    return captureException(error, { event_id: eventId });
+  }
   return captureException(error);
 }
