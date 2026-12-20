@@ -127,9 +127,9 @@ export default function NavDrawer() {
             Org data updates hourly
           </p>
           <Separator />
-          <div className="flex flex-row items-center gap-1">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center">
             <HowToUseDialog />
-            <Separator orientation="vertical" className="h-8" />
+            <Separator className="sm:h-8 sm:w-px" />
             <ReportBugDialog />
           </div>
         </div>
