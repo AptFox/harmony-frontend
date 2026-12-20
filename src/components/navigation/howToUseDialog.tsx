@@ -43,10 +43,9 @@ const helpTopics: HelpTopic[] = [
     value: 'my-team',
     label: 'My Team',
     tips: [
-      'Your team has its own schedule table.',
-      'There is a separate schedule table for the other teams in your franchise.',
-      "The franchise schedule card has a tab for each of your franchise's teams, excluding yours.",
-      'Each hour shows how many players are available. Darker hours have more players available.',
+      'The schedule card has a tab for each team in your franchise. It opens on your team, marked with the team icon.',
+      'The eligibility card works the same way, showing how long each player stays eligible.',
+      'Each hour shows how many players are available. Brighter hours have more players available.',
       'Tap an hour to see who is available.',
       'Use the time zone selector and player filter to change what the card shows.',
     ],
