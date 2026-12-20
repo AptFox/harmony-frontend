@@ -8,6 +8,10 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'cdn.discordapp.com',
       },
+      {
+        protocol: 'https',
+        hostname: 'mle-images.sfo3.cdn.digitaloceanspaces.com',
+      },
     ],
   },
   async redirects() {
