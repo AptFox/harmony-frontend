@@ -5,30 +5,20 @@ import DashboardCard from '@/components/dashboard/dashboardCard';
 import EligibilityTable, {
   ELIGIBILITY_CARD_ROWS,
 } from '@/components/dashboard/eligibilityTable';
+import {
+  FranchiseTeamTabTrigger,
+  getShownTeamId,
+} from '@/components/dashboard/franchiseTeamTabs';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
-import { User, UserX } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { UserX } from 'lucide-react';
+import { Tabs, TabsContent, TabsList } from '@/components/ui/tabs';
 import { usePlayer } from '@/hooks/usePlayer';
 import { useTeams } from '@/hooks/useTeams';
 import { useTeamEligibility } from '@/hooks/useTeamEligibility';
 import { useMinimumLoading } from '@/hooks/useMinimumLoading';
-import { Team } from '@/types/OrganizationTypes';
 
 const TAB_BAR_ROWS = 1;
 const MIN_ROWS = ELIGIBILITY_CARD_ROWS - TAB_BAR_ROWS;
-
-/** Returns the chosen team if it's one of the tabs, else the player's own team, else the first tab. */
-function getShownTeamId(
-  teams: Team[] | undefined,
-  chosenTeamId: string | undefined,
-  playerTeamId: string | undefined
-): string | undefined {
-  const isTab = (teamId: string | undefined) =>
-    teams?.some((team) => team.id === teamId);
-  if (isTab(chosenTeamId)) return chosenTeamId;
-  if (isTab(playerTeamId)) return playerTeamId;
-  return teams?.[0]?.id;
-}
 
 /** Eligibility for every team in the player's franchise, switched with a tab per skill group and opening on the player's own team. */
 export default function EligibilityCard({
@@ -77,19 +67,11 @@ export default function EligibilityCard({
         >
           <TabsList className={hasMultipleTabs ? 'border' : ''}>
             {franchiseTeams?.map((team) => (
-              <TabsTrigger
-                className="grow gap-1.5"
+              <FranchiseTeamTabTrigger
                 key={team.id}
-                value={team.id}
-              >
-                {team.skillGroup.acronym}
-                {team.id === playerTeamId && (
-                  <>
-                    <User aria-hidden="true" className="size-3" />
-                    <span className="sr-only">(your team)</span>
-                  </>
-                )}
-              </TabsTrigger>
+                team={team}
+                isPlayerTeam={team.id === playerTeamId}
+              />
             ))}
           </TabsList>
           <TabsContent
