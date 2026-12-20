@@ -318,7 +318,7 @@ export default function TeamScheduleTable({
       {noSharedHoursForSelection && (
         <ScheduleEmptyOverlay
           icon={<CalendarX2 />}
-          title="No shared hours"
+          title="No overlap"
           description="No hours where all selected players are free."
         />
       )}
