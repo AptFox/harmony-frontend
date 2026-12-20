@@ -150,16 +150,16 @@ describe('TeamScheduleTable', () => {
       expect(within(popover).queryByText('Backup')).not.toBeInTheDocument();
     });
 
-    it('shows the no shared hours overlay when the selection never overlaps', () => {
+    it('shows the no overlap overlay when the selection never overlaps', () => {
       renderTable(['Alice', 'Cara']);
 
-      expect(screen.getByText('No shared hours')).toBeInTheDocument();
+      expect(screen.getByText('No overlap')).toBeInTheDocument();
     });
 
-    it('does not show the no shared hours overlay when the selection overlaps', () => {
+    it('does not show the no overlap overlay when the selection overlaps', () => {
       renderTable(['Alice', 'Bob']);
 
-      expect(screen.queryByText('No shared hours')).not.toBeInTheDocument();
+      expect(screen.queryByText('No overlap')).not.toBeInTheDocument();
     });
   });
 });

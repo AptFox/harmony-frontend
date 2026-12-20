@@ -3,7 +3,11 @@
 import DashboardCard from '@/components/dashboard/dashboardCard';
 import React, { useState } from 'react';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList } from '@/components/ui/tabs';
+import {
+  FranchiseTeamTabTrigger,
+  getShownTeamId,
+} from '@/components/dashboard/franchiseTeamTabs';
 import TeamScheduleTable from '@/components/dashboard/teamScheduleTable';
 import { usePlayer } from '@/hooks/usePlayer';
 import { useTeams } from '@/hooks/useTeams';
@@ -14,6 +18,7 @@ import CardSkeleton from '@/components/dashboard/cardSkeleton';
 import PlayerFilterPopover from '@/components/dashboard/playerFilterPopover';
 import { useMinimumLoading } from '@/hooks/useMinimumLoading';
 
+/** Schedules for every team in the player's franchise, switched with a tab per skill group and opening on the player's own team. */
 export default function FranchiseScheduleCard({
   orgId,
   orgTimeZoneId,
@@ -25,15 +30,22 @@ export default function FranchiseScheduleCard({
   const { franchiseTeams, isLoading: isLoadingTeams } = useTeams(
     player?.team?.franchise.id
   );
-  const [pickedTeamId, setPickedTeamId] = useState<string | undefined>();
-  const pickedTeam = franchiseTeams?.find((team) => team.id === pickedTeamId);
-  const selectedTeam = pickedTeam ?? franchiseTeams?.[0];
+  const playerTeamId = player?.team?.id;
+  const [chosenTeamId, setChosenTeamId] = useState<string | undefined>();
+  const selectedTeamId = getShownTeamId(
+    franchiseTeams,
+    chosenTeamId,
+    playerTeamId
+  );
+  const selectedTeam = franchiseTeams?.find(
+    (team) => team.id === selectedTeamId
+  );
   const [selectedTimeZoneId, setSelectedTimeZoneId] = useState(
     getCurrentTimeZoneId()
   );
   const timeZones: TimeZone[] = getTimeZones(orgTimeZoneId);
   const onSelectedTeamChange = (teamId: string) => {
-    setPickedTeamId(teamId);
+    setChosenTeamId(teamId);
     setSelectedPlayers([]);
   };
 
@@ -46,11 +58,13 @@ export default function FranchiseScheduleCard({
   );
   const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
 
-  const cardTitle = selectedTeam ? selectedTeam.name : 'Franchise Schedule';
-
-  const franchiseTeamsOmittingCurrentPlayerTeam = franchiseTeams?.filter(
-    (team) => team.id !== player?.team?.id
-  );
+  const hasFranchiseTeams =
+    franchiseTeams !== undefined && franchiseTeams.length > 0;
+  const hasMultipleTabs =
+    franchiseTeams !== undefined && franchiseTeams.length > 1;
+  const cardTitle = selectedTeam
+    ? `${selectedTeam.name} - Schedule`
+    : 'Schedule';
 
   const playerSchedules = selectedTeamSchedule?.playerSchedules;
   const timeZoneSelect = () => {
@@ -75,7 +89,7 @@ export default function FranchiseScheduleCard({
 
   return (
     orgId &&
-    (showSkeleton || franchiseTeamsOmittingCurrentPlayerTeam) && (
+    (showSkeleton || hasFranchiseTeams) && (
       <DashboardCard
         title={cardTitle}
         firstElement={playerFilterPopover}
@@ -86,23 +100,23 @@ export default function FranchiseScheduleCard({
       >
         <Tabs
           className="flex flex-col flex-auto w-full"
-          value={selectedTeam?.id || 'default'}
+          value={selectedTeamId ?? 'default'}
           onValueChange={onSelectedTeamChange}
         >
           <div className="flex flex-col gap-1">
-            <TabsList
-              className={`${franchiseTeamsOmittingCurrentPlayerTeam && franchiseTeamsOmittingCurrentPlayerTeam.length > 1 ? `border` : ''}`}
-            >
-              {franchiseTeamsOmittingCurrentPlayerTeam?.map((team) => (
-                <TabsTrigger className="grow" key={team.id} value={team.id}>
-                  {team.skillGroup.acronym}
-                </TabsTrigger>
+            <TabsList className={hasMultipleTabs ? 'border' : ''}>
+              {franchiseTeams?.map((team) => (
+                <FranchiseTeamTabTrigger
+                  key={team.id}
+                  team={team}
+                  isPlayerTeam={team.id === playerTeamId}
+                />
               ))}
             </TabsList>
           </div>
           <TabsContent
             className="relative flex flex-1 min-h-0 overflow-auto mt-0.5"
-            value={selectedTeam?.id || 'default'}
+            value={selectedTeamId ?? 'default'}
           >
             {showSkeleton ? (
               <CardSkeleton />

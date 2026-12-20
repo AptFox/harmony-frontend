@@ -16,3 +16,9 @@ export const appPages: AppPage[] = [
 export function findAppPage(pathname: string): AppPage | undefined {
   return appPages.find((page) => page.href === pathname);
 }
+
+/** The browser tab title for a logged-in page, e.g. "Harmony | My Schedule"; just "Harmony" when the path isn't one. */
+export function getAppPageTabTitle(pathname: string): string {
+  const page = findAppPage(pathname);
+  return page ? `Harmony | ${page.label}` : 'Harmony';
+}
