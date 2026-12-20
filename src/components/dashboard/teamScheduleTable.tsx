@@ -6,11 +6,10 @@ import FloatingIconCaption from '@/components/dashboard/floatingIconCaption';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
-import React, { useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   createEmptyAvailability,
   createHoursInDayArray,
-  getCurrentTimeZoneId,
   getCurrentUserLocale,
   getCurrentWeekStart,
   getDayCurrentDayOfWeekStr,
@@ -45,17 +44,14 @@ export default function TeamScheduleTable({
   const mondayOfCurrentWeek = getCurrentWeekStart(selectedTimeZoneId);
   const { teamSchedule } = useTeamSchedule(team?.id);
   const playerSchedules = teamSchedule?.playerSchedules;
-  const [dayOfWeekToDatesMap, setDayOfWeekToDatesMap] = useState(
-    getDayOfWeekToDatesMap(selectedTimeZoneId, mondayOfCurrentWeek)
+  const dayOfWeekToDatesMap = useMemo(
+    () =>
+      getDayOfWeekToDatesMap(
+        selectedTimeZoneId,
+        getCurrentWeekStart(selectedTimeZoneId)
+      ),
+    [selectedTimeZoneId]
   );
-  useEffect(() => {
-    if (selectedTimeZoneId !== getCurrentTimeZoneId()) {
-      setDayOfWeekToDatesMap(
-        getDayOfWeekToDatesMap(selectedTimeZoneId, mondayOfCurrentWeek)
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedTimeZoneId]);
 
   const hoursInDay: HourOfDay[] = createHoursInDayArray();
 

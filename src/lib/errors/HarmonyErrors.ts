@@ -1,11 +1,5 @@
 export type ErrorCode =
-  | '400'
-  | '401'
-  | '403'
-  | '404'
-  | '500'
-  | '503'
-  | 'default';
+  '400' | '401' | '403' | '404' | '500' | '503' | 'default';
 
 export class ClientRateLimitError extends Error {
   constructor() {

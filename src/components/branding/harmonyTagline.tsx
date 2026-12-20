@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, use, useState } from 'react';
+import { browser } from 'react-dom';
 import { type ClassValue } from 'clsx';
 import { cn } from '@/lib/utils';
 
@@ -23,18 +24,19 @@ function pickRandomTagline(): string {
   return taglines[index];
 }
 
-/** A random funny tagline, picked after mount so the server and client renders match. */
+/** Picks the tagline in the browser only, so the server's empty placeholder never mismatches it. */
+function BrowserTagline() {
+  use(browser('The tagline is picked at random.'));
+  const [tagline] = useState(pickRandomTagline);
+  return tagline;
+}
+
+/** A random funny tagline, rendered as an empty line on the server and filled in by the browser. */
 export default function HarmonyTagline({
   className,
 }: {
   className?: ClassValue;
 }) {
-  const [tagline, setTagline] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    setTagline(pickRandomTagline());
-  }, []);
-
   return (
     <p
       className={cn(
@@ -42,7 +44,9 @@ export default function HarmonyTagline({
         className
       )}
     >
-      {tagline}
+      <Suspense fallback={null}>
+        <BrowserTagline />
+      </Suspense>
     </p>
   );
 }

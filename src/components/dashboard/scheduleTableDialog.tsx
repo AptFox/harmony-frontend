@@ -11,13 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { PlusIcon, ClockAlert, Trash2 } from 'lucide-react';
 import { Table } from '@/components/ui/table';
-import React, {
-  Dispatch,
-  SetStateAction,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import React, { Dispatch, SetStateAction, useMemo, useState } from 'react';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
@@ -74,9 +68,14 @@ export function ScheduleTableDialog({
     });
   }, [currentTimeZone, availability]);
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
-  const [updatedScheduleSlots, setUpdatedScheduleSlots] = useState<
-    ScheduleSlotRequest[]
-  >([]);
+  const [updatedScheduleSlots, setUpdatedScheduleSlots] =
+    useState<ScheduleSlotRequest[]>(oldScheduleSlots);
+  const [slotsLoadedFromServer, setSlotsLoadedFromServer] =
+    useState(oldScheduleSlots);
+  if (slotsLoadedFromServer !== oldScheduleSlots) {
+    setSlotsLoadedFromServer(oldScheduleSlots);
+    setUpdatedScheduleSlots(oldScheduleSlots);
+  }
   const [selectedStartTime, setSelectedStartTime] =
     useState<number>(DEFAULT_START_HOUR);
   const [selectedEndTime, setSelectedEndTime] =
@@ -106,10 +105,6 @@ export function ScheduleTableDialog({
       ),
     [currentTimeZone, hoursInDay, updatedScheduleSlots, dayOfWeekToDatesMap]
   );
-
-  useEffect(() => {
-    setUpdatedScheduleSlots(oldScheduleSlots);
-  }, [oldScheduleSlots, setUpdatedScheduleSlots]);
 
   const changeHourRange = (startHour: number, endHour: number) => {
     setSelectedStartTime(startHour);
