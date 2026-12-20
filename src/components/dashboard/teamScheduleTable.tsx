@@ -25,7 +25,7 @@ import SlotPopoverHeader from '@/components/dashboard/slotPopoverHeader';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Team } from '@/types/OrganizationTypes';
-import { CalendarX2, User, UserX } from 'lucide-react';
+import { CalendarX2, Users, UserX } from 'lucide-react';
 import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
 import { scrollTableToBottom } from '@/lib/utils';
@@ -251,7 +251,7 @@ export default function TeamScheduleTable({
         {playerRoster && !noSchedulesSubmittedForTeam && (
           <FloatingIconCaption
             label="Team roster"
-            icon={User}
+            icon={Users}
             iconText="Roster"
           >
             <div className="flex flex-wrap justify-center gap-1">
@@ -318,7 +318,7 @@ export default function TeamScheduleTable({
       {noSharedHoursForSelection && (
         <ScheduleEmptyOverlay
           icon={<CalendarX2 />}
-          title="No shared hours"
+          title="No overlap"
           description="No hours where all selected players are free."
         />
       )}

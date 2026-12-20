@@ -69,6 +69,46 @@ beforeEach(() => {
 });
 
 describe('FranchiseScheduleCard', () => {
+  it("shows a tab for every franchise team, including the player's own, in order", () => {
+    render(<FranchiseScheduleCard orgId="org-1" orgTimeZoneId={undefined} />);
+
+    const tabNames = screen.getAllByRole('tab').map((tab) => tab.textContent);
+    expect(tabNames).toEqual(['ML', 'CL', 'PL(your team)']);
+  });
+
+  it("opens on the player's own team", () => {
+    render(<FranchiseScheduleCard orgId="org-1" orgTimeZoneId={undefined} />);
+
+    expect(screen.getByRole('tab', { name: /your team/ })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    expect(screen.getByText('PL Spectre - Schedule')).toBeInTheDocument();
+    expect(useTeamScheduleMock).toHaveBeenLastCalledWith('team-own');
+  });
+
+  it("shows the chosen tab's schedule and names its team in the title", () => {
+    render(<FranchiseScheduleCard orgId="org-1" orgTimeZoneId={undefined} />);
+
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'ML' }));
+
+    expect(screen.getByText('ML Spectre - Schedule')).toBeInTheDocument();
+    expect(useTeamScheduleMock).toHaveBeenLastCalledWith('team-ml');
+  });
+
+  it('renders nothing when the franchise has no teams', () => {
+    useTeamsMock.mockReturnValue({
+      franchiseTeams: [],
+      isLoading: false,
+    } as never);
+
+    const { container } = render(
+      <FranchiseScheduleCard orgId="org-1" orgTimeZoneId={undefined} />
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it('clears the player filter when switching teams', () => {
     render(<FranchiseScheduleCard orgId="org-1" orgTimeZoneId={undefined} />);
     fireEvent.click(screen.getByRole('button', { name: 'Filter players' }));

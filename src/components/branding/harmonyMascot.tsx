@@ -8,7 +8,7 @@ export default function HarmonyMascot({
   height?: number;
 }) {
   return (
-    <div className="rounded-full border-3 border-primary-foreground bg-primary/75">
+    <div className="rounded-full border-2 border-primary-foreground bg-primary/75">
       <Image
         src="/icon.svg"
         alt="Harmony logo"
