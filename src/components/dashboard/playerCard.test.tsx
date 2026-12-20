@@ -112,4 +112,42 @@ describe('PlayerCard', () => {
       expect(screen.getByText('Foxes')).toBeInTheDocument();
     });
   });
+
+  describe('skill group logo', () => {
+    const playerInSkillGroup = (imageUrl: string) => ({
+      player: {
+        name: 'somePlayer',
+        team: {
+          skillGroup: { name: 'Premier', imageUrl },
+          franchise: { name: 'Foxes', imageUrl: null },
+        },
+      },
+      isLoading: false,
+    });
+
+    it('shows the skill group logo after the skill group name', () => {
+      usePlayerMock.mockReturnValue(
+        playerInSkillGroup(
+          'https://mle-images.sfo3.cdn.digitaloceanspaces.com/league-logos/Premier.png'
+        ) as any
+      );
+
+      render(<PlayerCard orgId="org-1" />);
+
+      const skillGroupRow = screen.getByRole('row', { name: /^Skill Group:/ });
+      expect(within(skillGroupRow).getByText('Premier')).toBeInTheDocument();
+      expect(
+        within(skillGroupRow).getByAltText('Premier logo')
+      ).toBeInTheDocument();
+    });
+
+    it('shows only the name when the skill group image URL is empty', () => {
+      usePlayerMock.mockReturnValue(playerInSkillGroup('') as any);
+
+      render(<PlayerCard orgId="org-1" />);
+
+      expect(screen.getByText('Premier')).toBeInTheDocument();
+      expect(screen.queryByAltText('Premier logo')).not.toBeInTheDocument();
+    });
+  });
 });

@@ -19,19 +19,19 @@ type PlayerDetail = {
   image?: DetailImageSource;
 };
 
-/** A small logo badge, styled like the Harmony mascot, shown after a detail's value; it hides itself if the image fails to load. */
+/** A small logo badge shown after a detail's value; it hides itself if the image fails to load. */
 function DetailImage({ src, alt }: DetailImageSource) {
   const [hasFailedToLoad, setHasFailedToLoad] = useState(false);
   if (hasFailedToLoad) return null;
 
   return (
-    <div className="shrink-0 rounded-full border-2 border-primary bg-white p-0.5 shadow">
+    <div className="shrink-0 rounded-md bg-white p-0.5 shadow">
       <Image
         src={src}
         alt={alt}
-        width={24}
-        height={24}
-        className="size-6 object-contain drop-shadow-md transition-transform duration-300 hover:scale-110"
+        width={28}
+        height={28}
+        className="size-7 object-contain drop-shadow-md transition-transform duration-300 hover:scale-110"
         onError={() => setHasFailedToLoad(true)}
       />
     </div>
@@ -69,6 +69,11 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
     </Button>
   );
 
+  const skillGroup = player?.team?.skillGroup;
+  const skillGroupLogo = skillGroup?.imageUrl
+    ? { src: skillGroup.imageUrl, alt: `${skillGroup.name} logo` }
+    : undefined;
+
   const franchise = player?.team?.franchise;
   const franchiseLogo = franchise?.imageUrl
     ? { src: franchise.imageUrl, alt: `${franchise.name} logo` }
@@ -81,7 +86,8 @@ export default function PlayerCard({ orgId }: { orgId: string | undefined }) {
     },
     {
       label: 'Skill Group',
-      value: player?.team ? player.team.skillGroup.name : 'N/A',
+      value: skillGroup ? skillGroup.name : 'N/A',
+      image: skillGroupLogo,
     },
     {
       label: 'Franchise',
