@@ -2,12 +2,38 @@ import { Temporal } from '@js-temporal/polyfill';
 import {
   createHoursInDayArray,
   formatWeekRange,
+  getCurrentWeekStart,
   getEndHourForStart,
+  isConfirmedThisWeek,
   getPossibleEndTimes,
   getPossibleStartTimes,
 } from './availabilityUtils';
 
 const hoursInDay = createHoursInDayArray();
+
+describe('isConfirmedThisWeek', () => {
+  const leagueTimeZoneId = 'America/New_York';
+  const leagueWeekStart = getCurrentWeekStart(leagueTimeZoneId).toInstant();
+
+  it('is false when the schedule was never confirmed', () => {
+    expect(isConfirmedThisWeek(null, leagueTimeZoneId)).toBe(false);
+    expect(isConfirmedThisWeek(undefined, leagueTimeZoneId)).toBe(false);
+  });
+
+  it("is false when confirmed before Monday midnight in the league's time zone", () => {
+    const justBeforeWeekStart = leagueWeekStart.subtract({ minutes: 1 });
+
+    expect(
+      isConfirmedThisWeek(justBeforeWeekStart.toString(), leagueTimeZoneId)
+    ).toBe(false);
+  });
+
+  it("is true when confirmed at or after Monday midnight in the league's time zone", () => {
+    expect(
+      isConfirmedThisWeek(leagueWeekStart.toString(), leagueTimeZoneId)
+    ).toBe(true);
+  });
+});
 
 describe('formatWeekRange', () => {
   it('names the first and last day of the week', () => {

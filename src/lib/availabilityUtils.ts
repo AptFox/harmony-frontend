@@ -157,6 +157,17 @@ export function getCurrentWeekStart(
   return now.subtract({ days: daysSinceMonday });
 }
 
+/** Whether a schedule confirmation falls on or after this week's Monday at midnight in the league's time zone. */
+export function isConfirmedThisWeek(
+  confirmedAt: string | null | undefined,
+  leagueTimeZoneId: string
+): boolean {
+  if (!confirmedAt) return false;
+  const confirmedInstant = Temporal.Instant.from(confirmedAt);
+  const weekStartInstant = getCurrentWeekStart(leagueTimeZoneId).toInstant();
+  return Temporal.Instant.compare(confirmedInstant, weekStartInstant) >= 0;
+}
+
 /** How many weeks past the current one the schedule tables can show. */
 export const MAX_WEEKS_AHEAD = 3;
 

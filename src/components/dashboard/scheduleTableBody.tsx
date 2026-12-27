@@ -1,6 +1,10 @@
 import { TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { AvailabilityMap } from '@/types/ScheduleTypes';
 
+/** Styling of the table's "TO" (time off) text, reused wherever text should match it. */
+export const timeOffTextClassName =
+  'text-sm font-mono text-primary font-bold text-shadow-contrast';
+
 /**
  * Hour-by-day grid of a single player's availability, shared by the schedule
  * table and the schedule dialog preview.
@@ -43,9 +47,7 @@ export default function ScheduleTableBody({
                         </span>
                       ))}
                     {hourStatus.isTimeOff && (
-                      <span className="text-sm font-mono text-primary font-bold text-shadow-contrast">
-                        TO
-                      </span>
+                      <span className={timeOffTextClassName}>TO</span>
                     )}
                   </span>
                 </TableCell>

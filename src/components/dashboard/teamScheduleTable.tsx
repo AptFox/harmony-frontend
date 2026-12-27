@@ -3,6 +3,7 @@
 import { Table, TableRow, TableBody, TableCell } from '@/components/ui/table';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
 import FloatingIconCaption from '@/components/dashboard/floatingIconCaption';
+import IconPopover from '@/components/dashboard/iconPopover';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
@@ -239,15 +240,12 @@ export default function TeamScheduleTable({
     <div className="@container relative flex flex-auto max-h-full">
       <Table ref={scrollTableToBottom}>
         {playerRoster && !noSchedulesSubmittedForTeam && (
-          <FloatingIconCaption
-            label="Team roster"
-            icon={Users}
-            iconText="Roster"
-            weekNavigation={weekNavigation}
-          >
-            <div className="flex flex-wrap justify-center gap-1">
-              {playerNames.map(playerBadge)}
-            </div>
+          <FloatingIconCaption weekNavigation={weekNavigation}>
+            <IconPopover label="Team roster" icon={Users} iconText="Roster">
+              <div className="flex flex-wrap justify-center gap-1">
+                {playerNames.map(playerBadge)}
+              </div>
+            </IconPopover>
           </FloatingIconCaption>
         )}
         <ScheduleTableHeader
