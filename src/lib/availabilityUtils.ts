@@ -157,6 +157,34 @@ export function getCurrentWeekStart(
   return now.subtract({ days: daysSinceMonday });
 }
 
+/** How many weeks past the current one the schedule tables can show. */
+export const MAX_WEEKS_AHEAD = 3;
+
+/** The Monday that starts the week `weeksAhead` weeks after the current one, in the viewer's time zone. */
+export function getWeekStart(
+  viewerTimeZoneId: string,
+  weeksAhead: number
+): Temporal.ZonedDateTime {
+  return getCurrentWeekStart(viewerTimeZoneId).add({ weeks: weeksAhead });
+}
+
+/** Formats the week starting on `weekStart` as a short date range in that date's time zone, e.g. "Dec 28 – Jan 3". */
+export function formatWeekRange(
+  weekStart: Temporal.ZonedDateTime,
+  locale: string = getCurrentUserLocale()
+): string {
+  const weekEnd = weekStart.add({ days: 6 });
+  const formatter = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    timeZone: weekStart.timeZoneId,
+  });
+  return formatter.formatRange(
+    new Date(weekStart.epochMilliseconds),
+    new Date(weekEnd.epochMilliseconds)
+  );
+}
+
 export function getDayOfWeekToDatesMap(
   timeZoneId: string,
   referenceDate: Temporal.ZonedDateTime

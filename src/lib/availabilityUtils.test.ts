@@ -1,11 +1,29 @@
+import { Temporal } from '@js-temporal/polyfill';
 import {
   createHoursInDayArray,
+  formatWeekRange,
   getEndHourForStart,
   getPossibleEndTimes,
   getPossibleStartTimes,
 } from './availabilityUtils';
 
 const hoursInDay = createHoursInDayArray();
+
+describe('formatWeekRange', () => {
+  it('names the first and last day of the week', () => {
+    const monday = Temporal.ZonedDateTime.from('2027-01-04T00:00[Asia/Tokyo]');
+
+    expect(formatWeekRange(monday, 'en-US')).toMatch(/^Jan 4\s–\s10$/);
+  });
+
+  it('names both months when the week crosses a month', () => {
+    const monday = Temporal.ZonedDateTime.from(
+      '2027-03-29T00:00[America/Los_Angeles]'
+    );
+
+    expect(formatWeekRange(monday, 'en-US')).toMatch(/^Mar 29\s–\sApr 4$/);
+  });
+});
 
 describe('getEndHourForStart', () => {
   it('keeps the end hour when it is still after the start hour', () => {

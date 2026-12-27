@@ -6,18 +6,18 @@ import FloatingIconCaption from '@/components/dashboard/floatingIconCaption';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   createEmptyAvailability,
   createHoursInDayArray,
   getCurrentUserLocale,
-  getCurrentWeekStart,
   getDayCurrentDayOfWeekStr,
   getDayOfWeekToDatesMap,
   setHourStatusInMap,
   sortedDaysOfWeek,
 } from '@/lib/availabilityUtils';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
+import { useWeekNavigation } from '@/hooks/useWeekNavigation';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import DashboardPopoverContent from '@/components/dashboard/dashboardPopoverContent';
 import SlotPopoverHeader from '@/components/dashboard/slotPopoverHeader';
@@ -41,26 +41,18 @@ export default function TeamScheduleTable({
   const { user } = useUser();
   const twelveHourClock =
     user?.twelveHourClock === undefined ? true : user?.twelveHourClock;
-  const mondayOfCurrentWeek = getCurrentWeekStart(selectedTimeZoneId);
+  const weekNavigation = useWeekNavigation(selectedTimeZoneId);
   const { teamSchedule } = useTeamSchedule(team?.id);
   const playerSchedules = teamSchedule?.playerSchedules;
-  const dayOfWeekToDatesMap = useMemo(
-    () =>
-      getDayOfWeekToDatesMap(
-        selectedTimeZoneId,
-        getCurrentWeekStart(selectedTimeZoneId)
-      ),
-    [selectedTimeZoneId]
+  const dayOfWeekToDatesMap = getDayOfWeekToDatesMap(
+    selectedTimeZoneId,
+    weekNavigation.weekStart
   );
 
   const hoursInDay: HourOfDay[] = createHoursInDayArray();
 
   function setAvailabilityInMap() {
     const map = createEmptyAvailability(hoursInDay);
-    const recalculatedMap = getDayOfWeekToDatesMap(
-      selectedTimeZoneId,
-      mondayOfCurrentWeek
-    );
     if (playerSchedules !== undefined) {
       playerSchedules.forEach((playerSchedule) => {
         const playerName = playerSchedule.playerName;
@@ -70,7 +62,7 @@ export default function TeamScheduleTable({
 
         const parsedSlots = parseScheduleSlots(
           weeklyAvailabilitySlotsForPlayer,
-          recalculatedMap,
+          dayOfWeekToDatesMap,
           selectedTimeZoneId
         );
         sortedDaysOfWeek.forEach((dayOfWeek) => {
@@ -83,7 +75,7 @@ export default function TeamScheduleTable({
               map,
               selectedTimeZoneId,
               dayOfWeek,
-              recalculatedMap,
+              dayOfWeekToDatesMap,
               slot,
               timeOffsForPlayer,
               hoursInDay,
@@ -98,7 +90,9 @@ export default function TeamScheduleTable({
   }
 
   const availabilityMap = setAvailabilityInMap();
-  const currentDayOfWeek = getDayCurrentDayOfWeekStr(selectedTimeZoneId);
+  const highlightedDayOfWeek = weekNavigation.isCurrentWeek
+    ? getDayCurrentDayOfWeekStr(selectedTimeZoneId)
+    : '';
 
   const isFiltering = selectedPlayers.length > 0;
   const shadeTotalPlayerCount = isFiltering
@@ -249,6 +243,7 @@ export default function TeamScheduleTable({
             label="Team roster"
             icon={Users}
             iconText="Roster"
+            weekNavigation={weekNavigation}
           >
             <div className="flex flex-wrap justify-center gap-1">
               {playerNames.map(playerBadge)}
@@ -256,7 +251,7 @@ export default function TeamScheduleTable({
           </FloatingIconCaption>
         )}
         <ScheduleTableHeader
-          currentDayOfWeek={currentDayOfWeek}
+          currentDayOfWeek={highlightedDayOfWeek}
           dayOfWeekToDatesMap={dayOfWeekToDatesMap}
           fullDatesFrom="sm"
           showHourColumn
@@ -276,7 +271,7 @@ export default function TeamScheduleTable({
                     {Array.from(mapOfPlayerHourStatus.entries()).map(
                       ([day, playerHourStatus]) => {
                         const slotCoordinate = `${day}-${hourOfDay.absHourStr}`;
-                        const isToday = day === currentDayOfWeek;
+                        const isToday = day === highlightedDayOfWeek;
                         const isShown = isSlotShown(playerHourStatus);
                         return (
                           <TableCell

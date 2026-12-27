@@ -5,6 +5,11 @@ import { useUser } from '@/contexts';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
 import { PlayerSchedule } from '@/types/ScheduleTypes';
 import { Team } from '@/types/OrganizationTypes';
+import {
+  formatWeekRange,
+  getWeekStart,
+  MAX_WEEKS_AHEAD,
+} from '@/lib/availabilityUtils';
 
 jest.mock('@/contexts', () => ({
   useUser: jest.fn(),
@@ -160,6 +165,75 @@ describe('TeamScheduleTable', () => {
       renderTable(['Alice', 'Bob']);
 
       expect(screen.queryByText('No overlap')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('week navigation', () => {
+    it('leaves out time off until its week is shown', () => {
+      const nextMondayAtTwenty = getWeekStart(timeZoneId, 1).with({ hour: 20 });
+      const bobWithTimeOffNextMonday: PlayerSchedule = {
+        ...bob,
+        availability: {
+          ...bob.availability,
+          timeOffs: [
+            {
+              id: 'bob-time-off',
+              userId: 'Bob-user',
+              playerId: undefined,
+              startTime: nextMondayAtTwenty.toInstant().toString(),
+              endTime: nextMondayAtTwenty
+                .add({ hours: 1 })
+                .toInstant()
+                .toString(),
+              comment: undefined,
+            },
+          ],
+        },
+      };
+      useUserMock.mockReturnValue({
+        user: { twelveHourClock: false },
+      } as never);
+      useTeamScheduleMock.mockReturnValue({
+        teamSchedule: { playerSchedules: [alice, bobWithTimeOffNextMonday] },
+      } as never);
+      render(
+        <TeamScheduleTable
+          team={team}
+          selectedTimeZoneId={timeZoneId}
+          selectedPlayers={[]}
+        />
+      );
+      expect(within(mondayCell('20h')).getByRole('button')).toHaveTextContent(
+        '2'
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Next week' }));
+
+      expect(within(mondayCell('20h')).getByRole('button')).toHaveTextContent(
+        '1'
+      );
+      const nextWeekRangeWithPlainSpaces = formatWeekRange(
+        getWeekStart(timeZoneId, 1)
+      ).replace(/\s/g, ' ');
+      expect(
+        screen.getByText(nextWeekRangeWithPlainSpaces)
+      ).toBeInTheDocument();
+    });
+
+    it('cannot go back before the current week or past the last week', () => {
+      renderTable([]);
+      const previousWeekButton = screen.getByRole('button', {
+        name: 'Previous week',
+      });
+      const nextWeekButton = screen.getByRole('button', { name: 'Next week' });
+
+      expect(previousWeekButton).toBeDisabled();
+      for (let step = 0; step < MAX_WEEKS_AHEAD; step++) {
+        fireEvent.click(nextWeekButton);
+      }
+
+      expect(previousWeekButton).toBeEnabled();
+      expect(nextWeekButton).toBeDisabled();
     });
   });
 });

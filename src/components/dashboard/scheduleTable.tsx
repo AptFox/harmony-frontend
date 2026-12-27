@@ -12,6 +12,7 @@ import { useSchedule, useUser } from '@/contexts';
 import { CalendarX2 } from 'lucide-react';
 import React, { Dispatch, SetStateAction } from 'react';
 import { scrollTableToBottom } from '@/lib/utils';
+import { useWeekNavigation } from '@/hooks/useWeekNavigation';
 import {
   createHoursInDayArray,
   getCurrentTimeZoneId,
@@ -19,7 +20,6 @@ import {
   getFormattedTimeZone,
   getAvailability,
   getDayOfWeekToDatesMap,
-  getCurrentWeekStart,
 } from '@/lib/availabilityUtils';
 
 const hoursInDay: HourOfDay[] = createHoursInDayArray();
@@ -33,16 +33,18 @@ export default function ScheduleTable() {
   const timeOffSlots = availability?.timeOffs;
   const currentTimeZoneId = getCurrentTimeZoneId();
   const formattedTimeZone = getFormattedTimeZone(currentTimeZoneId);
-  const currentDayOfWeek = getDayCurrentDayOfWeekStr(currentTimeZoneId);
+  const weekNavigation = useWeekNavigation(currentTimeZoneId);
+  const highlightedDayOfWeek = weekNavigation.isCurrentWeek
+    ? getDayCurrentDayOfWeekStr(currentTimeZoneId)
+    : '';
   const scheduleSlotsNotInCurrentTimeZone =
     scheduleSlots?.filter((slot) => slot.timeZoneId !== currentTimeZoneId)
       .length || 0;
   const submittedScheduleMatchesCurrentTimeZone =
     scheduleSlotsNotInCurrentTimeZone === 0;
-  const mondayOfCurrentWeek = getCurrentWeekStart(currentTimeZoneId);
   const dayOfWeekToDatesMap = getDayOfWeekToDatesMap(
     currentTimeZoneId,
-    mondayOfCurrentWeek
+    weekNavigation.weekStart
   );
   const availabilityMap = getAvailability(
     currentTimeZoneId,
@@ -79,18 +81,21 @@ export default function ScheduleTable() {
     >
       <Table className="relative" ref={scrollTableToBottom}>
         {formattedTimeZone && !hasNoSchedule && (
-          <FloatingIconCaption label="Schedule legend">
-            TO = Time Off, TZ: {formattedTimeZone}
+          <FloatingIconCaption
+            label="Schedule legend"
+            weekNavigation={weekNavigation}
+          >
+            TO = Time Off
           </FloatingIconCaption>
         )}
         <ScheduleTableHeader
-          currentDayOfWeek={currentDayOfWeek}
+          currentDayOfWeek={highlightedDayOfWeek}
           dayOfWeekToDatesMap={dayOfWeekToDatesMap}
           fullDatesFrom="sm"
         />
         <ScheduleTableBody
           availabilityMap={availabilityMap}
-          currentDayOfWeek={currentDayOfWeek}
+          currentDayOfWeek={highlightedDayOfWeek}
           twelveHourClock={twelveHourClock}
         />
       </Table>
