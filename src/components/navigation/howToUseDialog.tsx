@@ -21,7 +21,7 @@ type HelpTopic = {
 const helpTopics: HelpTopic[] = [
   {
     value: 'my-schedule',
-    label: 'My Schedule',
+    label: 'Schedule',
     tips: [
       'Pick the days and hours you are normally available.',
       'Your schedule repeats every week until you update it.',
@@ -41,10 +41,9 @@ const helpTopics: HelpTopic[] = [
   },
   {
     value: 'my-team',
-    label: 'My Team',
+    label: 'Team',
     tips: [
       'The schedule card has a tab for each team in your franchise. It opens on your team, marked with the team icon.',
-      'The eligibility card works the same way, showing how long each player stays eligible.',
       'Each hour shows how many players are available. Brighter hours have more players available.',
       'Tap an hour to see who is available.',
       'Use the time zone selector and player filter to change what the card shows.',

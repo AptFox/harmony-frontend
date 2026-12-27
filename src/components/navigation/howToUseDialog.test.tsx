@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import HowToUseDialog from './howToUseDialog';
 
 describe('HowToUseDialog', () => {
-  it('opens on the My Schedule tips', () => {
+  it('opens on the Schedule tips', () => {
     render(<HowToUseDialog />);
 
     fireEvent.click(screen.getByRole('button', { name: 'How to use' }));
@@ -15,11 +15,11 @@ describe('HowToUseDialog', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the My Team tips when that tab is chosen', () => {
+  it('shows the Team tips when that tab is chosen', () => {
     render(<HowToUseDialog />);
     fireEvent.click(screen.getByRole('button', { name: 'How to use' }));
 
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'My Team' }));
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Team' }));
 
     expect(
       screen.getByText('Tap an hour to see who is available.')
