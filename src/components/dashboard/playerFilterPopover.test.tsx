@@ -3,8 +3,15 @@ import { useState } from 'react';
 import PlayerFilterPopover from './playerFilterPopover';
 import { PlayerSchedule } from '@/types/ScheduleTypes';
 
-/** Builds a player schedule with the given number of weekly slots. */
-function playerSchedule(playerName: string, slotCount: number): PlayerSchedule {
+const leagueTimeZoneId = 'America/New_York';
+const confirmedNow = new Date().toISOString();
+
+/** Builds a player schedule with the given number of weekly slots, confirmed this week unless told otherwise. */
+function playerSchedule(
+  playerName: string,
+  slotCount: number,
+  confirmedAt: string | null = confirmedNow
+): PlayerSchedule {
   return {
     playerId: 1,
     playerName,
@@ -18,6 +25,7 @@ function playerSchedule(playerName: string, slotCount: number): PlayerSchedule {
         timeZoneId: 'America/New_York',
       })),
       timeOffs: [],
+      confirmedAt,
     },
   };
 }
@@ -25,6 +33,7 @@ function playerSchedule(playerName: string, slotCount: number): PlayerSchedule {
 const playerSchedules = [
   playerSchedule('Alice', 1),
   playerSchedule('Bob', 1),
+  playerSchedule('Evan', 1, null),
   playerSchedule('Dana', 0),
 ];
 
@@ -34,6 +43,7 @@ function StatefulPopover({ initialSelection }: { initialSelection: string[] }) {
   return (
     <PlayerFilterPopover
       playerSchedules={playerSchedules}
+      leagueTimeZoneId={leagueTimeZoneId}
       selectedPlayers={selectedPlayers}
       setSelectedPlayers={setSelectedPlayers}
     />
@@ -113,6 +123,16 @@ describe('PlayerFilterPopover', () => {
       ).not.toBeInTheDocument();
       expect(screen.getByText('No schedule set for:')).toBeInTheDocument();
       expect(screen.getByText('Dana')).toBeInTheDocument();
+    });
+
+    it('lists players who have not confirmed this week instead of offering them as options', () => {
+      renderOpenPopover();
+
+      expect(
+        screen.queryByRole('checkbox', { name: 'Evan' })
+      ).not.toBeInTheDocument();
+      expect(screen.getByText('Unconfirmed:')).toBeInTheDocument();
+      expect(screen.getByText('Evan')).toBeInTheDocument();
     });
   });
 

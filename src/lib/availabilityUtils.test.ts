@@ -7,7 +7,9 @@ import {
   isConfirmedThisWeek,
   getPossibleEndTimes,
   getPossibleStartTimes,
+  splitSchedulesByConfirmation,
 } from './availabilityUtils';
+import { PlayerSchedule } from '@/types/ScheduleTypes';
 
 const hoursInDay = createHoursInDayArray();
 
@@ -32,6 +34,80 @@ describe('isConfirmedThisWeek', () => {
     expect(
       isConfirmedThisWeek(leagueWeekStart.toString(), leagueTimeZoneId)
     ).toBe(true);
+  });
+});
+
+describe('splitSchedulesByConfirmation', () => {
+  const leagueTimeZoneId = 'America/New_York';
+  const confirmedNow = new Date().toISOString();
+  const confirmedLastWeek = getCurrentWeekStart(leagueTimeZoneId)
+    .subtract({ days: 1 })
+    .toInstant()
+    .toString();
+
+  /** Builds a player schedule with the given number of weekly slots and confirmation time. */
+  function playerSchedule(
+    playerName: string,
+    slotCount: number,
+    confirmedAt: string | null
+  ): PlayerSchedule {
+    return {
+      playerId: 1,
+      playerName,
+      availability: {
+        weeklyAvailabilitySlots: Array.from({ length: slotCount }, (_, i) => ({
+          id: `${playerName}-slot-${i}`,
+          userId: `${playerName}-user`,
+          dayOfWeek: 'Mon',
+          startTime: '18:00:00',
+          endTime: '22:00:00',
+          timeZoneId: leagueTimeZoneId,
+        })),
+        timeOffs: [],
+        confirmedAt,
+      },
+    };
+  }
+
+  /** Lists the player names in each group, to compare them easily. */
+  function namesByGroup(playerSchedules: PlayerSchedule[] | undefined) {
+    const { confirmed, unconfirmed } = splitSchedulesByConfirmation(
+      playerSchedules,
+      leagueTimeZoneId
+    );
+    return {
+      confirmed: confirmed.map((schedule) => schedule.playerName),
+      unconfirmed: unconfirmed.map((schedule) => schedule.playerName),
+    };
+  }
+
+  it('splits players with a schedule by whether they confirmed this week', () => {
+    const playerSchedules = [
+      playerSchedule('Alice', 1, confirmedNow),
+      playerSchedule('Bob', 1, confirmedLastWeek),
+      playerSchedule('Cara', 1, null),
+    ];
+
+    expect(namesByGroup(playerSchedules)).toEqual({
+      confirmed: ['Alice'],
+      unconfirmed: ['Bob', 'Cara'],
+    });
+  });
+
+  it('leaves out players without a schedule from both groups', () => {
+    const playerSchedules = [
+      playerSchedule('Dana', 0, confirmedNow),
+      playerSchedule('Evan', 0, null),
+    ];
+
+    expect(namesByGroup(playerSchedules)).toEqual({
+      confirmed: [],
+      unconfirmed: [],
+    });
+  });
+
+  it('returns empty groups while the schedules are loading', () => {
+    expect(namesByGroup(undefined)).toEqual({ confirmed: [], unconfirmed: [] });
   });
 });
 

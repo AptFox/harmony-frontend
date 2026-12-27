@@ -2,6 +2,7 @@ import {
   AvailabilityMap,
   HourOfDay,
   PlayerHourStatus,
+  PlayerSchedule,
   ScheduleSlotTimes,
   ParsedScheduleSlot,
   TimeOff,
@@ -166,6 +167,24 @@ export function isConfirmedThisWeek(
   const confirmedInstant = Temporal.Instant.from(confirmedAt);
   const weekStartInstant = getCurrentWeekStart(leagueTimeZoneId).toInstant();
   return Temporal.Instant.compare(confirmedInstant, weekStartInstant) >= 0;
+}
+
+/** Splits the players who have a weekly schedule into those who confirmed it this week and those who haven't. */
+export function splitSchedulesByConfirmation(
+  playerSchedules: PlayerSchedule[] | undefined,
+  leagueTimeZoneId: string
+): { confirmed: PlayerSchedule[]; unconfirmed: PlayerSchedule[] } {
+  const schedulesWithSlots = (playerSchedules ?? []).filter(
+    (schedule) => schedule.availability.weeklyAvailabilitySlots.length > 0
+  );
+  const isConfirmed = (schedule: PlayerSchedule) =>
+    isConfirmedThisWeek(schedule.availability.confirmedAt, leagueTimeZoneId);
+  return {
+    confirmed: schedulesWithSlots.filter(isConfirmed),
+    unconfirmed: schedulesWithSlots.filter(
+      (schedule) => !isConfirmed(schedule)
+    ),
+  };
 }
 
 /** How many weeks past the current one the schedule tables can show. */

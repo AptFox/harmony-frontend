@@ -22,12 +22,15 @@ const timeZoneId = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const team = { id: 'team-1' } as Team;
 const mondayColumnIndex = 1;
 
-/** Builds a player schedule with one weekly slot in the local time zone. */
+const confirmedNow = new Date().toISOString();
+
+/** Builds a player schedule with one weekly slot in the local time zone, confirmed this week unless told otherwise. */
 function playerSchedule(
   playerName: string,
   dayOfWeek: string,
   startTime: string,
-  endTime: string
+  endTime: string,
+  confirmedAt: string | null = confirmedNow
 ): PlayerSchedule {
   return {
     playerId: 1,
@@ -44,6 +47,7 @@ function playerSchedule(
         },
       ],
       timeOffs: [],
+      confirmedAt,
     },
   };
 }
@@ -52,17 +56,21 @@ const alice = playerSchedule('Alice', 'Mon', '18:00:00', '22:00:00');
 const bob = playerSchedule('Bob', 'Mon', '20:00:00', '23:00:00');
 const cara = playerSchedule('Cara', 'Tue', '18:00:00', '20:00:00');
 
-/** Renders the table for Alice, Bob and Cara with the given players selected. */
-function renderTable(selectedPlayers: string[]) {
+/** Renders the table for the given players, Alice, Bob and Cara by default, with the given players selected. */
+function renderTable(
+  selectedPlayers: string[],
+  playerSchedules: PlayerSchedule[] = [alice, bob, cara]
+) {
   useUserMock.mockReturnValue({ user: { twelveHourClock: false } } as never);
   useTeamScheduleMock.mockReturnValue({
-    teamSchedule: { playerSchedules: [alice, bob, cara] },
+    teamSchedule: { playerSchedules },
   } as never);
 
   render(
     <TeamScheduleTable
       team={team}
       selectedTimeZoneId={timeZoneId}
+      leagueTimeZoneId={timeZoneId}
       selectedPlayers={selectedPlayers}
     />
   );
@@ -168,6 +176,78 @@ describe('TeamScheduleTable', () => {
     });
   });
 
+  describe('schedule confirmations', () => {
+    const confirmedLastWeek = getWeekStart(timeZoneId, -1)
+      .toInstant()
+      .toString();
+    const bobConfirmedLastWeek = playerSchedule(
+      'Bob',
+      'Mon',
+      '20:00:00',
+      '23:00:00',
+      confirmedLastWeek
+    );
+    const caraNeverConfirmed = playerSchedule(
+      'Cara',
+      'Tue',
+      '18:00:00',
+      '20:00:00',
+      null
+    );
+
+    it('leaves out the hours of players who have not confirmed this week', () => {
+      renderTable([], [alice, bobConfirmedLastWeek]);
+
+      const popover = openMondaySlotPopover('20h');
+
+      expect(within(mondayCell('20h')).getByRole('button')).toHaveTextContent(
+        '1'
+      );
+      expect(within(popover).getByText('Alice')).toBeInTheDocument();
+      expect(within(popover).queryByText('Bob')).not.toBeInTheDocument();
+    });
+
+    it('shows the no confirmed schedules overlay when no one has confirmed', () => {
+      renderTable([], [bobConfirmedLastWeek, caraNeverConfirmed]);
+
+      expect(screen.getByText('No confirmed schedules')).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          'Players have not confirmed their availability for the current week'
+        )
+      ).toBeInTheDocument();
+    });
+
+    it('does not show the no confirmed schedules overlay when someone has confirmed', () => {
+      renderTable([], [alice, bobConfirmedLastWeek]);
+
+      expect(
+        screen.queryByText('No confirmed schedules')
+      ).not.toBeInTheDocument();
+    });
+
+    it('lists unconfirmed players in their own roster section', () => {
+      renderTable([], [alice, bobConfirmedLastWeek]);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Team roster' }));
+      const roster = screen.getByRole('dialog');
+
+      const rosterTextInOrder = within(roster)
+        .getAllByText(/^(Alice|Unconfirmed|Bob)$/)
+        .map((element) => element.textContent);
+      expect(rosterTextInOrder).toEqual(['Alice', 'Unconfirmed', 'Bob']);
+    });
+
+    it('leaves out the unconfirmed roster section when everyone has confirmed', () => {
+      renderTable([], [alice, bob]);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Team roster' }));
+      const roster = screen.getByRole('dialog');
+
+      expect(within(roster).queryByText('Unconfirmed')).not.toBeInTheDocument();
+    });
+  });
+
   describe('week navigation', () => {
     it('leaves out time off until its week is shown', () => {
       const nextMondayAtTwenty = getWeekStart(timeZoneId, 1).with({ hour: 20 });
@@ -200,6 +280,7 @@ describe('TeamScheduleTable', () => {
         <TeamScheduleTable
           team={team}
           selectedTimeZoneId={timeZoneId}
+          leagueTimeZoneId={timeZoneId}
           selectedPlayers={[]}
         />
       );

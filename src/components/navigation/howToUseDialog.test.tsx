@@ -15,6 +15,18 @@ describe('HowToUseDialog', () => {
     ).toBeInTheDocument();
   });
 
+  it("explains that confirmations reset on Monday in the league's time zone", () => {
+    render(<HowToUseDialog />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'How to use' }));
+
+    expect(
+      screen.getByText(
+        /Confirmations reset every Monday at midnight in your league's time zone/
+      )
+    ).toBeInTheDocument();
+  });
+
   it('shows the Team tips when that tab is chosen', () => {
     render(<HowToUseDialog />);
     fireEvent.click(screen.getByRole('button', { name: 'How to use' }));

@@ -25,6 +25,9 @@ const helpTopics: HelpTopic[] = [
     tips: [
       'Pick the days and hours you are normally available.',
       'Your schedule repeats every week until you update it.',
+      'Confirm your schedule each week to let your team know it is still accurate. Tap "Confirm" on your schedule card, then save it as is or update it first.',
+      "Confirmations reset every Monday at midnight in your league's time zone, so you will need to confirm again each week.",
+      'The checkbox next to "Confirmed" on your schedule card shows whether you have confirmed this week.',
       'If your time zone changes, update your schedule.',
     ],
   },
@@ -46,6 +49,7 @@ const helpTopics: HelpTopic[] = [
       'The schedule card has a tab for each team in your franchise. It opens on your team, marked with the team icon.',
       'Each hour shows how many players are available. Brighter hours have more players available.',
       'Tap an hour to see who is available.',
+      'Only players who have confirmed their schedule this week are counted. Players who have not confirmed are listed as unconfirmed in the roster and the player filter.',
       'Use the time zone selector and player filter to change what the card shows.',
     ],
   },
