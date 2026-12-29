@@ -13,6 +13,7 @@ latest_tag() {
 }
 
 # Prints major, minor, patch or none: the biggest bump implied by the non-merge commits in a revision range.
+# A release gets one bump however many commits it holds, so three fixes since v1.2.0 still give v1.2.1.
 bump_level() {
   local range="$1"
   local subjects bodies

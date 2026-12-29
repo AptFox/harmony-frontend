@@ -44,6 +44,7 @@ export default function FranchiseScheduleCard({
     getCurrentTimeZoneId()
   );
   const timeZones: TimeZone[] = getTimeZones(orgTimeZoneId);
+  const leagueTimeZoneId = orgTimeZoneId ?? getCurrentTimeZoneId();
   const onSelectedTeamChange = (teamId: string) => {
     setChosenTeamId(teamId);
     setSelectedPlayers([]);
@@ -81,6 +82,7 @@ export default function FranchiseScheduleCard({
     return (
       <PlayerFilterPopover
         playerSchedules={playerSchedules}
+        leagueTimeZoneId={leagueTimeZoneId}
         selectedPlayers={selectedPlayers}
         setSelectedPlayers={setSelectedPlayers}
       />
@@ -124,6 +126,7 @@ export default function FranchiseScheduleCard({
               <TeamScheduleTable
                 team={selectedTeam}
                 selectedTimeZoneId={selectedTimeZoneId}
+                leagueTimeZoneId={leagueTimeZoneId}
                 selectedPlayers={selectedPlayers}
               />
             )}

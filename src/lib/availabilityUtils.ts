@@ -2,6 +2,7 @@ import {
   AvailabilityMap,
   HourOfDay,
   PlayerHourStatus,
+  PlayerSchedule,
   ScheduleSlotTimes,
   ParsedScheduleSlot,
   TimeOff,
@@ -155,6 +156,63 @@ export function getCurrentWeekStart(
   const now = Temporal.Now.zonedDateTimeISO(viewerTimeZoneId).startOfDay();
   const daysSinceMonday = now.dayOfWeek - 1; // Monday = 1
   return now.subtract({ days: daysSinceMonday });
+}
+
+/** Whether a schedule confirmation falls on or after this week's Monday at midnight in the league's time zone. */
+export function isConfirmedThisWeek(
+  confirmedAt: string | null | undefined,
+  leagueTimeZoneId: string
+): boolean {
+  if (!confirmedAt) return false;
+  const confirmedInstant = Temporal.Instant.from(confirmedAt);
+  const weekStartInstant = getCurrentWeekStart(leagueTimeZoneId).toInstant();
+  return Temporal.Instant.compare(confirmedInstant, weekStartInstant) >= 0;
+}
+
+/** Splits the players who have a weekly schedule into those who confirmed it this week and those who haven't. */
+export function splitSchedulesByConfirmation(
+  playerSchedules: PlayerSchedule[] | undefined,
+  leagueTimeZoneId: string
+): { confirmed: PlayerSchedule[]; unconfirmed: PlayerSchedule[] } {
+  const schedulesWithSlots = (playerSchedules ?? []).filter(
+    (schedule) => schedule.availability.weeklyAvailabilitySlots.length > 0
+  );
+  const isConfirmed = (schedule: PlayerSchedule) =>
+    isConfirmedThisWeek(schedule.availability.confirmedAt, leagueTimeZoneId);
+  return {
+    confirmed: schedulesWithSlots.filter(isConfirmed),
+    unconfirmed: schedulesWithSlots.filter(
+      (schedule) => !isConfirmed(schedule)
+    ),
+  };
+}
+
+/** How many weeks past the current one the schedule tables can show. */
+export const MAX_WEEKS_AHEAD = 3;
+
+/** The Monday that starts the week `weeksAhead` weeks after the current one, in the viewer's time zone. */
+export function getWeekStart(
+  viewerTimeZoneId: string,
+  weeksAhead: number
+): Temporal.ZonedDateTime {
+  return getCurrentWeekStart(viewerTimeZoneId).add({ weeks: weeksAhead });
+}
+
+/** Formats the week starting on `weekStart` as a short date range in that date's time zone, e.g. "Dec 28 – Jan 3". */
+export function formatWeekRange(
+  weekStart: Temporal.ZonedDateTime,
+  locale: string = getCurrentUserLocale()
+): string {
+  const weekEnd = weekStart.add({ days: 6 });
+  const formatter = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    timeZone: weekStart.timeZoneId,
+  });
+  return formatter.formatRange(
+    new Date(weekStart.epochMilliseconds),
+    new Date(weekEnd.epochMilliseconds)
+  );
 }
 
 export function getDayOfWeekToDatesMap(

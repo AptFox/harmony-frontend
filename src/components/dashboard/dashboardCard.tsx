@@ -36,7 +36,10 @@ export default function DashboardCard({
   subtitle?: ReactNode;
   buttonContent?: string | ReactNode;
   dialogContent?:
-    | ((setDialogOpen: Dispatch<SetStateAction<boolean>>) => ReactNode)
+    | ((
+        setDialogOpen: Dispatch<SetStateAction<boolean>>,
+        dialogOpen: boolean
+      ) => ReactNode)
     | (() => ReactNode);
   firstElement?: () => ReactNode;
   secondElement?: () => ReactNode;
@@ -75,7 +78,7 @@ export default function DashboardCard({
                 <DialogTrigger asChild>
                   <Button>{buttonContent}</Button>
                 </DialogTrigger>
-                {dialogContent && dialogContent(setDialogOpen)}
+                {dialogContent && dialogContent(setDialogOpen, dialogOpen)}
               </form>
             </Dialog>
           )}

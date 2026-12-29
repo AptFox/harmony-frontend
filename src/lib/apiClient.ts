@@ -1,6 +1,6 @@
-import axios from 'axios';
+import { create } from 'axios';
 
-const apiClient = axios.create({
+const apiClient = create({
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080',
   headers: {
     'Content-Type': 'application/json',

@@ -13,7 +13,7 @@ describe('NavPageTitle', () => {
     render(<NavPageTitle />);
 
     expect(
-      screen.getByRole('heading', { name: 'My Schedule' })
+      screen.getByRole('heading', { name: 'Schedule' })
     ).toBeInTheDocument();
   });
 
@@ -22,9 +22,7 @@ describe('NavPageTitle', () => {
 
     render(<NavPageTitle />);
 
-    expect(
-      screen.getByRole('heading', { name: 'My Team' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Team' })).toBeInTheDocument();
   });
 
   it('renders nothing on pages without a label', () => {

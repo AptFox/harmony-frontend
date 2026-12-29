@@ -15,6 +15,7 @@ import { isScheduleError, logError } from '@/lib/utils';
 
 export const SCHEDULE_SWR_KEY = '/api/availability/@me';
 const WEEKLY_SCHEDULE_URL = '/api/availability/weekly';
+const SCHEDULE_CONFIRMATION_URL = `${WEEKLY_SCHEDULE_URL}/confirmation`;
 const TIME_OFF_URL = '/api/availability/time_off';
 
 export const ScheduleContextProvider = ({
@@ -75,6 +76,16 @@ export const ScheduleContextProvider = ({
     }
   };
 
+  const confirmSchedule = async () => {
+    try {
+      await apiPost(SCHEDULE_CONFIRMATION_URL, accessToken, undefined);
+      triggerAllScheduleKeyRefresh();
+    } catch (err: unknown) {
+      logError(err, 'Schedule confirmation failed.');
+      throw err;
+    }
+  };
+
   const addTimeOff = async (
     timeOff: TimeOffRequest
   ): Promise<string[] | void> => {
@@ -118,6 +129,7 @@ export const ScheduleContextProvider = ({
         availability,
         overwriteSchedule,
         deleteSchedule,
+        confirmSchedule,
         addTimeOff,
         deleteTimeOff,
         isLoading,

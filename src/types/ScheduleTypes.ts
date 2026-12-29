@@ -48,6 +48,7 @@ export type TimeOffRequest = {
 export type Availability = {
   weeklyAvailabilitySlots: ScheduleSlot[];
   timeOffs: TimeOff[];
+  confirmedAt?: string | null;
 };
 
 export type HourOfDay = {
@@ -66,6 +67,7 @@ export type ScheduleContextType = {
   availability: Availability | undefined;
   overwriteSchedule: (slots: ScheduleSlotRequest[]) => Promise<string[] | void>;
   deleteSchedule: () => Promise<void>;
+  confirmSchedule: () => Promise<void>;
   addTimeOff: (timeOff: TimeOffRequest) => Promise<string[] | void>;
   deleteTimeOff: (timeOff: TimeOff) => Promise<string[] | void>;
   isLoading: boolean;
