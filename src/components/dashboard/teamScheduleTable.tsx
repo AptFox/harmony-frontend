@@ -3,21 +3,23 @@
 import { Table, TableRow, TableBody, TableCell } from '@/components/ui/table';
 import ScheduleTableHeader from '@/components/dashboard/scheduleTableHeader';
 import FloatingIconCaption from '@/components/dashboard/floatingIconCaption';
+import IconPopover from '@/components/dashboard/iconPopover';
 import ScheduleEmptyOverlay from '@/components/dashboard/scheduleEmptyOverlay';
 import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   createEmptyAvailability,
   createHoursInDayArray,
   getCurrentUserLocale,
-  getCurrentWeekStart,
   getDayCurrentDayOfWeekStr,
   getDayOfWeekToDatesMap,
   setHourStatusInMap,
   sortedDaysOfWeek,
+  splitSchedulesByConfirmation,
 } from '@/lib/availabilityUtils';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
+import { useWeekNavigation } from '@/hooks/useWeekNavigation';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import DashboardPopoverContent from '@/components/dashboard/dashboardPopoverContent';
 import SlotPopoverHeader from '@/components/dashboard/slotPopoverHeader';
@@ -29,81 +31,77 @@ import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
 import { scrollTableToBottom } from '@/lib/utils';
 
+/** The team's combined weekly availability, counting only players who confirmed their schedule this week. */
 export default function TeamScheduleTable({
   team,
   selectedTimeZoneId,
+  leagueTimeZoneId,
   selectedPlayers,
 }: {
   team: Team | undefined;
   selectedTimeZoneId: string;
+  leagueTimeZoneId: string;
   selectedPlayers: string[];
 }) {
   const { user } = useUser();
   const twelveHourClock =
     user?.twelveHourClock === undefined ? true : user?.twelveHourClock;
-  const mondayOfCurrentWeek = getCurrentWeekStart(selectedTimeZoneId);
+  const weekNavigation = useWeekNavigation(selectedTimeZoneId);
   const { teamSchedule } = useTeamSchedule(team?.id);
   const playerSchedules = teamSchedule?.playerSchedules;
-  const dayOfWeekToDatesMap = useMemo(
-    () =>
-      getDayOfWeekToDatesMap(
-        selectedTimeZoneId,
-        getCurrentWeekStart(selectedTimeZoneId)
-      ),
-    [selectedTimeZoneId]
+  const { confirmed: confirmedSchedules, unconfirmed: unconfirmedSchedules } =
+    splitSchedulesByConfirmation(playerSchedules, leagueTimeZoneId);
+  const dayOfWeekToDatesMap = getDayOfWeekToDatesMap(
+    selectedTimeZoneId,
+    weekNavigation.weekStart
   );
 
   const hoursInDay: HourOfDay[] = createHoursInDayArray();
 
   function setAvailabilityInMap() {
     const map = createEmptyAvailability(hoursInDay);
-    const recalculatedMap = getDayOfWeekToDatesMap(
-      selectedTimeZoneId,
-      mondayOfCurrentWeek
-    );
-    if (playerSchedules !== undefined) {
-      playerSchedules.forEach((playerSchedule) => {
-        const playerName = playerSchedule.playerName;
-        const weeklyAvailabilitySlotsForPlayer =
-          playerSchedule.availability.weeklyAvailabilitySlots;
-        const timeOffsForPlayer = playerSchedule.availability.timeOffs;
+    confirmedSchedules.forEach((playerSchedule) => {
+      const playerName = playerSchedule.playerName;
+      const weeklyAvailabilitySlotsForPlayer =
+        playerSchedule.availability.weeklyAvailabilitySlots;
+      const timeOffsForPlayer = playerSchedule.availability.timeOffs;
 
-        const parsedSlots = parseScheduleSlots(
-          weeklyAvailabilitySlotsForPlayer,
-          recalculatedMap,
-          selectedTimeZoneId
+      const parsedSlots = parseScheduleSlots(
+        weeklyAvailabilitySlotsForPlayer,
+        dayOfWeekToDatesMap,
+        selectedTimeZoneId
+      );
+      sortedDaysOfWeek.forEach((dayOfWeek) => {
+        const availabilitySlotsForDayOfWeek = parsedSlots.filter(
+          (slot) => slot.dayOfWeek === dayOfWeek
         );
-        sortedDaysOfWeek.forEach((dayOfWeek) => {
-          const availabilitySlotsForDayOfWeek = parsedSlots.filter(
-            (slot) => slot.dayOfWeek === dayOfWeek
+        availabilitySlotsForDayOfWeek.forEach((slot) => {
+          setHourStatusInMap(
+            map,
+            selectedTimeZoneId,
+            dayOfWeek,
+            dayOfWeekToDatesMap,
+            slot,
+            timeOffsForPlayer,
+            hoursInDay,
+            true,
+            playerName
           );
-          availabilitySlotsForDayOfWeek.forEach((slot) => {
-            // We're operating on only slots that players are confirmed to be available
-            setHourStatusInMap(
-              map,
-              selectedTimeZoneId,
-              dayOfWeek,
-              recalculatedMap,
-              slot,
-              timeOffsForPlayer,
-              hoursInDay,
-              true,
-              playerName
-            );
-          });
         });
       });
-    }
+    });
     return map;
   }
 
   const availabilityMap = setAvailabilityInMap();
-  const currentDayOfWeek = getDayCurrentDayOfWeekStr(selectedTimeZoneId);
+  const highlightedDayOfWeek = weekNavigation.isCurrentWeek
+    ? getDayCurrentDayOfWeekStr(selectedTimeZoneId)
+    : '';
 
   const isFiltering = selectedPlayers.length > 0;
   const shadeTotalPlayerCount = isFiltering
     ? selectedPlayers.length
-    : (playerSchedules?.length ?? 0);
+    : confirmedSchedules.length;
 
   /** Whether a slot is highlighted: anyone is free, or when filtering, every selected player is free. */
   const isSlotShown = (playerHourStatus: PlayerHourStatus) => {
@@ -154,7 +152,18 @@ export default function TeamScheduleTable({
     <Badge
       key={playerName}
       variant="outline"
-      className="rounded-sm border-primary/50 bg-primary/10 px-1.5"
+      className="rounded-sm border-primary bg-primary/20 px-1.5"
+    >
+      <span className="max-w-28 truncate">{playerName}</span>
+    </Badge>
+  );
+
+  /** A muted, card-style outlined badge for someone who hasn't confirmed their schedule this week. */
+  const unconfirmedPlayerBadge = (playerName: string) => (
+    <Badge
+      key={playerName}
+      variant="outline"
+      className="rounded-sm px-1.5 text-muted-foreground"
     >
       <span className="max-w-28 truncate">{playerName}</span>
     </Badge>
@@ -222,19 +231,45 @@ export default function TeamScheduleTable({
   );
   const noSchedulesSubmittedForTeam =
     !noPlayersOnTeam && scheduleSlots?.length == 0;
+  const noConfirmedSchedules =
+    unconfirmedSchedules.length > 0 && confirmedSchedules.length === 0;
   const playerNames = playerSchedules?.map((sched) => sched.playerName) ?? [];
   const playerRoster = playerNames.join(', ');
-  const emptyErrorTitle = noSchedulesSubmittedForTeam
-    ? 'No schedules found'
-    : 'No players found';
-  const emptyErrorDesc = noSchedulesSubmittedForTeam
-    ? `No availability found: ${playerRoster}`
-    : 'This usually means that there are no players on this team.';
-  const emptyErrorIcon = noSchedulesSubmittedForTeam ? (
-    <CalendarX2 />
-  ) : (
-    <UserX />
+  const confirmedPlayerNames = confirmedSchedules.map(
+    (schedule) => schedule.playerName
   );
+  const unconfirmedPlayerNames = playerNames.filter(
+    (playerName) => !confirmedPlayerNames.includes(playerName)
+  );
+
+  /** The overlay shown when the table has no hours to show, or undefined when it does. */
+  const getEmptyState = () => {
+    if (noPlayersOnTeam) {
+      return {
+        icon: <UserX />,
+        title: 'No players found',
+        description: 'There are no players on this team.',
+      };
+    }
+    if (noSchedulesSubmittedForTeam) {
+      return {
+        icon: <CalendarX2 />,
+        title: 'No schedules found',
+        description:
+          'Players on this team have not submitted their availability',
+      };
+    }
+    if (noConfirmedSchedules) {
+      return {
+        icon: <CalendarX2 />,
+        title: 'No confirmed schedules',
+        description:
+          'Players have not confirmed their availability for the current week',
+      };
+    }
+    return undefined;
+  };
+  const emptyState = getEmptyState();
   const hasSharedHours = Array.from(availabilityMap.values()).some(
     (playerHourStatusByDay) =>
       Array.from(playerHourStatusByDay.values()).some(isSlotShown)
@@ -245,18 +280,30 @@ export default function TeamScheduleTable({
     <div className="@container relative flex flex-auto max-h-full">
       <Table ref={scrollTableToBottom}>
         {playerRoster && !noSchedulesSubmittedForTeam && (
-          <FloatingIconCaption
-            label="Team roster"
-            icon={Users}
-            iconText="Roster"
-          >
-            <div className="flex flex-wrap justify-center gap-1">
-              {playerNames.map(playerBadge)}
-            </div>
+          <FloatingIconCaption weekNavigation={weekNavigation}>
+            <IconPopover label="Team roster" icon={Users} iconText="Roster">
+              {confirmedPlayerNames.length > 0 && (
+                <div className="flex flex-wrap justify-center gap-1">
+                  {confirmedPlayerNames.map(playerBadge)}
+                </div>
+              )}
+              {confirmedPlayerNames.length > 0 &&
+                unconfirmedPlayerNames.length > 0 && (
+                  <Separator className="my-2" />
+                )}
+              {unconfirmedPlayerNames.length > 0 && (
+                <div className="flex flex-col items-center gap-1">
+                  <p className="text-xs text-muted-foreground">Unconfirmed</p>
+                  <div className="flex flex-wrap justify-center gap-1">
+                    {unconfirmedPlayerNames.map(unconfirmedPlayerBadge)}
+                  </div>
+                </div>
+              )}
+            </IconPopover>
           </FloatingIconCaption>
         )}
         <ScheduleTableHeader
-          currentDayOfWeek={currentDayOfWeek}
+          currentDayOfWeek={highlightedDayOfWeek}
           dayOfWeekToDatesMap={dayOfWeekToDatesMap}
           fullDatesFrom="sm"
           showHourColumn
@@ -276,7 +323,7 @@ export default function TeamScheduleTable({
                     {Array.from(mapOfPlayerHourStatus.entries()).map(
                       ([day, playerHourStatus]) => {
                         const slotCoordinate = `${day}-${hourOfDay.absHourStr}`;
-                        const isToday = day === currentDayOfWeek;
+                        const isToday = day === highlightedDayOfWeek;
                         const isShown = isSlotShown(playerHourStatus);
                         return (
                           <TableCell
@@ -304,11 +351,11 @@ export default function TeamScheduleTable({
             )}
         </TableBody>
       </Table>
-      {(noPlayersOnTeam || noSchedulesSubmittedForTeam) && (
+      {emptyState && (
         <ScheduleEmptyOverlay
-          icon={emptyErrorIcon}
-          title={emptyErrorTitle}
-          description={emptyErrorDesc}
+          icon={emptyState.icon}
+          title={emptyState.title}
+          description={emptyState.description}
         />
       )}
       {noSharedHoursForSelection && (

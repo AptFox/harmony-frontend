@@ -60,7 +60,11 @@ beforeEach(() => {
       playerSchedules: [
         {
           playerName: 'Alice',
-          availability: { weeklyAvailabilitySlots: [{}], timeOffs: [] },
+          availability: {
+            weeklyAvailabilitySlots: [{}],
+            timeOffs: [],
+            confirmedAt: new Date().toISOString(),
+          },
         },
       ],
     },

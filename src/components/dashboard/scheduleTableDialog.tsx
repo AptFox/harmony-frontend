@@ -240,11 +240,11 @@ export function ScheduleTableDialog({
   }
 
   return (
-    <DialogContent className="flex h-[100dvh] max-h-[100dvh] max-w-sm flex-col overflow-y-auto bg-secondary sm:grid sm:h-auto sm:max-w-115">
+    <DialogContent className="flex max-h-[100dvh] max-w-sm flex-col overflow-y-auto bg-secondary sm:grid sm:max-w-115">
       <DialogHeader>
         <DialogTitle>Update schedule</DialogTitle>
       </DialogHeader>
-      <div className="@container relative flex min-h-[120px] w-full flex-1 border-y-1 sm:h-[320px] sm:flex-none">
+      <div className="@container relative flex h-[320px] w-full flex-none border-y-1">
         <Table ref={scrollTableToBottom}>
           <FloatingTableCaption>
             <Button

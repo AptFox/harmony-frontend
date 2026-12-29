@@ -211,7 +211,7 @@ export default function TimeOffTable() {
 
   return (
     <DashboardCard
-      title="Time Off (TO)"
+      title="Time Off"
       buttonContent="Add"
       dialogContent={dialogContent}
       secondElement={deleteModeButton}
