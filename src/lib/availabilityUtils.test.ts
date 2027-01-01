@@ -1,6 +1,7 @@
 import { Temporal } from '@js-temporal/polyfill';
 import {
   createHoursInDayArray,
+  formatDateToCurrentLocale,
   formatWeekRange,
   getCurrentWeekStart,
   getEndHourForStart,
@@ -124,6 +125,18 @@ describe('formatWeekRange', () => {
     );
 
     expect(formatWeekRange(monday, 'en-US')).toMatch(/^Mar 29\s–\sApr 4$/);
+  });
+});
+
+describe('formatDateToCurrentLocale', () => {
+  it("formats the date in its own time zone, not the viewer's", () => {
+    const tokyoMonday = Temporal.ZonedDateTime.from(
+      '2027-01-04T00:00[Asia/Tokyo]'
+    );
+
+    expect(
+      formatDateToCurrentLocale(tokyoMonday, 'en-US', { day: 'numeric' })
+    ).toBe('4');
   });
 });
 
