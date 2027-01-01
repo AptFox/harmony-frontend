@@ -88,7 +88,10 @@ export const formatDateToCurrentLocale = (
   }
 ) => {
   const dateToUse = zdt ? new Date(zdt.epochMilliseconds) : zdt;
-  const formatter = new Intl.DateTimeFormat(locale, options);
+  const formatter = new Intl.DateTimeFormat(locale, {
+    timeZone: zdt?.timeZoneId,
+    ...options,
+  });
 
   return formatter.format(dateToUse);
 };

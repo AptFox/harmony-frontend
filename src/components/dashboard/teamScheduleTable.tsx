@@ -9,17 +9,20 @@ import { HourOfDay, PlayerHourStatus } from '@/types/ScheduleTypes';
 import { useUser } from '@/contexts';
 import React from 'react';
 import {
-  createEmptyAvailability,
   createHoursInDayArray,
   getCurrentUserLocale,
   getDayCurrentDayOfWeekStr,
   getDayOfWeekToDatesMap,
-  setHourStatusInMap,
-  sortedDaysOfWeek,
   splitSchedulesByConfirmation,
 } from '@/lib/availabilityUtils';
+import {
+  buildTeamAvailabilityMap,
+  countShownPlayers as countShownPlayersFor,
+  getAvailabilityShade as getAvailabilityShadeFor,
+  isSlotShown as isSlotShownFor,
+} from '@/lib/teamAvailability';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
-import { useWeekNavigation } from '@/hooks/useWeekNavigation';
+import { WeekNavigation } from '@/hooks/useWeekNavigation';
 import { Popover, PopoverTrigger } from '@/components/ui/popover';
 import DashboardPopoverContent from '@/components/dashboard/dashboardPopoverContent';
 import SlotPopoverHeader from '@/components/dashboard/slotPopoverHeader';
@@ -27,7 +30,6 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Team } from '@/types/OrganizationTypes';
 import { CalendarX2, Users, UserX } from 'lucide-react';
-import { parseScheduleSlots } from '@/lib/availabilityService';
 import { Temporal } from '@js-temporal/polyfill';
 import { scrollTableToBottom } from '@/lib/utils';
 
@@ -37,16 +39,17 @@ export default function TeamScheduleTable({
   selectedTimeZoneId,
   leagueTimeZoneId,
   selectedPlayers,
+  weekNavigation,
 }: {
   team: Team | undefined;
   selectedTimeZoneId: string;
   leagueTimeZoneId: string;
   selectedPlayers: string[];
+  weekNavigation: WeekNavigation;
 }) {
   const { user } = useUser();
   const twelveHourClock =
     user?.twelveHourClock === undefined ? true : user?.twelveHourClock;
-  const weekNavigation = useWeekNavigation(selectedTimeZoneId);
   const { teamSchedule } = useTeamSchedule(team?.id);
   const playerSchedules = teamSchedule?.playerSchedules;
   const { confirmed: confirmedSchedules, unconfirmed: unconfirmedSchedules } =
@@ -58,42 +61,12 @@ export default function TeamScheduleTable({
 
   const hoursInDay: HourOfDay[] = createHoursInDayArray();
 
-  function setAvailabilityInMap() {
-    const map = createEmptyAvailability(hoursInDay);
-    confirmedSchedules.forEach((playerSchedule) => {
-      const playerName = playerSchedule.playerName;
-      const weeklyAvailabilitySlotsForPlayer =
-        playerSchedule.availability.weeklyAvailabilitySlots;
-      const timeOffsForPlayer = playerSchedule.availability.timeOffs;
-
-      const parsedSlots = parseScheduleSlots(
-        weeklyAvailabilitySlotsForPlayer,
-        dayOfWeekToDatesMap,
-        selectedTimeZoneId
-      );
-      sortedDaysOfWeek.forEach((dayOfWeek) => {
-        const availabilitySlotsForDayOfWeek = parsedSlots.filter(
-          (slot) => slot.dayOfWeek === dayOfWeek
-        );
-        availabilitySlotsForDayOfWeek.forEach((slot) => {
-          setHourStatusInMap(
-            map,
-            selectedTimeZoneId,
-            dayOfWeek,
-            dayOfWeekToDatesMap,
-            slot,
-            timeOffsForPlayer,
-            hoursInDay,
-            true,
-            playerName
-          );
-        });
-      });
-    });
-    return map;
-  }
-
-  const availabilityMap = setAvailabilityInMap();
+  const availabilityMap = buildTeamAvailabilityMap(
+    confirmedSchedules,
+    selectedTimeZoneId,
+    dayOfWeekToDatesMap,
+    hoursInDay
+  );
   const highlightedDayOfWeek = weekNavigation.isCurrentWeek
     ? getDayCurrentDayOfWeekStr(selectedTimeZoneId)
     : '';
@@ -103,39 +76,12 @@ export default function TeamScheduleTable({
     ? selectedPlayers.length
     : confirmedSchedules.length;
 
-  /** Whether a slot is highlighted: anyone is free, or when filtering, every selected player is free. */
-  const isSlotShown = (playerHourStatus: PlayerHourStatus) => {
-    if (!playerHourStatus.isAvailable) return false;
-    if (!isFiltering) return true;
-    return selectedPlayers.every((playerName) =>
-      playerHourStatus.availablePlayers.has(playerName)
-    );
-  };
-
-  /** Counts the free players a slot represents: only the selected ones when filtering, otherwise everyone. */
-  const countShownPlayers = (playerHourStatus: PlayerHourStatus) => {
-    if (!isFiltering) return playerHourStatus.availablePlayers.size;
-    return selectedPlayers.filter((playerName) =>
-      playerHourStatus.availablePlayers.has(playerName)
-    ).length;
-  };
-
-  // Static class list so Tailwind can detect every shade at build time
-  const availabilityShades = [
-    'bg-primary/40',
-    'bg-primary/50',
-    'bg-primary/60',
-    'bg-primary/70',
-    'bg-primary/80',
-  ];
-  const getAvailabilityShade = (availablePlayerCount: number) => {
-    if (shadeTotalPlayerCount === 0) return availabilityShades[0];
-    const ratio = availablePlayerCount / shadeTotalPlayerCount;
-    const index = Math.ceil(ratio * availabilityShades.length) - 1;
-    return availabilityShades[
-      Math.min(Math.max(index, 0), availabilityShades.length - 1)
-    ];
-  };
+  const isSlotShown = (playerHourStatus: PlayerHourStatus) =>
+    isSlotShownFor(playerHourStatus, selectedPlayers);
+  const countShownPlayers = (playerHourStatus: PlayerHourStatus) =>
+    countShownPlayersFor(playerHourStatus, selectedPlayers);
+  const getAvailabilityShade = (availablePlayerCount: number) =>
+    getAvailabilityShadeFor(availablePlayerCount, shadeTotalPlayerCount);
 
   const formatPopoverDatePart = (
     zdt: Temporal.ZonedDateTime | undefined,

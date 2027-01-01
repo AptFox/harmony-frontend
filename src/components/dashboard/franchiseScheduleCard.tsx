@@ -11,12 +11,22 @@ import {
 import TeamScheduleTable from '@/components/dashboard/teamScheduleTable';
 import { usePlayer } from '@/hooks/usePlayer';
 import { useTeams } from '@/hooks/useTeams';
-import { getCurrentTimeZoneId, getTimeZones } from '@/lib/availabilityUtils';
+import {
+  getCurrentTimeZoneId,
+  getTimeZones,
+  splitSchedulesByConfirmation,
+} from '@/lib/availabilityUtils';
+import { useWeekNavigation } from '@/hooks/useWeekNavigation';
+import TeamScheduleScreenshotButton from '@/components/dashboard/teamScheduleScreenshotButton';
+import { getCurrentWeekTeamAvailability } from '@/lib/teamAvailability';
 import { TimeZone } from '@/types/ScheduleTypes';
 import TimeZoneSelect from '@/components/dashboard/timeZoneSelect';
 import CardSkeleton from '@/components/dashboard/cardSkeleton';
 import PlayerFilterPopover from '@/components/dashboard/playerFilterPopover';
 import { useMinimumLoading } from '@/hooks/useMinimumLoading';
+
+/** Fewest players who must have confirmed this week before the schedule can be shared as an image. */
+const MIN_CONFIRMED_PLAYERS_FOR_SCREENSHOT = 2;
 
 /** Schedules for every team in the player's franchise, switched with a tab per skill group and opening on the player's own team. */
 export default function FranchiseScheduleCard({
@@ -45,6 +55,7 @@ export default function FranchiseScheduleCard({
   );
   const timeZones: TimeZone[] = getTimeZones(orgTimeZoneId);
   const leagueTimeZoneId = orgTimeZoneId ?? getCurrentTimeZoneId();
+  const weekNavigation = useWeekNavigation(selectedTimeZoneId);
   const onSelectedTeamChange = (teamId: string) => {
     setChosenTeamId(teamId);
     setSelectedPlayers([]);
@@ -68,14 +79,38 @@ export default function FranchiseScheduleCard({
     : 'Schedule';
 
   const playerSchedules = selectedTeamSchedule?.playerSchedules;
-  const timeZoneSelect = () => {
+  const { confirmed: confirmedSchedules } = splitSchedulesByConfirmation(
+    playerSchedules,
+    leagueTimeZoneId
+  );
+  const { shownHours: currentWeekShownHours } = getCurrentWeekTeamAvailability(
+    confirmedSchedules,
+    leagueTimeZoneId,
+    selectedPlayers
+  );
+  const hasCurrentWeekAvailability = currentWeekShownHours.length > 0;
+  const hasEnoughConfirmedPlayers =
+    confirmedSchedules.length >= MIN_CONFIRMED_PLAYERS_FOR_SCREENSHOT;
+  const canShareScreenshot =
+    hasCurrentWeekAvailability && hasEnoughConfirmedPlayers;
+  const timeZoneSelectAndScreenshotButton = () => {
     return (
-      <TimeZoneSelect
-        playerSchedules={playerSchedules}
-        timeZones={timeZones}
-        selectedTimeZoneId={selectedTimeZoneId}
-        setSelectedTimeZoneId={setSelectedTimeZoneId}
-      />
+      <div className="flex items-center gap-2">
+        <TimeZoneSelect
+          playerSchedules={playerSchedules}
+          timeZones={timeZones}
+          selectedTimeZoneId={selectedTimeZoneId}
+          setSelectedTimeZoneId={setSelectedTimeZoneId}
+        />
+        <TeamScheduleScreenshotButton
+          disabled={!canShareScreenshot}
+          onOpen={weekNavigation.goToCurrentWeek}
+          teamName={selectedTeam?.name ?? 'Team'}
+          confirmedSchedules={confirmedSchedules}
+          selectedPlayers={selectedPlayers}
+          leagueTimeZoneId={leagueTimeZoneId}
+        />
+      </div>
     );
   };
   const playerFilterPopover = () => {
@@ -95,7 +130,7 @@ export default function FranchiseScheduleCard({
       <DashboardCard
         title={cardTitle}
         firstElement={playerFilterPopover}
-        secondElement={timeZoneSelect}
+        secondElement={timeZoneSelectAndScreenshotButton}
         parentClassName="flex-auto"
         showSeparator={false}
         expandable
@@ -128,6 +163,7 @@ export default function FranchiseScheduleCard({
                 selectedTimeZoneId={selectedTimeZoneId}
                 leagueTimeZoneId={leagueTimeZoneId}
                 selectedPlayers={selectedPlayers}
+                weekNavigation={weekNavigation}
               />
             )}
           </TabsContent>
