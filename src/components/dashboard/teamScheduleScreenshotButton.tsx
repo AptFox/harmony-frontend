@@ -27,7 +27,7 @@ export default function TeamScheduleScreenshotButton({
       <DialogTrigger asChild>
         <Button disabled={disabled}>
           <Camera />
-          <span className="sr-only">Share schedule image</span>
+          <span className="sr-only">Download/Share team availability</span>
         </Button>
       </DialogTrigger>
       <TeamScheduleScreenshotDialog {...screenshotProps} />

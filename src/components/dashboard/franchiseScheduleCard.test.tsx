@@ -166,7 +166,7 @@ describe('FranchiseScheduleCard', () => {
     render(<FranchiseScheduleCard orgId="org-1" orgTimeZoneId={undefined} />);
 
     expect(
-      screen.getByRole('button', { name: 'Share schedule image' })
+      screen.getByRole('button', { name: 'Download/Share team availability' })
     ).toBeDisabled();
   });
 
@@ -176,7 +176,7 @@ describe('FranchiseScheduleCard', () => {
     render(<FranchiseScheduleCard orgId="org-1" orgTimeZoneId={undefined} />);
 
     expect(
-      screen.getByRole('button', { name: 'Share schedule image' })
+      screen.getByRole('button', { name: 'Download/Share team availability' })
     ).toBeDisabled();
   });
 
@@ -184,7 +184,7 @@ describe('FranchiseScheduleCard', () => {
     render(<FranchiseScheduleCard orgId="org-1" orgTimeZoneId={undefined} />);
 
     expect(
-      screen.getByRole('button', { name: 'Share schedule image' })
+      screen.getByRole('button', { name: 'Download/Share team availability' })
     ).toBeEnabled();
   });
 
@@ -194,7 +194,7 @@ describe('FranchiseScheduleCard', () => {
     expect(screen.getByText('current week: no')).toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Share schedule image' })
+      screen.getByRole('button', { name: 'Download/Share team availability' })
     );
 
     expect(screen.getByText('current week: yes')).toBeInTheDocument();
