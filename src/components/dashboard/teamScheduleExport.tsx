@@ -24,7 +24,7 @@ export const EXPORT_WIDTH = 384;
 export const MAX_EXPORT_ROWS = 9;
 
 /** Pixels per CSS pixel in the saved image. */
-export const EXPORT_SCALE = 2;
+export const EXPORT_SCALE = 1;
 const siteHost = new URL(SITE_URL).host;
 
 /**
