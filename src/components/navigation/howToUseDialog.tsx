@@ -27,7 +27,7 @@ const helpTopics: HelpTopic[] = [
       'Your schedule repeats every week until you update it.',
       'Confirm your schedule each week to let your team know it is still accurate. Tap "Confirm" on your schedule card, then save it as is or update it first.',
       "Confirmations reset every Monday at midnight in your league's time zone, so you will need to confirm again each week.",
-      'The checkbox next to "Confirmed" on your schedule card shows whether you have confirmed this week.',
+      'The check circle next to "Confirmed" on your schedule card shows whether you have confirmed this week.',
       'If your time zone changes, update your schedule.',
     ],
   },

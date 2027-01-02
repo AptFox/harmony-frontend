@@ -4,11 +4,11 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { Toaster } from '@/components/ui/sonner';
 import { ThemeProvider } from '@/components/themeProvider';
+import { SITE_URL } from '@/lib/links';
 
 const inter = Inter({ subsets: ['latin'] });
 
-const baseUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://harmony-schedlr.com';
+const baseUrl = SITE_URL;
 const harmonyDesc = 'eSports Schedlr';
 
 export const metadata: Metadata = {

@@ -1,6 +1,6 @@
 'use client';
 
-import { Square, SquareCheckBig } from 'lucide-react';
+import { Circle, CircleCheckBig } from 'lucide-react';
 import IconPopover from '@/components/dashboard/iconPopover';
 import { timeOffTextClassName } from '@/components/dashboard/scheduleTableBody';
 import {
@@ -27,7 +27,7 @@ function formatConfirmedAt(
   return formatter.format(new Date(confirmedAt));
 }
 
-/** Square icon showing whether this week's schedule is confirmed, checked and styled like the table's TO text once it is. */
+/** Circle icon showing whether this week's schedule is confirmed, checked and styled like the table's TO text once it is. */
 export default function ScheduleConfirmationStatus({
   confirmedAt,
   confirmedThisWeek,
@@ -46,7 +46,7 @@ export default function ScheduleConfirmationStatus({
     return (
       <IconPopover
         label="Schedule confirmed this week"
-        icon={SquareCheckBig}
+        icon={CircleCheckBig}
         leadingText="Confirmed"
         iconClassName={confirmedIconClassName}
       >
@@ -68,7 +68,7 @@ export default function ScheduleConfirmationStatus({
   return (
     <IconPopover
       label="Schedule not confirmed this week"
-      icon={Square}
+      icon={Circle}
       leadingText="Confirmed"
     >
       <div className="flex flex-col">

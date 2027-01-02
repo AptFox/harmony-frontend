@@ -3,6 +3,7 @@ import { mocked } from 'jest-mock';
 import TeamScheduleTable from './teamScheduleTable';
 import { useUser } from '@/contexts';
 import { useTeamSchedule } from '@/hooks/useTeamSchedule';
+import { useWeekNavigation } from '@/hooks/useWeekNavigation';
 import { PlayerSchedule } from '@/types/ScheduleTypes';
 import { Team } from '@/types/OrganizationTypes';
 import {
@@ -56,6 +57,24 @@ const alice = playerSchedule('Alice', 'Mon', '18:00:00', '22:00:00');
 const bob = playerSchedule('Bob', 'Mon', '20:00:00', '23:00:00');
 const cara = playerSchedule('Cara', 'Tue', '18:00:00', '20:00:00');
 
+/** The table with its week navigation owned here, as FranchiseScheduleCard owns it in the app. */
+function TeamScheduleTableWithWeekNavigation({
+  selectedPlayers,
+}: {
+  selectedPlayers: string[];
+}) {
+  const weekNavigation = useWeekNavigation(timeZoneId);
+  return (
+    <TeamScheduleTable
+      team={team}
+      selectedTimeZoneId={timeZoneId}
+      leagueTimeZoneId={timeZoneId}
+      selectedPlayers={selectedPlayers}
+      weekNavigation={weekNavigation}
+    />
+  );
+}
+
 /** Renders the table for the given players, Alice, Bob and Cara by default, with the given players selected. */
 function renderTable(
   selectedPlayers: string[],
@@ -67,12 +86,7 @@ function renderTable(
   } as never);
 
   render(
-    <TeamScheduleTable
-      team={team}
-      selectedTimeZoneId={timeZoneId}
-      leagueTimeZoneId={timeZoneId}
-      selectedPlayers={selectedPlayers}
-    />
+    <TeamScheduleTableWithWeekNavigation selectedPlayers={selectedPlayers} />
   );
 }
 
@@ -276,14 +290,7 @@ describe('TeamScheduleTable', () => {
       useTeamScheduleMock.mockReturnValue({
         teamSchedule: { playerSchedules: [alice, bobWithTimeOffNextMonday] },
       } as never);
-      render(
-        <TeamScheduleTable
-          team={team}
-          selectedTimeZoneId={timeZoneId}
-          leagueTimeZoneId={timeZoneId}
-          selectedPlayers={[]}
-        />
-      );
+      render(<TeamScheduleTableWithWeekNavigation selectedPlayers={[]} />);
       expect(within(mondayCell('20h')).getByRole('button')).toHaveTextContent(
         '2'
       );

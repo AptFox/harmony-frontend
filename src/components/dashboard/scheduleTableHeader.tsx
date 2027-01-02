@@ -8,6 +8,7 @@ import { DayOfWeekToDatesMap } from '@/types/ScheduleTypes';
 const dateVisibilityClasses = {
   sm: { dayNumberOnly: '@sm:hidden', fullDate: 'hidden @sm:inline' },
   md: { dayNumberOnly: '@md:hidden', fullDate: 'hidden @md:inline' },
+  never: { dayNumberOnly: '', fullDate: 'hidden' },
 };
 
 /** Height of a schedule header row (a two-line day cell plus today's borders); other table headers reuse it to match. */
@@ -19,7 +20,7 @@ const headerCellClassName =
 /**
  * Sticky day-of-week header shared by the schedule tables. Narrow containers
  * show only the day number so columns don't crowd; from the `fullDatesFrom`
- * container size up, the full date is shown. Day cells keep a two-line height,
+ * container size up, the full date is shown, or never with `never`. Day cells keep a two-line height,
  * so with `showDates` off the day name is vertically centered.
  */
 export default function ScheduleTableHeader({

@@ -1,3 +1,6 @@
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://harmony-schedlr.com';
+
 export const GITHUB_REPO_URL = 'https://github.com/AptFox/harmony-frontend';
 export const GITHUB_ISSUES_URL = `${GITHUB_REPO_URL}/issues`;
 export const BUG_REPORT_TEMPLATE = 'bug_report.yml';

@@ -71,7 +71,7 @@ export default function DashboardCard({
             {subtitle}
           </div>
         </div>
-        <div className="flex flex-row-reverse gap-2 h-10">
+        <div className="flex flex-row-reverse items-center gap-2 h-10">
           {buttonContent && (
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <form>
